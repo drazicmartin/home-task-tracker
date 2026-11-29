@@ -1,1 +1,1197 @@
-/* Design "enchanted" — see src/lib/designs.ts. (placeholder, to be written) */
+/*
+ * Design "enchanted" — a wizard's tower come alive (see src/lib/designs.ts).
+ *
+ * Midnight-violet night with an aurora of violet / teal / rose glows and a
+ * twinkling field of sparkles and faint constellations. Panels are arcane
+ * grimoire slabs: translucent violet, a fine gilded hairline, filigree
+ * corners and a soft inner glow. Buttons are glowing gem stones (liquid gold
+ * for the primary), the XP bar a shimmering mana vial, the tab bar a floating
+ * crystal shelf whose active tab is a glowing orb. No thick outlines: glows,
+ * fine gold lines and ornament.
+ *
+ * Fonts: 'Cinzel Decorative' 700 (display), 'Alegreya Variable' (body).
+ */
+
+/* ------------------------------------------------------------- tokens */
+
+@layer base {
+	:root[data-design='enchanted'] {
+		--font-sans: 'Alegreya Variable', 'Alegreya', Georgia, ui-serif, serif;
+		--font-display: 'Cinzel Decorative', 'Alegreya Variable', Georgia, ui-serif, serif;
+
+		/* neutral scale: moonlit lavender text → deep violet slabs → night */
+		--color-night-50: #f8f3ff;
+		--color-night-100: #ece3ff;
+		--color-night-200: #d9cbf7;
+		--color-night-300: #bcaee6;
+		--color-night-400: #8d7ec4;
+		--color-night-500: #4b3787;
+		--color-night-600: #3a2969;
+		--color-night-700: #2b1d55;
+		--color-night-800: #1f1440;
+		--color-night-900: #160e30;
+		--color-night-950: #0d0820;
+
+		/* potion gold */
+		--color-gold-200: #fbedc6;
+		--color-gold-300: #f3d98e;
+		--color-gold-400: #e9c46a;
+		--color-gold-500: #d4a443;
+		--color-gold-600: #a87a26;
+		--color-gold-900: #2a1846;
+
+		--color-ink: #f6efff;
+
+		/* enchanted-only helpers */
+		--ench-teal: #5eead4;
+		--ench-rose: #f0abfc;
+		--ench-violet: #a78bfa;
+		--ench-gilt: rgb(233 196 106 / 0.5);
+		--ench-gilt-soft: rgb(233 196 106 / 0.28);
+		--ench-hair: rgb(188 174 230 / 0.22);
+		--ench-slab: linear-gradient(165deg, rgb(52 34 104 / 0.9), rgb(28 18 60 / 0.92) 55%, rgb(20 12 44 / 0.94));
+		--ench-well: rgb(10 6 26 / 0.55);
+		--ench-liquid-gold: linear-gradient(180deg, #fdf0c4 0%, #f0d17f 30%, #e2b456 52%, #c9952f 58%, #e6bd62 100%);
+
+		--backdrop:
+			radial-gradient(ellipse 130% 55% at 50% -12%, rgb(124 58 237 / 0.5), transparent 65%),
+			radial-gradient(ellipse 70% 38% at 108% 62%, rgb(240 171 252 / 0.17), transparent 62%),
+			radial-gradient(ellipse 80% 42% at -8% 96%, rgb(94 234 212 / 0.17), transparent 62%),
+			radial-gradient(ellipse 60% 26% at 20% 34%, rgb(56 189 248 / 0.07), transparent 70%),
+			linear-gradient(180deg, #24174a, #120b2a 55%, #0d0820 90%);
+		/* stars, four-point sparkles (gold / teal / rose) and a faint constellation */
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg stroke='%23d9cbf7' stroke-width='.6' opacity='.35' fill='none'%3E%3Cpath d='M30 52 L78 30 L122 58 L108 104 M122 58 L168 44'/%3E%3Cpath d='M190 176 L222 150 L246 192 L206 220 Z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='30' cy='52' r='1.3'/%3E%3Ccircle cx='78' cy='30' r='1.6'/%3E%3Ccircle cx='122' cy='58' r='1.2'/%3E%3Ccircle cx='108' cy='104' r='1'/%3E%3Ccircle cx='168' cy='44' r='1.4'/%3E%3Ccircle cx='190' cy='176' r='1.2'/%3E%3Ccircle cx='222' cy='150' r='1.5'/%3E%3Ccircle cx='246' cy='192' r='1'/%3E%3Ccircle cx='206' cy='220' r='1.3'/%3E%3Ccircle cx='20' cy='150' r='.8'/%3E%3Ccircle cx='64' cy='206' r='1'/%3E%3Ccircle cx='150' cy='130' r='.7'/%3E%3Ccircle cx='236' cy='86' r='.9'/%3E%3Ccircle cx='96' cy='246' r='.8'/%3E%3Ccircle cx='140' cy='196' r='.6'/%3E%3C/g%3E%3Cpath d='M58 128l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8z' fill='%23f3d98e'/%3E%3Cpath d='M206 30l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z' fill='%235eead4'/%3E%3Cpath d='M150 232l1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1z' fill='%23f0abfc'/%3E%3Cpath d='M240 120l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z' fill='%23fff'/%3E%3C/svg%3E");
+		--backdrop-pattern-size: 260px 260px;
+		--backdrop-pattern-opacity: 0.7;
+
+		/* a glowing golden rune coin */
+		--coin-edge: #3b2410;
+		--coin-rim: #b8862b;
+		--coin-face: #f3d98e;
+		--coin-ring: #c9952f;
+		--coin-star: #fff7dc;
+		--coin-glint: #ffffff;
+
+		/* login seal */
+		--logo-badge: radial-gradient(circle at 35% 28%, #9b7bff, #5a33c4 45%, #2a1660 80%, #1a0f3a);
+		--logo-badge-edge: rgb(13 8 32 / 0.6);
+		--logo-gold-end: #c9952f;
+
+		background: #0d0820;
+	}
+	:root[data-design='enchanted'] body {
+		color: var(--color-night-100);
+	}
+	/* the star field breathes slowly */
+	:root[data-design='enchanted'] body::after {
+		animation: ench-twinkle 7s ease-in-out infinite alternate;
+		mask-image: linear-gradient(180deg, black, rgb(0 0 0 / 0.55) 70%, transparent 100%);
+	}
+	:root[data-design='enchanted'] ::selection {
+		background: rgb(94 234 212 / 0.4);
+		color: #fff;
+	}
+	:root[data-design='enchanted'] :focus-visible {
+		outline: 2.5px solid var(--ench-teal);
+		outline-offset: 3px;
+	}
+}
+
+@keyframes ench-twinkle {
+	from {
+		opacity: 0.5;
+	}
+	to {
+		opacity: 0.85;
+	}
+}
+@keyframes ench-shimmer {
+	to {
+		background-position:
+			0 0,
+			28px 0,
+			0 0;
+	}
+}
+@keyframes ench-sparkle {
+	0%,
+	100% {
+		opacity: 0;
+		scale: 0.4;
+		rotate: 0deg;
+	}
+	50% {
+		opacity: 1;
+		scale: 1;
+		rotate: 45deg;
+	}
+}
+@keyframes ench-ring {
+	from {
+		box-shadow: 0 0 0 0 rgb(251 113 133 / 0.55);
+	}
+	to {
+		box-shadow: 0 0 0 9px rgb(251 113 133 / 0);
+	}
+}
+
+/* --------------------------------------------------------- components */
+
+@layer components {
+	/* Titles glow instead of the sticker outline */
+	:root[data-design='enchanted'] .text-outline {
+		text-shadow:
+			0 0 14px rgb(167 139 250 / 0.55),
+			0 1px 2px rgb(0 0 0 / 0.85);
+	}
+
+	/* Panels: grimoire slabs with gilded hairline + filigree corners ---- */
+	:root[data-design='enchanted'] .panel {
+		border-radius: 1rem;
+		border: 1px solid var(--ench-gilt);
+		background: var(--ench-slab);
+		box-shadow:
+			inset 0 0 0 1px rgb(13 8 32 / 0.55),
+			inset 0 1px 0 rgb(255 255 255 / 0.1),
+			inset 0 0 28px rgb(167 139 250 / 0.12),
+			0 0 22px -8px rgb(94 234 212 / 0.25),
+			0 14px 30px -12px rgb(0 0 0 / 0.8);
+	}
+	:root[data-design='enchanted'] .panel::before {
+		content: '';
+		position: absolute;
+		inset: 4px;
+		border-radius: calc(1rem - 4px);
+		pointer-events: none;
+		background:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23e9c46a' stroke-width='1.1'%3E%3Cpath d='M1 23V9Q1 1 9 1H23'/%3E%3Cpath d='M5 15V10Q5 5 10 5H15' opacity='.55'/%3E%3Cpath d='M9 6.6l2.4 2.4L9 11.4 6.6 9z' fill='%23f3d98e' stroke='none'/%3E%3C/svg%3E")
+				top left / 22px 22px no-repeat,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23e9c46a' stroke-width='1.1'%3E%3Cg transform='matrix(-1 0 0 1 24 0)'%3E%3Cpath d='M1 23V9Q1 1 9 1H23'/%3E%3Cpath d='M5 15V10Q5 5 10 5H15' opacity='.55'/%3E%3Cpath d='M9 6.6l2.4 2.4L9 11.4 6.6 9z' fill='%23f3d98e' stroke='none'/%3E%3C/g%3E%3C/svg%3E")
+				top right / 22px 22px no-repeat,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23e9c46a' stroke-width='1.1'%3E%3Cg transform='matrix(1 0 0 -1 0 24)'%3E%3Cpath d='M1 23V9Q1 1 9 1H23'/%3E%3Cpath d='M5 15V10Q5 5 10 5H15' opacity='.55'/%3E%3Cpath d='M9 6.6l2.4 2.4L9 11.4 6.6 9z' fill='%23f3d98e' stroke='none'/%3E%3C/g%3E%3C/svg%3E")
+				bottom left / 22px 22px no-repeat,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23e9c46a' stroke-width='1.1'%3E%3Cg transform='rotate(180 12 12)'%3E%3Cpath d='M1 23V9Q1 1 9 1H23'/%3E%3Cpath d='M5 15V10Q5 5 10 5H15' opacity='.55'/%3E%3Cpath d='M9 6.6l2.4 2.4L9 11.4 6.6 9z' fill='%23f3d98e' stroke='none'/%3E%3C/g%3E%3C/svg%3E")
+				bottom right / 22px 22px no-repeat;
+		opacity: 0.75;
+	}
+
+	:root[data-design='enchanted'] .panel-inset {
+		border-radius: 0.8rem;
+		border: 1px solid var(--ench-hair);
+		background: var(--ench-well);
+		box-shadow:
+			inset 0 0 16px rgb(0 0 0 / 0.4),
+			inset 0 1px 0 rgb(0 0 0 / 0.3);
+	}
+
+	:root[data-design='enchanted'] .panel-heading {
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: var(--color-gold-300);
+		text-shadow:
+			0 0 12px rgb(233 196 106 / 0.45),
+			0 1px 1px rgb(0 0 0 / 0.7);
+	}
+	:root[data-design='enchanted'] .panel-heading svg {
+		color: var(--ench-teal);
+		filter: drop-shadow(0 0 5px rgb(94 234 212 / 0.6));
+	}
+
+	/* Ribbon: an unfurled parchment scroll with rolled ends -------------- */
+	:root[data-design='enchanted'] .ribbon {
+		position: relative;
+		padding: 0.55rem 1.35rem;
+		border-radius: 0.3rem;
+		border: 1px solid #c9952f;
+		border-block-width: 1px;
+		background:
+			radial-gradient(ellipse 60% 120% at 50% 50%, rgb(255 255 255 / 0.35), transparent 70%),
+			linear-gradient(180deg, #f8ead0, #ead2a0 55%, #dcbf85);
+		font-size: 0.95rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: #2a1846;
+		text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+		box-shadow:
+			inset 0 0 0 2px rgb(255 248 225 / 0.45),
+			inset 0 0 10px rgb(150 100 30 / 0.35),
+			0 0 22px rgb(233 196 106 / 0.35),
+			0 8px 16px -8px rgb(0 0 0 / 0.8);
+	}
+	:root[data-design='enchanted'] .ribbon::before,
+	:root[data-design='enchanted'] .ribbon::after {
+		content: '';
+		position: absolute;
+		top: -5px;
+		bottom: -5px;
+		width: 11px;
+		border-radius: 6px;
+		background: linear-gradient(90deg, #8a5a1a, #e9c46a 40%, #fdf0c4 55%, #b8862b 80%, #6b4412);
+		box-shadow: 0 0 8px rgb(233 196 106 / 0.5);
+		pointer-events: none;
+	}
+	:root[data-design='enchanted'] .ribbon::before {
+		left: -7px;
+	}
+	:root[data-design='enchanted'] .ribbon::after {
+		right: -7px;
+	}
+
+	/* Buttons: glowing gem stones ------------------------------------- */
+	:root[data-design='enchanted'] .btn {
+		--btn-top: #523b91;
+		--btn-bottom: #2b1c58;
+		--btn-edge: rgb(188 174 230 / 0.55);
+		--btn-text: #f6efff;
+		--btn-glow: rgb(167 139 250 / 0.5);
+		border-radius: 0.85rem;
+		border: 1px solid var(--btn-edge);
+		background:
+			radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.28), transparent 55%),
+			linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+		font-weight: 700;
+		font-size: 0.95rem;
+		letter-spacing: 0.02em;
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.35),
+			inset 0 -10px 16px -8px rgb(0 0 0 / 0.45),
+			0 0 0 1px rgb(13 8 32 / 0.55),
+			0 4px 16px -4px var(--btn-glow);
+		transition:
+			transform 120ms ease-out,
+			box-shadow 200ms ease-out,
+			filter 160ms;
+	}
+	:root[data-design='enchanted'] .btn:hover:not(:disabled) {
+		filter: brightness(1.12) saturate(1.05);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.4),
+			inset 0 -10px 16px -8px rgb(0 0 0 / 0.4),
+			0 0 0 1px rgb(13 8 32 / 0.55),
+			0 0 0 4px color-mix(in srgb, var(--btn-glow) 45%, transparent),
+			0 0 24px 2px var(--btn-glow);
+	}
+	:root[data-design='enchanted'] .btn:focus-visible {
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.4),
+			0 0 0 1px rgb(13 8 32 / 0.55),
+			0 0 24px 2px var(--btn-glow);
+	}
+	:root[data-design='enchanted'] .btn:active:not(:disabled) {
+		transform: translateY(1px) scale(0.98);
+		box-shadow:
+			inset 0 2px 8px rgb(0 0 0 / 0.45),
+			0 0 0 1px rgb(13 8 32 / 0.55),
+			0 0 14px var(--btn-glow);
+	}
+	:root[data-design='enchanted'] .btn:disabled,
+	:root[data-design='enchanted'] .btn[aria-disabled='true'] {
+		filter: grayscale(0.7) brightness(0.65);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+	}
+	/* primary: liquid gold */
+	:root[data-design='enchanted'] .btn-gold {
+		--btn-edge: #fbedc6;
+		--btn-text: #2a1846;
+		--btn-glow: rgb(233 196 106 / 0.6);
+		background:
+			radial-gradient(110% 70% at 50% -5%, rgb(255 255 255 / 0.45), transparent 55%),
+			var(--ench-liquid-gold);
+		text-shadow: 0 1px 0 rgb(255 245 210 / 0.6);
+	}
+	:root[data-design='enchanted'] .btn-green {
+		--btn-top: #13a77a;
+		--btn-bottom: #065f46;
+		--btn-edge: rgb(110 231 183 / 0.7);
+		--btn-glow: rgb(52 211 153 / 0.5);
+	}
+	:root[data-design='enchanted'] .btn-blue {
+		--btn-top: #2f86c9;
+		--btn-bottom: #1e3a8a;
+		--btn-edge: rgb(125 211 252 / 0.7);
+		--btn-glow: rgb(94 234 212 / 0.45);
+	}
+	:root[data-design='enchanted'] .btn-red {
+		--btn-top: #d6264f;
+		--btn-bottom: #7f1034;
+		--btn-edge: rgb(253 164 175 / 0.7);
+		--btn-glow: rgb(244 63 94 / 0.5);
+	}
+	:root[data-design='enchanted'] .btn-sm {
+		border-radius: 0.75rem;
+		font-size: 0.85rem;
+	}
+	:root[data-design='enchanted'] .btn-icon {
+		border-radius: 0.8rem;
+	}
+
+	:root[data-design='enchanted'] .link {
+		font-weight: 700;
+		color: var(--color-gold-300);
+		text-decoration-thickness: 1px;
+		text-decoration-color: rgb(233 196 106 / 0.6);
+	}
+	:root[data-design='enchanted'] .link:hover {
+		color: var(--color-gold-200);
+		text-shadow: 0 0 10px rgb(233 196 106 / 0.6);
+	}
+
+	/* Form fields: ink wells ------------------------------------------ */
+	:root[data-design='enchanted'] .field-label {
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		color: var(--color-night-300);
+	}
+	:root[data-design='enchanted'] .input {
+		border-radius: 0.75rem;
+		border: 1px solid rgb(188 174 230 / 0.32);
+		background-color: rgb(10 6 26 / 0.6);
+		color: var(--color-ink);
+		font-weight: 600;
+		box-shadow:
+			inset 0 2px 10px rgb(0 0 0 / 0.45),
+			0 0 0 1px rgb(13 8 32 / 0.5);
+	}
+	:root[data-design='enchanted'] .input::placeholder {
+		color: var(--color-night-400);
+		font-style: italic;
+		font-weight: 500;
+	}
+	:root[data-design='enchanted'] .input:focus {
+		border-color: var(--ench-teal);
+		box-shadow:
+			inset 0 2px 10px rgb(0 0 0 / 0.45),
+			0 0 0 3px rgb(94 234 212 / 0.2),
+			0 0 18px rgb(94 234 212 / 0.3);
+	}
+	:root[data-design='enchanted'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9c46a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='enchanted'] select.input option {
+		background: #1f1440;
+		color: #f6efff;
+	}
+	:root[data-design='enchanted'] input[type='file'].input::file-selector-button {
+		border: 1px solid rgb(188 174 230 / 0.55);
+		border-radius: 0.6rem;
+		background: linear-gradient(180deg, #523b91, #2b1c58);
+		font-weight: 700;
+		font-size: 0.8rem;
+	}
+
+	:root[data-design='enchanted'] .alert-error {
+		border: 1px solid rgb(251 113 133 / 0.6);
+		border-radius: 0.75rem;
+		background: rgb(159 18 57 / 0.28);
+		color: #ffd5dc;
+		font-weight: 700;
+		box-shadow: 0 0 16px -4px rgb(244 63 94 / 0.45);
+	}
+
+	/* Chips: small glowing sigil tags --------------------------------- */
+	:root[data-design='enchanted'] .chip {
+		--chip-c: 188 174 230;
+		padding: 0.15rem 0.55rem;
+		border-radius: 0.35rem;
+		border: 1px solid rgb(var(--chip-c) / 0.6);
+		background: linear-gradient(180deg, rgb(var(--chip-c) / 0.26), rgb(var(--chip-c) / 0.12));
+		color: var(--color-night-100);
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.09em;
+		box-shadow:
+			0 0 10px -2px rgb(var(--chip-c) / 0.45),
+			inset 0 1px 0 rgb(255 255 255 / 0.1);
+	}
+	:root[data-design='enchanted'] .chip-ok,
+	:root[data-design='enchanted'] .chip-easy {
+		--chip-c: 52 211 153;
+		color: #b4f8dc;
+	}
+	:root[data-design='enchanted'] .chip-dueSoon,
+	:root[data-design='enchanted'] .chip-medium {
+		--chip-c: 245 170 40;
+		color: #ffe2a3;
+	}
+	:root[data-design='enchanted'] .chip-overdue,
+	:root[data-design='enchanted'] .chip-hard {
+		--chip-c: 251 80 120;
+		color: #ffd0db;
+	}
+	:root[data-design='enchanted'] .chip-onDemand {
+		--chip-c: 232 140 252;
+		color: #f8dcff;
+	}
+	:root[data-design='enchanted'] .chip-skipped {
+		--chip-c: 141 126 196;
+		color: var(--color-night-200);
+	}
+	:root[data-design='enchanted'] .chip-gold {
+		--chip-c: 233 196 106;
+		color: var(--color-gold-200);
+	}
+
+	/* Counter: a rune-lit purse --------------------------------------- */
+	:root[data-design='enchanted'] .counter {
+		border: 1px solid var(--ench-gilt);
+		background: rgb(10 6 26 / 0.6);
+		font-weight: 700;
+		font-size: 0.95rem;
+		color: var(--color-gold-200);
+		text-shadow: 0 0 10px rgb(233 196 106 / 0.55);
+		box-shadow:
+			inset 0 2px 8px rgb(0 0 0 / 0.5),
+			0 0 14px -4px rgb(233 196 106 / 0.5);
+	}
+
+	/* Meters: mana vials ---------------------------------------------- */
+	:root[data-design='enchanted'] .meter {
+		border: 1px solid rgb(188 174 230 / 0.35);
+		background: rgb(8 4 22 / 0.8);
+		box-shadow:
+			inset 0 2px 6px rgb(0 0 0 / 0.6),
+			0 0 0 1px rgb(13 8 32 / 0.5);
+	}
+	:root[data-design='enchanted'] .meter-fill {
+		--fill: linear-gradient(90deg, #2dd4bf, #5eead4 25%, #a78bfa 70%, #e9a8fc);
+		box-shadow:
+			0 0 10px rgb(94 234 212 / 0.45),
+			inset 0 -2px 3px rgb(0 0 0 / 0.25);
+	}
+	/* a gloss line plus a drift of tiny sparkles inside the liquid */
+	:root[data-design='enchanted'] .meter-fill::after {
+		inset: 0;
+		height: auto;
+		border-radius: inherit;
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 55%),
+			radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.95) 0 0.8px, transparent 1.4px) 0 0 / 14px 100%,
+			radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.6) 0 0.6px, transparent 1.2px) 7px 0 / 22px 100%;
+		opacity: 0.85;
+	}
+	:root[data-design='enchanted'] .meter-striped .meter-fill {
+		background:
+			linear-gradient(
+					-45deg,
+					rgb(255 255 255 / 0.18) 25%,
+					transparent 25% 50%,
+					rgb(255 255 255 / 0.18) 50% 75%,
+					transparent 75%
+				)
+				0 0 / 24px 24px,
+			var(--fill);
+	}
+
+	:root[data-design='enchanted'] .shine::after {
+		background: linear-gradient(90deg, transparent, rgb(255 250 230 / 0.7), transparent);
+	}
+
+	/* Tab bar: a floating crystal shelf ------------------------------- */
+	:root[data-design='enchanted'] .tabbar {
+		position: relative;
+		border-radius: 1.4rem;
+		border: 1px solid rgb(94 234 212 / 0.4);
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 40%),
+			linear-gradient(180deg, rgb(52 34 104 / 0.92), rgb(20 12 44 / 0.95));
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.18),
+			inset 0 0 20px rgb(94 234 212 / 0.08),
+			0 0 0 1px rgb(13 8 32 / 0.7),
+			0 0 26px -6px rgb(94 234 212 / 0.4),
+			0 18px 36px -6px rgb(0 0 0 / 0.8);
+	}
+	/* a gilded line along the shelf's top edge */
+	:root[data-design='enchanted'] .tabbar::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 18%;
+		right: 18%;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--color-gold-300), transparent);
+		pointer-events: none;
+	}
+	:root[data-design='enchanted'] .tab {
+		color: var(--color-night-300);
+		font-weight: 700;
+		font-size: 0.74rem;
+		letter-spacing: 0.02em;
+	}
+	:root[data-design='enchanted'] .tab:hover {
+		color: var(--color-night-50);
+	}
+	:root[data-design='enchanted'] .tab-icon {
+		border: 1px solid transparent;
+		border-radius: 999px;
+	}
+	:root[data-design='enchanted'] .tab[aria-current='page'] {
+		color: #ccfbf1;
+		text-shadow: 0 0 10px rgb(94 234 212 / 0.7);
+	}
+	/* the active tab is a glowing crystal orb */
+	:root[data-design='enchanted'] .tab[aria-current='page'] .tab-icon {
+		width: 2.45rem;
+		height: 2.45rem;
+		transform: translateY(-0.75rem) scale(1.08);
+		border-color: rgb(240 253 250 / 0.85);
+		background: radial-gradient(circle at 36% 28%, #f0fdfa 0%, #99f6e4 18%, #2dd4bf 45%, #0f766e 78%, #134e4a 100%);
+		color: #042f2c;
+		box-shadow:
+			inset 0 -4px 8px rgb(4 47 44 / 0.45),
+			inset 0 2px 4px rgb(255 255 255 / 0.6),
+			0 0 0 3px rgb(94 234 212 / 0.18),
+			0 0 22px 2px rgb(94 234 212 / 0.6);
+	}
+	@media (max-width: 359px) {
+		:root[data-design='enchanted'] .tab {
+			font-size: 0.64rem;
+			letter-spacing: 0;
+		}
+	}
+
+	/* Dialogs --------------------------------------------------------- */
+	:root[data-design='enchanted'] .overlay {
+		background:
+			radial-gradient(ellipse at 50% 60%, rgb(76 29 149 / 0.35), transparent 70%),
+			rgb(6 3 18 / 0.78);
+	}
+	:root[data-design='enchanted'] .sheet {
+		border-color: rgb(233 196 106 / 0.6);
+		box-shadow:
+			inset 0 0 0 1px rgb(13 8 32 / 0.55),
+			inset 0 1px 0 rgb(255 255 255 / 0.12),
+			inset 0 0 40px rgb(167 139 250 / 0.16),
+			0 0 40px -8px rgb(167 139 250 / 0.55),
+			0 24px 60px -16px rgb(0 0 0 / 0.9);
+	}
+}
+
+/* ---------------------------------------------- utilities & app shell */
+
+/* display font: Cinzel Decorative is wide and has small-cap lowercase,
+ * so titles use its bold cut a touch smaller and tighter */
+:root[data-design='enchanted'] .font-display {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+/* Cinzel Decorative's default TH / OO ligatures read as typos in UI text */
+:root[data-design='enchanted'] body {
+	font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
+	font-feature-settings: 'liga' 0, 'dlig' 0;
+}
+:root[data-design='enchanted'] h1.font-display {
+	letter-spacing: 0;
+}
+
+/* HUD header: a night sky ledge with a gilded rim */
+:root[data-design='enchanted'] header.sticky {
+	border-bottom: 1px solid rgb(233 196 106 / 0.35);
+	background: linear-gradient(180deg, rgb(31 20 64 / 0.94), rgb(18 11 40 / 0.88));
+	box-shadow:
+		0 1px 0 rgb(13 8 32 / 0.8),
+		0 8px 26px -10px rgb(124 58 237 / 0.55);
+}
+/* the XP vial in the HUD shimmers */
+:root[data-design='enchanted'] header.sticky .meter-fill::after {
+	animation: ench-shimmer 2.6s linear infinite;
+}
+
+/* Page title badge (PageHeader): a gold rune medallion */
+:root[data-design='enchanted'] .size-12.from-gold-300 {
+	border: 1px solid #fbedc6;
+	border-radius: 999px;
+	background: radial-gradient(circle at 36% 28%, #fff6d6, #f0d17f 35%, #c9952f 75%, #8a5a1a);
+	color: #2a1846;
+	box-shadow:
+		inset 0 0 0 3px rgb(255 248 225 / 0.25),
+		inset 0 -4px 8px rgb(90 50 10 / 0.4),
+		0 0 0 4px rgb(233 196 106 / 0.12),
+		0 0 22px rgb(233 196 106 / 0.45);
+}
+
+/* Coloured icon tiles in the markup (kinds etc.) lose the heavy outline */
+:root[data-design='enchanted'] .border-\[3px\].border-night-950 {
+	border-width: 1px;
+	border-color: rgb(255 255 255 / 0.35);
+	box-shadow: 0 0 12px -2px rgb(167 139 250 / 0.45);
+}
+
+/* The points coin: a glowing rune coin */
+:root[data-design='enchanted'] .coin-icon {
+	filter: drop-shadow(0 0 4px rgb(233 196 106 / 0.6));
+}
+
+/* Toasts & charts */
+:root[data-design='enchanted'] [data-sonner-toaster] {
+	--normal-bg: #24174a;
+	--normal-border: rgb(233 196 106 / 0.45);
+	--normal-text: #f6efff;
+	--success-bg: #0d3b33;
+	--success-border: rgb(94 234 212 / 0.55);
+	--success-text: #ccfbf1;
+	--error-bg: #4a0f26;
+	--error-border: rgb(251 113 133 / 0.6);
+	--error-text: #ffe4e8;
+	--border-radius: 0.9rem;
+}
+:root[data-design='enchanted'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 1px;
+	font-weight: 700;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.1),
+		0 0 24px -6px rgb(167 139 250 / 0.6),
+		0 14px 28px -8px rgb(0 0 0 / 0.7);
+}
+:root[data-design='enchanted'] .lc-root-container,
+:root[data-design='enchanted'] .lc-tooltip-root {
+	--color-surface-content: var(--color-night-200);
+	--color-surface-100: #1f1440;
+	--color-surface-200: #2b1d55;
+	--color-surface-300: rgb(188 174 230 / 0.25);
+	--color-primary: var(--color-gold-400);
+	font-weight: 600;
+}
+
+/* ------------------------------------------------------- components (scoped overrides) */
+
+/* Avatar: a gem medallion */
+:root[data-design='enchanted'] .avatar {
+	border: 1px solid hsl(var(--hue) 85% 82% / 0.75);
+	border-radius: 999px;
+	background: radial-gradient(circle at 36% 28%, hsl(var(--hue) 90% 80%), hsl(var(--hue) 70% 50%) 45%, hsl(var(--hue) 70% 26%));
+	font-weight: 700;
+	box-shadow:
+		inset 0 0 0 2px rgb(13 8 32 / 0.35),
+		inset 0 -4px 8px hsl(var(--hue) 70% 15% / 0.5),
+		0 0 0 2px rgb(233 196 106 / 0.45),
+		0 0 16px hsl(var(--hue) 85% 60% / 0.45);
+}
+:root[data-design='enchanted'] .avatar .avatar-level {
+	border: 1px solid #fbedc6;
+	background: radial-gradient(circle at 36% 28%, #fff6d6, #e9c46a 45%, #b8862b);
+	color: #2a1846;
+	font-size: 0.7rem;
+	box-shadow: 0 0 8px rgb(233 196 106 / 0.7);
+}
+
+/* Login logo: an arcane seal */
+:root[data-design='enchanted'] .logo .badge {
+	border: 1px solid #f3d98e;
+	border-radius: 999px;
+	color: #fff6d6;
+	box-shadow:
+		inset 0 0 0 5px rgb(13 8 32 / 0.35),
+		inset 0 0 0 6px rgb(233 196 106 / 0.55),
+		inset 0 0 26px rgb(240 171 252 / 0.35),
+		0 0 0 6px rgb(233 196 106 / 0.12),
+		0 0 40px rgb(167 139 250 / 0.6);
+}
+:root[data-design='enchanted'] .logo .badge .house {
+	filter: drop-shadow(0 0 8px rgb(240 171 252 / 0.8));
+}
+:root[data-design='enchanted'] .logo .wordmark {
+	line-height: 1.05;
+	filter: drop-shadow(0 0 12px rgb(233 196 106 / 0.35)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.7));
+}
+:root[data-design='enchanted'] .logo .line1 {
+	font-size: 1.15rem;
+	letter-spacing: 0.18em;
+	color: var(--color-night-100);
+}
+:root[data-design='enchanted'] .logo .line2 {
+	font-size: 2.5rem;
+	letter-spacing: 0.02em;
+}
+:root[data-design='enchanted'] .logo.logo-sm .line1 {
+	font-size: 0.85rem;
+}
+:root[data-design='enchanted'] .logo.logo-sm .line2 {
+	font-size: 1.6rem;
+}
+
+/* HouseholdSwitcher / filter / meal pills: glowing sigil tablets */
+:root[data-design='enchanted'] .pill,
+:root[data-design='enchanted'] .preset,
+:root[data-design='enchanted'] .legend {
+	border: 1px solid rgb(188 174 230 / 0.3);
+	background: rgb(10 6 26 / 0.5);
+	color: var(--color-night-100);
+	font-weight: 700;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+:root[data-design='enchanted'] .pill:hover:not(:disabled):not(.pill-active),
+:root[data-design='enchanted'] .preset:hover:not(:disabled) {
+	background: rgb(52 34 104 / 0.65);
+	border-color: rgb(94 234 212 / 0.5);
+	color: #fff;
+}
+:root[data-design='enchanted'] .pill[aria-pressed='true'],
+:root[data-design='enchanted'] .pill.pill-active,
+:root[data-design='enchanted'] .preset[aria-pressed='true'],
+:root[data-design='enchanted'] .kind-tab:has(:checked) {
+	border-color: #fbedc6;
+	background: var(--ench-liquid-gold);
+	color: #2a1846;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.6),
+		0 0 14px rgb(233 196 106 / 0.5);
+}
+:root[data-design='enchanted'] .pill.pill-new {
+	border: 1px dashed rgb(94 234 212 / 0.55);
+	background: transparent;
+	color: #a7f3e4;
+	box-shadow: none;
+}
+:root[data-design='enchanted'] .pill .pill-icon,
+:root[data-design='enchanted'] .legend .legend-icon,
+:root[data-design='enchanted'] .kind-tab .kind-icon,
+:root[data-design='enchanted'] .cat-chip .cat-icon,
+:root[data-design='enchanted'] .cat-icon {
+	border: 1px solid rgb(255 255 255 / 0.45);
+	box-shadow: 0 0 8px color-mix(in srgb, var(--c) 70%, transparent);
+}
+:root[data-design='enchanted'] .pill .pill-dot,
+:root[data-design='enchanted'] span.swatch:empty {
+	border: 1px solid rgb(255 255 255 / 0.4);
+	box-shadow: 0 0 6px currentColor;
+}
+:root[data-design='enchanted'] .filter-badge {
+	border: 1px solid #fbedc6;
+	background: radial-gradient(circle at 36% 28%, #fff6d6, #e9c46a 50%, #b8862b);
+	color: #2a1846;
+	box-shadow: 0 0 10px rgb(233 196 106 / 0.7);
+}
+:root[data-design='enchanted'] .legend[aria-pressed='true'] {
+	border-color: color-mix(in srgb, var(--c) 70%, white);
+	background: color-mix(in srgb, var(--c) 32%, transparent);
+	color: #fff;
+	box-shadow: 0 0 12px -2px var(--c);
+}
+
+/* Segmented toggles (period, timeline length, difficulty) */
+:root[data-design='enchanted'] .segment {
+	border: 1px solid transparent;
+	font-weight: 700;
+	color: var(--color-night-200);
+}
+:root[data-design='enchanted'] .segment[aria-current='page'],
+:root[data-design='enchanted'] .segment:has(input:checked) {
+	border-color: #fbedc6;
+	background: var(--ench-liquid-gold);
+	color: #2a1846;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.6),
+		0 0 14px rgb(233 196 106 / 0.45);
+}
+:root[data-design='enchanted'] .segment.segment-easy:has(input:checked) {
+	border-color: #6ee7b7;
+	background: linear-gradient(180deg, #13a77a, #065f46);
+	color: #fff;
+	box-shadow: 0 0 14px rgb(52 211 153 / 0.5);
+}
+:root[data-design='enchanted'] .segment.segment-medium:has(input:checked) {
+	border-color: #fcd34d;
+	background: linear-gradient(180deg, #d97706, #92400e);
+	color: #fff;
+	box-shadow: 0 0 14px rgb(245 158 11 / 0.5);
+}
+:root[data-design='enchanted'] .segment.segment-hard:has(input:checked) {
+	border-color: #fda4af;
+	background: linear-gradient(180deg, #d6264f, #7f1034);
+	color: #fff;
+	box-shadow: 0 0 14px rgb(244 63 94 / 0.5);
+}
+
+/* Board: quest cards as enchanted tablets ----------------------------- */
+:root[data-design='enchanted'] .quest {
+	border-radius: 1rem;
+	border: 1px solid hsl(var(--hue) 75% 65% / 0.45);
+	background:
+		radial-gradient(ellipse 60% 90% at 0% 50%, hsl(var(--hue) 80% 50% / 0.28), transparent 70%),
+		var(--ench-slab);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.09),
+		inset 0 0 0 1px rgb(13 8 32 / 0.5),
+		0 0 18px -6px hsl(var(--hue) 85% 55% / 0.55),
+		0 10px 22px -12px rgb(0 0 0 / 0.85);
+}
+:root[data-design='enchanted'] .quest:has(.quest-main:active) {
+	transform: translateY(1px) scale(0.995);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.09),
+		0 0 26px -4px hsl(var(--hue) 85% 55% / 0.7);
+}
+:root[data-design='enchanted'] .quest[data-status='overdue']::after {
+	inset: -1px;
+	animation: ench-ring 1.8s ease-out infinite;
+}
+:root[data-design='enchanted'] .quest .quest-main {
+	border-radius: 1rem 0 0 1rem;
+}
+:root[data-design='enchanted'] .quest .quest-emblem {
+	border: 1px solid hsl(var(--hue) 90% 82% / 0.8);
+	border-radius: 999px;
+	background: radial-gradient(circle at 36% 28%, hsl(var(--hue) 95% 78%), hsl(var(--hue) 75% 48%) 45%, hsl(var(--hue) 75% 22%));
+	font-size: 1.35rem;
+	box-shadow:
+		inset 0 0 0 3px rgb(13 8 32 / 0.25),
+		inset 0 0 0 4px hsl(var(--hue) 90% 85% / 0.35),
+		inset 0 -5px 10px hsl(var(--hue) 70% 12% / 0.5),
+		0 0 16px hsl(var(--hue) 90% 55% / 0.55);
+}
+:root[data-design='enchanted'] .quest-main:hover .quest-emblem {
+	transform: rotate(-8deg) scale(1.06);
+}
+:root[data-design='enchanted'] .quest .quest-alert {
+	border: 1px solid #fff1f2;
+	background: radial-gradient(circle at 36% 28%, #ffe4e6, #fb7185 45%, #be123c);
+	color: #fff;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	box-shadow: 0 0 10px rgb(251 113 133 / 0.8);
+}
+:root[data-design='enchanted'] .quest .quest-name {
+	font-weight: 700;
+	font-size: 1.02rem;
+	line-height: 1.2;
+	letter-spacing: 0;
+	color: var(--color-ink);
+	text-shadow: 0 0 12px rgb(167 139 250 / 0.4);
+}
+:root[data-design='enchanted'] .quest .meter-fill {
+	--fill: linear-gradient(90deg, hsl(var(--hue) 80% 40%), hsl(var(--hue) 90% 62%));
+	box-shadow: 0 0 8px hsl(var(--hue) 90% 55% / 0.55);
+}
+:root[data-design='enchanted'] .quest .quest-tools {
+	border-left: 1px solid rgb(188 174 230 / 0.18);
+	border-radius: 0 1rem 1rem 0;
+	background: rgb(10 6 26 / 0.3);
+}
+:root[data-design='enchanted'] .quest .quest-tools > * + * {
+	border-top: 1px solid rgb(188 174 230 / 0.18);
+}
+:root[data-design='enchanted'] .quest .quest-tool {
+	color: var(--color-night-300);
+}
+:root[data-design='enchanted'] .quest .quest-tool:hover:not(:disabled) {
+	color: var(--ench-teal);
+	background: rgb(94 234 212 / 0.08);
+	filter: drop-shadow(0 0 6px rgb(94 234 212 / 0.7));
+}
+@media (max-width: 359px) {
+	:root[data-design='enchanted'] .quest .quest-name {
+		font-size: 0.95rem;
+	}
+	:root[data-design='enchanted'] .quest .quest-emblem {
+		font-size: 1.15rem;
+	}
+}
+
+/* Completion dialog */
+:root[data-design='enchanted'] .hero,
+:root[data-design='enchanted'] .split-row {
+	border: 1px solid var(--ench-hair);
+	background: var(--ench-well);
+	box-shadow: inset 0 0 14px rgb(0 0 0 / 0.35);
+}
+:root[data-design='enchanted'] .hero:hover {
+	border-color: rgb(94 234 212 / 0.45);
+	background: rgb(52 34 104 / 0.5);
+}
+:root[data-design='enchanted'] .hero[data-selected='true'] {
+	border-color: #5eead4;
+	background: radial-gradient(ellipse at 50% 0%, rgb(94 234 212 / 0.3), rgb(13 80 70 / 0.25) 70%);
+	box-shadow:
+		inset 0 0 14px rgb(94 234 212 / 0.2),
+		0 0 18px -2px rgb(94 234 212 / 0.55);
+}
+:root[data-design='enchanted'] .hero .hero-check {
+	border: 1px solid #f0fdfa;
+	background: radial-gradient(circle at 36% 28%, #f0fdfa, #5eead4 45%, #0f766e);
+	color: #042f2c;
+	box-shadow: 0 0 10px rgb(94 234 212 / 0.8);
+}
+:root[data-design='enchanted'] .hero .hero-name {
+	font-weight: 800;
+}
+:root[data-design='enchanted'] .skip-btn,
+:root[data-design='enchanted'] .split-reset {
+	font-weight: 700;
+	color: var(--color-night-200);
+}
+:root[data-design='enchanted'] .skip-btn:hover:not(:disabled),
+:root[data-design='enchanted'] .split-reset:hover {
+	color: var(--ench-teal);
+	background: rgb(94 234 212 / 0.08);
+}
+:root[data-design='enchanted'] .split-meter .meter-fill {
+	--fill: linear-gradient(90deg, #c9952f, #f3d98e);
+	box-shadow: 0 0 8px rgb(233 196 106 / 0.6);
+}
+
+/* Timeline: a glowing ley line strung with spell orbs */
+:root[data-design='enchanted'] .track::before {
+	height: 2px;
+	margin-top: 1px;
+	background: linear-gradient(90deg, rgb(94 234 212 / 0.15), rgb(94 234 212 / 0.6) 30%, rgb(167 139 250 / 0.6) 70%, rgb(240 171 252 / 0.2));
+	box-shadow: 0 0 8px rgb(94 234 212 / 0.5);
+}
+:root[data-design='enchanted'] .day .tick {
+	border: 1px solid rgb(188 174 230 / 0.5);
+	background: #1f1440;
+}
+:root[data-design='enchanted'] .day[data-today='true'] .tick {
+	background: var(--color-gold-400);
+	box-shadow: 0 0 8px rgb(233 196 106 / 0.9);
+}
+:root[data-design='enchanted'] .day[data-today='true'] .day-number {
+	background: var(--ench-liquid-gold);
+	color: #2a1846;
+	box-shadow: 0 0 10px rgb(233 196 106 / 0.6);
+}
+:root[data-design='enchanted'] .day[data-selected='true'] {
+	background: rgb(94 234 212 / 0.08);
+}
+:root[data-design='enchanted'] .bubble {
+	border: 1px solid color-mix(in srgb, var(--c) 40%, white);
+	background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--c) 45%, white), var(--c) 55%, color-mix(in srgb, var(--c) 60%, black));
+	box-shadow: 0 0 10px color-mix(in srgb, var(--c) 70%, transparent);
+}
+:root[data-design='enchanted'] .bubble[data-active='true'] {
+	outline: 1.5px solid #f0fdfa;
+	outline-offset: 2px;
+	box-shadow: 0 0 16px var(--c);
+}
+:root[data-design='enchanted'] .bubble .bubble-count {
+	border: 1px solid #fbedc6;
+	background: var(--color-gold-300);
+	color: #2a1846;
+}
+:root[data-design='enchanted'] .detail[data-active='true'] {
+	background: rgb(94 234 212 / 0.08);
+}
+
+/* Meals --------------------------------------------------------------- */
+:root[data-design='enchanted'] .day:has(.slot-row),
+:root[data-design='enchanted'] .card,
+:root[data-design='enchanted'] .choice {
+	border: 1px solid var(--ench-gilt-soft);
+	background: var(--ench-slab);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.08),
+		inset 0 0 22px rgb(167 139 250 / 0.1),
+		0 12px 24px -14px rgb(0 0 0 / 0.85);
+}
+:root[data-design='enchanted'] .day[data-today='true']:has(.slot-row) {
+	border-color: var(--color-gold-400);
+	box-shadow:
+		inset 0 0 22px rgb(233 196 106 / 0.1),
+		0 0 0 3px rgb(233 196 106 / 0.12),
+		0 0 24px -4px rgb(233 196 106 / 0.45);
+}
+:root[data-design='enchanted'] .card:active,
+:root[data-design='enchanted'] .choice:active:not(:disabled) {
+	transform: translateY(1px) scale(0.99);
+}
+:root[data-design='enchanted'] .choice[aria-current='true'] {
+	border-color: #5eead4;
+	background: radial-gradient(ellipse at 0% 50%, rgb(94 234 212 / 0.25), transparent 70%), var(--ench-slab);
+	box-shadow: 0 0 18px -4px rgb(94 234 212 / 0.55);
+}
+:root[data-design='enchanted'] .choice .choice-check {
+	border: 1px solid #f0fdfa;
+	background: radial-gradient(circle at 36% 28%, #f0fdfa, #5eead4 45%, #0f766e);
+	color: #042f2c;
+}
+:root[data-design='enchanted'] .planned {
+	border: 1px solid var(--ench-hair);
+	background: var(--ench-well);
+	box-shadow: inset 0 0 14px rgb(0 0 0 / 0.35);
+}
+:root[data-design='enchanted'] .planned .planned-clear {
+	border-left: 1px solid var(--ench-hair);
+}
+:root[data-design='enchanted'] .planned-name,
+:root[data-design='enchanted'] .card .card-name,
+:root[data-design='enchanted'] .choice .choice-name {
+	font-weight: 700;
+	font-size: 0.95rem;
+	line-height: 1.2;
+	color: var(--color-ink);
+}
+:root[data-design='enchanted'] .slot-empty {
+	border: 1px dashed rgb(94 234 212 / 0.4);
+	font-weight: 700;
+	font-size: 0.9rem;
+	color: var(--color-night-200);
+}
+:root[data-design='enchanted'] .slot-empty:hover {
+	border-color: var(--color-gold-400);
+	background: rgb(233 196 106 / 0.07);
+	color: var(--color-gold-200);
+}
+:root[data-design='enchanted'] .slot-label {
+	font-weight: 800;
+	color: var(--color-night-300);
+}
+:root[data-design='enchanted'] .photo {
+	border: 1px solid rgb(255 255 255 / 0.3);
+	box-shadow:
+		inset 0 0 14px rgb(0 0 0 / 0.3),
+		0 0 12px -2px hsl(var(--hue) 70% 55% / 0.5);
+}
+:root[data-design='enchanted'] .photo[data-cover='true'] {
+	border-width: 0 0 1px;
+	border-color: var(--ench-gilt-soft);
+	box-shadow: none;
+}
+:root[data-design='enchanted'] .photo-frame {
+	border-color: rgb(94 234 212 / 0.4);
+}
+:root[data-design='enchanted'] .toggle {
+	border: 1px solid var(--ench-hair);
+	background: var(--ench-well);
+	color: var(--color-night-500);
+	box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.4);
+}
+:root[data-design='enchanted'] .toggle:has(input:checked) {
+	border-color: #fbedc6;
+	background: var(--ench-liquid-gold);
+	color: #2a1846;
+	box-shadow: 0 0 14px rgb(233 196 106 / 0.5);
+}
+
+/* New quest kinds */
+:root[data-design='enchanted'] .kind-tab {
+	border: 1px solid var(--ench-hair);
+	background: var(--ench-well);
+	color: var(--color-night-200);
+	font-weight: 700;
+}
+
+/* Leaderboard podium: crystal plinths --------------------------------- */
+:root[data-design='enchanted'] .slot .step {
+	--top: #e6e9f5;
+	--bottom: #8f96b8;
+	--edge: #5d6488;
+	--glow: rgb(200 210 255 / 0.45);
+	border: 1px solid rgb(255 255 255 / 0.6);
+	border-radius: 0.9rem 0.9rem 0.3rem 0.3rem;
+	background:
+		radial-gradient(ellipse 80% 50% at 50% 0%, rgb(255 255 255 / 0.55), transparent 70%),
+		linear-gradient(180deg, var(--top), var(--bottom) 70%, var(--edge));
+	font-weight: 700;
+	color: #fff;
+	text-shadow:
+		0 0 10px rgb(255 255 255 / 0.6),
+		0 1px 2px rgb(0 0 0 / 0.6);
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.2),
+		inset 0 -10px 18px -8px rgb(0 0 0 / 0.35),
+		0 0 24px -4px var(--glow);
+}
+:root[data-design='enchanted'] .slot .step.rank-1 {
+	--top: #fdf0c4;
+	--bottom: #e2b456;
+	--edge: #a87a26;
+	--glow: rgb(233 196 106 / 0.7);
+}
+:root[data-design='enchanted'] .slot .step.rank-3 {
+	--top: #fbc8e8;
+	--bottom: #c46a9a;
+	--edge: #7a2f5c;
+	--glow: rgb(240 171 252 / 0.5);
+}
+:root[data-design='enchanted'] .slot .crown {
+	color: var(--color-gold-300);
+	filter: drop-shadow(0 0 8px rgb(233 196 106 / 0.9));
+}
+:root[data-design='enchanted'] .rank {
+	color: var(--color-gold-300);
+	font-size: 1.15rem;
+}
+
+/* Stats page ---------------------------------------------------------- */
+:root[data-design='enchanted'] .stat .stat-icon {
+	border: 1px solid rgb(255 255 255 / 0.45);
+	border-radius: 999px;
+	box-shadow:
+		inset 0 2px 4px rgb(255 255 255 / 0.35),
+		0 0 14px -2px currentColor;
+}
+:root[data-design='enchanted'] .stat .stat-value {
+	font-size: 1.35rem;
+	color: var(--color-ink);
+}
+:root[data-design='enchanted'] .stat-label,
+:root[data-design='enchanted'] .row-label {
+	font-weight: 800;
+	letter-spacing: 0.08em;
+}
+:root[data-design='enchanted'] .mix {
+	border: 1px solid var(--ench-hair);
+	background: rgb(8 4 22 / 0.8);
+	box-shadow: 0 0 10px -2px rgb(167 139 250 / 0.35);
+}
+:root[data-design='enchanted'] .cat-chip {
+	border: 1px solid color-mix(in srgb, var(--c) 65%, white);
+	font-weight: 700;
+	box-shadow: 0 0 10px -3px var(--c);
+}
+
+/* Reward burst: a shower of gold, teal and rose sparks */
+:root[data-design='enchanted'] .burst {
+	background: radial-gradient(circle, rgb(46 16 101 / 0.6), rgb(13 8 32 / 0) 70%);
+}
+:root[data-design='enchanted'] .burst .rays {
+	background: repeating-conic-gradient(rgb(233 196 106 / 0.28) 0deg 6deg, transparent 6deg 18deg, rgb(94 234 212 / 0.18) 18deg 22deg, transparent 22deg 30deg);
+}
+:root[data-design='enchanted'] .burst .coin {
+	filter: drop-shadow(0 0 18px rgb(233 196 106 / 0.9));
+}
+:root[data-design='enchanted'] .burst .points {
+	text-shadow:
+		0 0 20px rgb(233 196 106 / 0.8),
+		0 2px 3px rgb(0 0 0 / 0.7);
+}
+:root[data-design='enchanted'] .burst .particle {
+	border: 0;
+	border-radius: 2px;
+	rotate: 45deg;
+	box-shadow: 0 0 8px currentColor;
+	color: var(--color-gold-300);
+}
+:root[data-design='enchanted'] .burst .particle-1 {
+	background: var(--ench-rose);
+	color: var(--ench-rose);
+	border-radius: 50%;
+}
+:root[data-design='enchanted'] .burst .particle-2 {
+	background: var(--ench-teal);
+	color: var(--ench-teal);
+}
+
+/* A single drifting sparkle on the dialog's scroll title */
+:root[data-design='enchanted'] .sheet .ribbon {
+	isolation: isolate;
+}
+:root[data-design='enchanted'] .sheet > div:first-child:has(> .ribbon) {
+	position: relative;
+}
+:root[data-design='enchanted'] .sheet > div:first-child:has(> .ribbon)::after {
+	content: '';
+	position: absolute;
+	top: -0.6rem;
+	left: calc(50% + 5.5rem);
+	width: 0.9rem;
+	height: 0.9rem;
+	pointer-events: none;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z' fill='%23f3d98e'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	filter: drop-shadow(0 0 4px rgb(233 196 106 / 0.9));
+	animation: ench-sparkle 3s ease-in-out infinite;
+}

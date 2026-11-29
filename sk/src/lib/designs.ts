@@ -87,10 +87,10 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 		preview: {
 			background: '#fafafa',
 			surface: '#ffffff',
-			ink: '#18181b',
+			ink: '#09090b',
 			accent: '#18181b',
 			onAccent: '#ffffff',
-			accent2: '#a1a1aa',
+			accent2: '#fbbf24',
 			font: "'Inter Variable', sans-serif",
 			radius: '0.5rem'
 		}

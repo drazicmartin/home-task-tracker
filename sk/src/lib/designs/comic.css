@@ -1,1 +1,1142 @@
-/* Design "comic" — see src/lib/designs.ts. (placeholder, to be written) */
+/*
+ * Design "comic" — a Silver Age / Pop-Art comic book page.
+ *
+ * Yellow newsprint backdrop with Ben-Day halftone dots and action lines,
+ * white panels framed in thick black ink with hard offset shadows, primary
+ * red / blue / yellow fills, 'Bangers' lettering for titles and sound-effect
+ * buttons, 'Comic Neue' for the speech. Dialog titles are POW! bursts, the
+ * active tab is a red panel with a yellow starburst. Light scheme.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+
+@layer base {
+	:root[data-design='comic'] {
+		/* local palette */
+		--comic-ink: #111111;
+		--comic-paper: #ffffff;
+		--comic-cream: #fff8dc;
+		--comic-yellow: #ffe14d;
+		--comic-yellow-deep: #ffc61a;
+		--comic-red: #e8202a;
+		--comic-red-text: #c8111a;
+		--comic-blue: #1d64d8;
+		--comic-green: #15803d;
+		--comic-orange: #ff9b1a;
+		--comic-purple: #7a3cd6;
+		--comic-drop: 5px 5px 0 var(--comic-ink);
+		--comic-drop-sm: 3px 3px 0 var(--comic-ink);
+		/* halftone dot layers (put over a fill) */
+		--comic-dots-dark: radial-gradient(circle, rgb(0 0 0 / 0.22) 1.1px, transparent 1.5px) 0 0 / 6px 6px;
+		--comic-dots-light: radial-gradient(circle, rgb(255 255 255 / 0.35) 1.2px, transparent 1.6px) 0 0 / 6px 6px;
+
+		--font-sans: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', ui-rounded, system-ui, sans-serif;
+		--font-display: 'Bangers', 'Comic Neue', 'Impact', ui-sans-serif, system-ui, sans-serif;
+
+		/* neutral scale, inverted for a light page: 50–300 ink, 500–900 paper */
+		--color-night-50: #111111;
+		--color-night-100: #161616;
+		--color-night-200: #1f1f1f;
+		--color-night-300: #353535;
+		--color-night-400: #626262;
+		--color-night-500: #8f8f8f;
+		--color-night-600: #ececec;
+		--color-night-700: #ffffff;
+		--color-night-800: #ffffff;
+		--color-night-900: #fffdf5;
+		--color-night-950: #111111;
+
+		/* accent: yellow fills; gold-200 is the "number" colour (red ink) */
+		--color-gold-200: #c8111a;
+		--color-gold-300: #ffe14d;
+		--color-gold-400: #ffd426;
+		--color-gold-500: #ffc61a;
+		--color-gold-600: #d99a00;
+		--color-gold-900: #111111;
+
+		--color-ink: #111111;
+
+		/* yellow page, action lines radiating from the top, fading downwards */
+		--backdrop:
+			radial-gradient(ellipse 110% 75% at 50% 105%, #ffe14d 35%, transparent 80%),
+			repeating-conic-gradient(
+				from -1deg at 50% -4%,
+				rgb(255 255 255 / 0.45) 0deg 3deg,
+				transparent 3deg 9deg
+			),
+			radial-gradient(ellipse 90% 45% at 50% 0%, #fff4a0, transparent 70%),
+			#ffe14d;
+		/* Ben-Day dots on a diagonal grid */
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cg fill='%23e8202a'%3E%3Ccircle cx='3' cy='3' r='1.9'/%3E%3Ccircle cx='9' cy='9' r='1.9'/%3E%3C/g%3E%3C/svg%3E");
+		--backdrop-pattern-size: 12px 12px;
+		--backdrop-pattern-opacity: 0.2;
+
+		/* a bold yellow coin, inked in black */
+		--coin-edge: #111111;
+		--coin-rim: #ffc61a;
+		--coin-face: #ffe14d;
+		--coin-ring: #d99a00;
+		--coin-star: #e8202a;
+		--coin-glint: #ffffff;
+
+		--logo-badge: var(--comic-red);
+		--logo-badge-edge: #a8141b;
+		--logo-gold-end: #ffc61a;
+
+		color-scheme: light;
+		background: #ffe14d;
+	}
+	:root[data-design='comic'] body {
+		color: var(--comic-ink);
+		font-weight: 700;
+	}
+	:root[data-design='comic'] ::selection {
+		background: var(--comic-blue);
+		color: white;
+	}
+	:root[data-design='comic'] :focus-visible {
+		outline: 3px solid var(--comic-blue);
+		outline-offset: 2px;
+	}
+}
+
+/* ------------------------------------------------------------ components */
+
+@layer components {
+	/* Lettering: ink outline + hard drop, like a sound effect. */
+	:root[data-design='comic'] .text-outline {
+		text-shadow:
+			1.5px 0 0 var(--comic-ink),
+			-1.5px 0 0 var(--comic-ink),
+			0 1.5px 0 var(--comic-ink),
+			0 -1.5px 0 var(--comic-ink),
+			1px 1px 0 var(--comic-ink),
+			-1px -1px 0 var(--comic-ink),
+			1px -1px 0 var(--comic-ink),
+			-1px 1px 0 var(--comic-ink),
+			3px 3px 0 var(--comic-ink);
+	}
+	/* Black headline lettering gets a yellow misprint drop instead. */
+	:root[data-design='comic'] .text-outline.text-ink {
+		letter-spacing: 0.03em;
+		text-shadow: 2px 2px 0 var(--comic-yellow);
+	}
+	:root[data-design='comic'] .sheet .text-outline.text-ink {
+		text-shadow:
+			2px 2px 0 var(--comic-yellow),
+			3.5px 3.5px 0 var(--comic-ink);
+	}
+
+	/* Red ink numbers (rewards, scores): no inner outline, just a hard drop */
+	:root[data-design='comic'] .text-outline.text-gold-200 {
+		letter-spacing: 0.03em;
+		text-shadow: 2px 2px 0 var(--comic-ink);
+	}
+
+	/* Panels: white frames, thick ink, hard offset shadow ------------- */
+	:root[data-design='comic'] .panel {
+		border-radius: 0.3rem;
+		border: 3px solid var(--comic-ink);
+		background: var(--comic-paper);
+		box-shadow: var(--comic-drop);
+	}
+	:root[data-design='comic'] .panel-inset {
+		border-radius: 0.3rem;
+		border: 2.5px solid var(--comic-ink);
+		background: var(--comic-cream);
+		box-shadow: none;
+	}
+
+	/* Caption box */
+	:root[data-design='comic'] .panel-heading {
+		width: fit-content;
+		max-width: 100%;
+		padding: 0.25rem 0.65rem 0.2rem;
+		border: 2.5px solid var(--comic-ink);
+		background: var(--comic-yellow);
+		color: var(--comic-ink);
+		font-size: 1.2rem;
+		line-height: 1.1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-shadow: none;
+		box-shadow: var(--comic-drop-sm);
+		rotate: -1deg;
+	}
+
+	/* Dialog title: a jagged red POW! burst */
+	:root[data-design='comic'] .ribbon {
+		padding: 1.15rem 2.2rem;
+		border: 0;
+		border-radius: 0;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='50,2 57,14 67,8 70,20 85,15 79,31 91,33 86,43 98,50 86,57 92,67 80,70 85,85 69,79 67,91 57,86 50,98 43,86 33,92 30,80 15,85 21,69 9,67 14,57 2,50 14,43 8,33 20,30 15,15 31,21 33,9 43,14' fill='%23e8202a' stroke='%23111' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+			center / 100% 100% no-repeat;
+		font-size: 1.45rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: white;
+		text-shadow:
+			1.5px 0 0 var(--comic-ink),
+			-1.5px 0 0 var(--comic-ink),
+			0 1.5px 0 var(--comic-ink),
+			0 -1.5px 0 var(--comic-ink),
+			2.5px 2.5px 0 var(--comic-ink);
+		box-shadow: none;
+		filter: drop-shadow(4px 4px 0 var(--comic-ink));
+		rotate: -3deg;
+	}
+
+	/* Buttons: sound-effect blocks --------------------------------------- */
+	:root[data-design='comic'] .btn {
+		--btn-top: var(--comic-paper);
+		--btn-text: var(--comic-ink);
+		border-radius: 0.3rem;
+		border: 3px solid var(--comic-ink);
+		background: var(--btn-top);
+		color: var(--btn-text);
+		font-size: 1.2rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-shadow: none;
+		box-shadow: 4px 4px 0 var(--comic-ink);
+		transition:
+			transform 70ms ease-out,
+			box-shadow 70ms ease-out,
+			filter 120ms;
+	}
+	:root[data-design='comic'] .btn:hover {
+		filter: none;
+		transform: translate(-1px, -1px);
+		box-shadow: 5px 5px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn:active:not(:disabled) {
+		transform: translate(4px, 4px);
+		box-shadow: 0 0 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn:disabled,
+	:root[data-design='comic'] .btn[aria-disabled='true'] {
+		filter: none;
+		transform: none;
+		background: repeating-linear-gradient(-45deg, #e4e4e4 0 3px, #f7f7f7 3px 8px);
+		color: #4a4a4a;
+		text-shadow: none;
+		box-shadow: 2px 2px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn.shine:disabled::after {
+		content: none;
+	}
+	:root[data-design='comic'] .btn-gold {
+		--btn-top: var(--comic-yellow);
+		--btn-text: var(--comic-ink);
+		background: var(--comic-dots-light), var(--comic-yellow);
+	}
+	:root[data-design='comic'] .btn-green,
+	:root[data-design='comic'] .btn-blue,
+	:root[data-design='comic'] .btn-red {
+		--btn-text: white;
+		text-shadow:
+			1px 1px 0 var(--comic-ink),
+			2px 2px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn-green {
+		--btn-top: var(--comic-green);
+	}
+	:root[data-design='comic'] .btn-blue {
+		--btn-top: var(--comic-blue);
+	}
+	:root[data-design='comic'] .btn-red {
+		--btn-top: var(--comic-red);
+	}
+	:root[data-design='comic'] .btn-sm {
+		border-radius: 0.25rem;
+		font-size: 1.05rem;
+		box-shadow: 3px 3px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn-sm:hover {
+		box-shadow: 4px 4px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .btn-icon {
+		border-radius: 0.3rem;
+	}
+
+	:root[data-design='comic'] .link {
+		color: var(--comic-blue);
+		text-decoration-color: var(--comic-red);
+		text-decoration-thickness: 3px;
+	}
+	:root[data-design='comic'] .link:hover {
+		color: var(--comic-red-text);
+	}
+
+	/* Form fields: speech balloons --------------------------------------- */
+	:root[data-design='comic'] .field-label {
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: var(--comic-ink);
+	}
+	:root[data-design='comic'] .input {
+		border-radius: 0.9rem;
+		border: 3px solid var(--comic-ink);
+		background-color: var(--comic-paper);
+		color: var(--comic-ink);
+		font-weight: 700;
+		box-shadow: var(--comic-drop-sm);
+	}
+	:root[data-design='comic'] .input::placeholder {
+		color: var(--color-night-400);
+		font-weight: 700;
+	}
+	:root[data-design='comic'] .input:focus {
+		border-color: var(--comic-blue);
+		box-shadow: 3px 3px 0 var(--comic-blue);
+	}
+	:root[data-design='comic'] .input:disabled {
+		background-color: var(--color-night-600);
+		color: var(--color-night-300);
+	}
+	:root[data-design='comic'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='comic'] select.input option {
+		background: white;
+		color: var(--comic-ink);
+	}
+	:root[data-design='comic'] input[type='file'].input::file-selector-button {
+		border-radius: 0.25rem;
+		border: 2.5px solid var(--comic-ink);
+		background: var(--comic-yellow);
+		color: var(--comic-ink);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	:root[data-design='comic'] .alert-error {
+		border-radius: 0.3rem;
+		border: 3px solid var(--comic-ink);
+		background: #ffe1e1;
+		color: #9e0c13;
+		font-weight: 700;
+		box-shadow: 3px 3px 0 var(--comic-red);
+	}
+
+	/* Chips: little ink-bordered blocks in primary colours -------------- */
+	:root[data-design='comic'] .chip {
+		border-radius: 0.2rem;
+		border: 2px solid var(--comic-ink);
+		font-weight: 700;
+		letter-spacing: 0.07em;
+		background: var(--comic-paper);
+		color: var(--comic-ink);
+		box-shadow: 2px 2px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .chip-ok,
+	:root[data-design='comic'] .chip-easy {
+		background: var(--comic-green);
+		color: white;
+	}
+	:root[data-design='comic'] .chip-dueSoon,
+	:root[data-design='comic'] .chip-medium {
+		background: var(--comic-orange);
+		color: var(--comic-ink);
+	}
+	:root[data-design='comic'] .chip-overdue,
+	:root[data-design='comic'] .chip-hard {
+		background: var(--comic-red);
+		color: white;
+	}
+	:root[data-design='comic'] .chip-onDemand {
+		background: var(--comic-purple);
+		color: white;
+	}
+	:root[data-design='comic'] .chip-skipped {
+		background: var(--color-night-600);
+		color: var(--comic-ink);
+	}
+	:root[data-design='comic'] .chip-gold {
+		background: var(--comic-yellow);
+		color: var(--comic-ink);
+	}
+
+	/* Coin counter: a yellow caption block */
+	:root[data-design='comic'] .counter {
+		border-radius: 0.3rem;
+		border: 3px solid var(--comic-ink);
+		background: var(--comic-yellow);
+		color: var(--comic-ink);
+		font-size: 1.2rem;
+		letter-spacing: 0.04em;
+		box-shadow: var(--comic-drop-sm);
+	}
+
+	/* Meters: ink frame, halftone fill ----------------------------------- */
+	:root[data-design='comic'] .meter {
+		border-radius: 0.2rem;
+		border: 2.5px solid var(--comic-ink);
+		background: var(--comic-paper);
+		box-shadow: none;
+	}
+	:root[data-design='comic'] .meter-fill {
+		--fill: var(--comic-blue);
+		border-radius: 0;
+		border-right: 2px solid var(--comic-ink);
+		background: var(--comic-dots-light), var(--fill);
+		box-shadow: none;
+	}
+	:root[data-design='comic'] .meter-fill::after {
+		content: none;
+	}
+	:root[data-design='comic'] .meter-striped .meter-fill {
+		background:
+			repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.28) 0 4px, transparent 4px 9px),
+			var(--fill);
+		background-size: auto;
+		animation: none;
+	}
+
+	:root[data-design='comic'] .shine::after {
+		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+	}
+
+	/* Tab bar: a strip of comic panels ----------------------------------- */
+	:root[data-design='comic'] .tabbar {
+		gap: 0;
+		padding: 0;
+		border-radius: 0.3rem;
+		border: 3px solid var(--comic-ink);
+		background: var(--comic-paper);
+		box-shadow: var(--comic-drop);
+	}
+	:root[data-design='comic'] .tab {
+		border-radius: 0;
+		color: var(--comic-ink);
+		font-family: var(--font-display);
+		font-size: 0.85rem;
+		font-weight: 400;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	:root[data-design='comic'] .tab + .tab {
+		border-left: 3px solid var(--comic-ink);
+	}
+	:root[data-design='comic'] .tab:hover {
+		color: var(--comic-blue);
+	}
+	:root[data-design='comic'] .tab-icon {
+		border: 0;
+		border-radius: 0;
+	}
+	:root[data-design='comic'] .tab[aria-current='page'] {
+		color: white;
+		background: var(--comic-dots-dark), var(--comic-red);
+		text-shadow:
+			1px 1px 0 var(--comic-ink),
+			-1px -1px 0 var(--comic-ink),
+			1px -1px 0 var(--comic-ink),
+			-1px 1px 0 var(--comic-ink);
+	}
+	:root[data-design='comic'] .tab[aria-current='page'] .tab-icon {
+		transform: rotate(-8deg) scale(1.15);
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='50,3 58,19 74,9 73,27 91,26 81,42 97,50 81,58 91,74 73,73 74,91 58,81 50,97 42,81 27,91 27,73 9,74 19,58 3,50 19,42 9,26 27,27 26,9 42,19' fill='%23ffe14d' stroke='%23111' stroke-width='2.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+			center / 100% 100% no-repeat;
+		color: var(--comic-ink);
+		box-shadow: none;
+	}
+	@media (max-width: 359px) {
+		:root[data-design='comic'] .tabbar {
+			padding: 0;
+		}
+		:root[data-design='comic'] .tab {
+			font-size: 0.72rem;
+			letter-spacing: 0.03em;
+		}
+	}
+
+	/* Dialogs ------------------------------------------------------------ */
+	:root[data-design='comic'] .overlay {
+		background:
+			radial-gradient(circle, rgb(0 0 0 / 0.35) 1.4px, transparent 1.8px) 0 0 / 7px 7px,
+			rgb(17 17 17 / 0.45);
+		backdrop-filter: none;
+	}
+	:root[data-design='comic'] .sheet.panel {
+		border-width: 4px;
+		box-shadow: 7px 7px 0 var(--comic-ink);
+	}
+}
+
+/* --------------------------------------------- utilities in the markup */
+
+/* light wells written as bg-night-950/xx */
+:root[data-design='comic'] code.bg-night-950\/60,
+:root[data-design='comic'] p.bg-night-950\/50 {
+	border: 2px solid var(--comic-ink);
+	border-radius: 0.25rem;
+	background: var(--comic-cream);
+	color: var(--comic-ink);
+}
+/* yellow-as-text would vanish on white paper */
+:root[data-design='comic'] .text-gold-300 {
+	color: var(--comic-red-text);
+}
+:root[data-design='comic'] .text-rose-300 {
+	color: var(--comic-red-text);
+}
+:root[data-design='comic'] .border-rose-500\/60,
+:root[data-design='comic'] .border-rose-500\/70 {
+	border-color: var(--comic-red);
+}
+/* selected radio cards (kind / design / catalog / reminders) */
+:root[data-design='comic'] .has-checked\:border-gold-400:has(:checked) {
+	border-color: var(--comic-ink);
+	background: var(--comic-dots-light), var(--comic-yellow);
+	box-shadow: 4px 4px 0 var(--comic-red);
+}
+:root[data-design='comic'] .peer:focus-visible ~ .peer-focus-visible\:ring-gold-300 {
+	--tw-ring-color: var(--comic-blue);
+}
+/* gold icon badges (page headers, empty states): red halftone stickers */
+:root[data-design='comic'] .from-gold-300.to-gold-500 {
+	border-radius: 0.35rem;
+	background: var(--comic-dots-dark), var(--comic-red);
+	color: white;
+	box-shadow: 4px 4px 0 var(--comic-ink);
+	rotate: -4deg;
+}
+/* square-ish inked corners for the coloured icon tiles drawn with utilities */
+:root[data-design='comic'] .rounded-xl.border-night-950,
+:root[data-design='comic'] .rounded-2xl.border-night-950 {
+	border-radius: 0.35rem;
+}
+
+/* ------------------------------------------------- app shell (layout) */
+
+/* HUD: a white strip of newsprint with an ink rule */
+:root[data-design='comic'] header.sticky.top-0 {
+	border-bottom-width: 4px;
+	background:
+		radial-gradient(circle, rgb(29 100 216 / 0.13) 1.2px, transparent 1.6px) 0 0 / 7px 7px,
+		var(--comic-paper);
+	box-shadow: 0 4px 0 rgb(17 17 17 / 0.18);
+	backdrop-filter: none;
+}
+/* the fade behind the tab bar: none on paper */
+:root[data-design='comic'] nav:has(> .tabbar) {
+	background: none;
+}
+
+/* PageHeader eyebrow: a small white caption box over the title */
+:root[data-design='comic'] main header p.uppercase.tracking-wider {
+	width: fit-content;
+	max-width: 100%;
+	margin-bottom: 0.2rem;
+	padding: 0.05rem 0.4rem;
+	border: 2px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--comic-ink);
+	font-weight: 700;
+}
+:root[data-design='comic'] main header h1.text-outline {
+	padding-right: 0.35rem;
+	font-size: 2rem;
+	letter-spacing: 0.04em;
+	text-shadow:
+		2px 2px 0 white,
+		4px 4px 0 var(--comic-ink);
+}
+
+/* --------------------------------------------------- scoped overrides */
+
+/* Avatar: flat hue fill with halftone, inked square */
+:root[data-design='comic'] .avatar {
+	border-radius: 0.4rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-dots-light), hsl(var(--hue) 75% 47%);
+	box-shadow: var(--comic-drop-sm);
+}
+:root[data-design='comic'] .avatar-level {
+	border-radius: 999px;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-yellow);
+	color: var(--comic-ink);
+}
+
+/* Quest cards ---------------------------------------------------------- */
+:root[data-design='comic'] .quest {
+	isolation: isolate;
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: var(--comic-drop);
+}
+/* halftone wash of the urgency hue from the left edge */
+:root[data-design='comic'] .quest::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: radial-gradient(circle, hsl(var(--hue) 85% 45% / 0.55) 1.6px, transparent 2px) 0 0 / 7px 7px;
+	mask-image: linear-gradient(100deg, black, transparent 45%);
+}
+:root[data-design='comic'] .quest:has(.quest-main:active) {
+	transform: translate(4px, 4px);
+	box-shadow: 1px 1px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .quest[data-status='overdue'] {
+	box-shadow:
+		5px 5px 0 var(--comic-red),
+		8px 8px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .quest[data-status='overdue']::after {
+	animation: none;
+}
+:root[data-design='comic'] .quest-main {
+	border-radius: 0;
+}
+:root[data-design='comic'] .quest-main:hover .quest-emblem {
+	transform: rotate(-6deg) scale(1.06);
+}
+:root[data-design='comic'] .quest-emblem {
+	border-radius: 0.35rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-dots-light), hsl(var(--hue) 80% 45%);
+	font-size: 1.85rem;
+	box-shadow: var(--comic-drop-sm);
+}
+:root[data-design='comic'] .quest-alert {
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-yellow);
+	color: var(--comic-red-text);
+	font-family: var(--font-display);
+}
+:root[data-design='comic'] .quest-name {
+	color: var(--comic-ink);
+	font-size: 1.3rem;
+	letter-spacing: 0.035em;
+	line-height: 1.05;
+}
+:root[data-design='comic'] .quest .meter-fill {
+	--fill: hsl(var(--hue) 82% 46%);
+}
+:root[data-design='comic'] .quest-tools {
+	border-left: 3px solid var(--comic-ink);
+	border-radius: 0;
+	background: var(--comic-cream);
+}
+:root[data-design='comic'] .quest-tools > * + * {
+	border-top: 3px solid var(--comic-ink);
+}
+:root[data-design='comic'] .quest-tool {
+	color: var(--comic-ink);
+}
+:root[data-design='comic'] .quest-tool:hover:not(:disabled) {
+	color: white;
+	background: var(--comic-blue);
+}
+
+/* completion dialog */
+:root[data-design='comic'] .skip-btn,
+:root[data-design='comic'] .split-reset {
+	border-radius: 0.25rem;
+	color: var(--comic-ink);
+	font-weight: 700;
+	text-decoration: underline 2px var(--comic-red);
+	text-underline-offset: 3px;
+}
+:root[data-design='comic'] .skip-btn:hover:not(:disabled),
+:root[data-design='comic'] .split-reset:hover {
+	color: var(--comic-ink);
+	background: var(--comic-yellow);
+}
+:root[data-design='comic'] .split-row {
+	border-radius: 0.3rem;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-cream);
+}
+:root[data-design='comic'] .split-meter .meter-fill {
+	--fill: var(--comic-yellow-deep);
+}
+:root[data-design='comic'] .hero {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .hero:hover {
+	background: var(--comic-cream);
+}
+:root[data-design='comic'] .hero:has(input:focus-visible) {
+	outline-color: var(--comic-blue);
+}
+:root[data-design='comic'] .hero[data-selected='true'] {
+	transform: translate(-2px, -2px) rotate(-1.5deg);
+	border-color: var(--comic-ink);
+	background: var(--comic-dots-light), var(--comic-yellow);
+	box-shadow: 5px 5px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .hero-name {
+	font-weight: 700;
+}
+:root[data-design='comic'] .hero-check {
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-green);
+	color: white;
+}
+
+/* Timeline ------------------------------------------------------------- */
+:root[data-design='comic'] .track::before {
+	height: 3px;
+	background: var(--comic-ink);
+	box-shadow: none;
+}
+:root[data-design='comic'] .track .day {
+	border-radius: 0.2rem;
+}
+:root[data-design='comic'] .track .day[data-weekend='true'] {
+	background: radial-gradient(circle, rgb(29 100 216 / 0.18) 1px, transparent 1.4px) 0 0 / 5px 5px;
+}
+:root[data-design='comic'] .track .day[data-selected='true'] {
+	background: var(--comic-dots-dark), var(--comic-yellow);
+}
+:root[data-design='comic'] .day-month,
+:root[data-design='comic'] .day-label {
+	color: var(--comic-ink);
+}
+:root[data-design='comic'] .day-weekday {
+	opacity: 1;
+	font-weight: 700;
+}
+:root[data-design='comic'] .tick {
+	border-radius: 1px;
+	border: 2px solid var(--comic-ink);
+	background: var(--comic-paper);
+}
+:root[data-design='comic'] .track .day[data-today='true'] .tick {
+	background: var(--comic-red);
+}
+:root[data-design='comic'] .track .day[data-today='true'] .day-label {
+	color: var(--comic-red-text);
+}
+:root[data-design='comic'] .track .day[data-today='true'] .day-number {
+	border: 2px solid var(--comic-ink);
+	border-radius: 0.2rem;
+	background: var(--comic-red);
+	color: white;
+}
+:root[data-design='comic'] .bubble {
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-dots-light), var(--c);
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .bubble[data-active='true'] {
+	outline: 3px solid var(--comic-ink);
+	outline-offset: 1px;
+}
+:root[data-design='comic'] .bubble-more {
+	--c: var(--comic-ink);
+}
+:root[data-design='comic'] .bubble-count {
+	border: 2px solid var(--comic-ink);
+	background: var(--comic-yellow);
+	color: var(--comic-ink);
+}
+:root[data-design='comic'] .detail[data-active='true'] {
+	background: var(--comic-cream);
+	outline: 2px solid var(--comic-ink);
+}
+:root[data-design='comic'] .legend {
+	border-radius: 0.25rem;
+	border: 2px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--comic-ink);
+	font-weight: 700;
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .legend[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--c) 22%, white);
+	color: var(--comic-ink);
+	box-shadow: 2px 2px 0 var(--c), 3px 3px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .legend-icon,
+:root[data-design='comic'] .cat-icon,
+:root[data-design='comic'] .kind-icon,
+:root[data-design='comic'] .pill-icon {
+	border: 2px solid var(--comic-ink);
+	border-radius: 0.2rem;
+}
+
+/* Pills / presets / toggles shared by several components -------------- */
+:root[data-design='comic'] .pill,
+:root[data-design='comic'] .preset {
+	border-radius: 0.25rem;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--comic-ink);
+	font-weight: 700;
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .pill:hover,
+:root[data-design='comic'] .preset:hover:not(:disabled) {
+	background: var(--comic-cream);
+	color: var(--comic-ink);
+}
+:root[data-design='comic'] .pill[aria-pressed='true'],
+:root[data-design='comic'] .preset[aria-pressed='true'],
+:root[data-design='comic'] .pill.pill-active {
+	background: var(--comic-yellow);
+	color: var(--comic-ink);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .pill.pill-active {
+	background: var(--comic-dots-dark), var(--comic-red);
+	color: white;
+	text-shadow: 1px 1px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .pill.pill-new {
+	border-style: dashed;
+	border-color: var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: none;
+}
+:root[data-design='comic'] .pill-dot {
+	border-radius: 1px;
+	border: 2px solid var(--comic-ink);
+}
+:root[data-design='comic'] .pill-dot-overdue {
+	background: var(--comic-red);
+}
+:root[data-design='comic'] .pill-dot-dueSoon {
+	background: var(--comic-orange);
+}
+:root[data-design='comic'] .pill-dot-ok {
+	background: var(--comic-green);
+}
+:root[data-design='comic'] .pill-dot-onDemand {
+	background: var(--comic-purple);
+}
+:root[data-design='comic'] .filter-badge {
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-red);
+	color: white;
+}
+:root[data-design='comic'] .toggle {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--color-night-500);
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .toggle:has(input:checked) {
+	background: var(--comic-dots-light), var(--comic-yellow);
+	color: var(--comic-ink);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+/* Segmented toggles (period / timeline length / difficulty) */
+:root[data-design='comic'] .segment {
+	border-radius: 0.25rem;
+	color: var(--comic-ink);
+	font-weight: 700;
+}
+:root[data-design='comic'] .segment:hover {
+	color: var(--comic-blue);
+}
+:root[data-design='comic'] .segment[aria-current='page'],
+:root[data-design='comic'] .segment:has(input:checked) {
+	border-color: var(--comic-ink);
+	background: var(--comic-dots-light), var(--comic-yellow);
+	color: var(--comic-ink);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .segment-easy:has(input:checked) {
+	background: var(--comic-dots-light), var(--comic-green);
+	color: white;
+}
+:root[data-design='comic'] .segment-medium:has(input:checked) {
+	background: var(--comic-dots-light), var(--comic-orange);
+}
+:root[data-design='comic'] .segment-hard:has(input:checked) {
+	background: var(--comic-dots-light), var(--comic-red);
+	color: white;
+}
+
+/* New quest: household kind tabs */
+:root[data-design='comic'] .kind-tab {
+	border-radius: 0.3rem;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--comic-ink);
+	font-weight: 700;
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .kind-tab:has(:checked) {
+	background: var(--comic-yellow);
+	color: var(--comic-ink);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+/* Meals ---------------------------------------------------------------- */
+:root[data-design='comic'] .day.animate-rise {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: var(--comic-drop);
+}
+:root[data-design='comic'] .day.animate-rise[data-today='true'] {
+	border-color: var(--comic-ink);
+	box-shadow:
+		5px 5px 0 var(--comic-red),
+		8px 8px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .slot-label {
+	color: var(--comic-ink);
+	font-weight: 700;
+}
+:root[data-design='comic'] .planned {
+	border-radius: 0.3rem;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-cream);
+}
+:root[data-design='comic'] .planned-main:hover {
+	background: var(--comic-yellow);
+}
+:root[data-design='comic'] .planned-name,
+:root[data-design='comic'] .choice-name,
+:root[data-design='comic'] .card-name {
+	color: var(--comic-ink);
+	font-size: 1.2rem;
+	letter-spacing: 0.035em;
+}
+:root[data-design='comic'] .planned-clear {
+	border-left: 2.5px solid var(--comic-ink);
+	color: var(--comic-ink);
+}
+:root[data-design='comic'] .planned-clear:hover:not(:disabled) {
+	color: white;
+	background: var(--comic-red);
+}
+:root[data-design='comic'] .slot-empty {
+	border-radius: 0.3rem;
+	border: 3px dashed var(--comic-ink);
+	color: var(--comic-ink);
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+:root[data-design='comic'] .slot-empty:hover {
+	color: var(--comic-ink);
+	border-color: var(--comic-ink);
+	background: var(--comic-dots-light), var(--comic-yellow);
+}
+:root[data-design='comic'] .photo {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-dots-light), hsl(var(--hue) 75% 47%);
+	color: white;
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .photo[data-cover='true'] {
+	border-radius: 0;
+	border-width: 0 0 3px;
+	box-shadow: none;
+}
+:root[data-design='comic'] .photo-frame {
+	border-color: var(--comic-ink);
+}
+:root[data-design='comic'] .choice {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: 3px 3px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .choice:hover:not(:disabled) {
+	filter: none;
+	background: var(--comic-cream);
+}
+:root[data-design='comic'] .choice:active:not(:disabled) {
+	transform: translate(3px, 3px);
+	box-shadow: 0 0 0 var(--comic-ink);
+}
+:root[data-design='comic'] .choice[aria-current='true'] {
+	border-color: var(--comic-ink);
+	background: var(--comic-dots-light), var(--comic-yellow);
+}
+:root[data-design='comic'] .choice-check {
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-green);
+	color: white;
+}
+:root[data-design='comic'] .card {
+	border-radius: 0.3rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	box-shadow: 4px 4px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .card:hover {
+	filter: none;
+	transform: translate(-1px, -1px) rotate(-0.6deg);
+	box-shadow: 5px 5px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .card:active {
+	transform: translate(4px, 4px);
+	box-shadow: 0 0 0 var(--comic-ink);
+}
+
+/* Leaderboard podium ---------------------------------------------------- */
+
+:root[data-design='comic'] .slot .crown {
+	color: var(--comic-red);
+	stroke: var(--comic-ink);
+	filter: drop-shadow(2px 2px 0 var(--comic-ink));
+}
+:root[data-design='comic'] .step {
+	--top: #ffffff;
+	border-radius: 0.3rem 0.3rem 0 0;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-dots-dark), var(--top);
+	box-shadow: 5px 5px 0 var(--comic-ink);
+	font-size: 2.4rem;
+	color: white;
+}
+:root[data-design='comic'] .step.rank-1 {
+	--top: var(--comic-red);
+	font-size: 3.1rem;
+}
+:root[data-design='comic'] .step.rank-2 {
+	--top: var(--comic-blue);
+}
+:root[data-design='comic'] .step.rank-3 {
+	--top: var(--comic-green);
+}
+:root[data-design='comic'] .rank {
+	color: white;
+	font-size: 1.6rem;
+}
+
+/* Stats ------------------------------------------------------------------ */
+:root[data-design='comic'] .stat-icon {
+	border-radius: 0.3rem;
+	border: 2.5px solid var(--comic-ink);
+	box-shadow: 2px 2px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .stat-value {
+	color: var(--comic-yellow);
+	font-size: 2rem;
+	letter-spacing: 0.04em;
+}
+:root[data-design='comic'] .stat-label,
+:root[data-design='comic'] .row-label {
+	color: var(--comic-ink);
+	font-weight: 700;
+}
+:root[data-design='comic'] .mix {
+	border-radius: 0.2rem;
+	border: 2.5px solid var(--comic-ink);
+	background: var(--comic-ink);
+}
+:root[data-design='comic'] .mix > span {
+	background: var(--comic-dots-light), var(--c);
+}
+:root[data-design='comic'] .cat-chip {
+	border-radius: 0.25rem;
+	border: 2px solid var(--comic-ink);
+	background: color-mix(in srgb, var(--c) 20%, white);
+	color: var(--comic-ink);
+	font-weight: 700;
+}
+
+/* Household switcher icon tile */
+:root[data-design='comic'] .pill .pill-icon {
+	color: white;
+}
+
+/* Logo (login / signup) ------------------------------------------------- */
+:root[data-design='comic'] .badge {
+	border-radius: 0.5rem;
+	border: 4px solid var(--comic-ink);
+	background: var(--comic-dots-dark), var(--comic-red);
+	box-shadow: 6px 6px 0 var(--comic-ink);
+}
+:root[data-design='comic'] .wordmark {
+	filter: none;
+}
+:root[data-design='comic'] .wordmark .line1 {
+	padding: 0.1rem 0.5rem;
+	border: 3px solid var(--comic-ink);
+	background: var(--comic-paper);
+	color: var(--comic-ink);
+	letter-spacing: 0.12em;
+	box-shadow: 3px 3px 0 var(--comic-ink);
+	rotate: -2deg;
+}
+:root[data-design='comic'] .wordmark .line2 {
+	margin-top: 0.35rem;
+	background: none;
+	color: var(--comic-red);
+	-webkit-text-fill-color: var(--comic-red);
+	letter-spacing: 0.06em;
+	text-shadow:
+		2px 0 0 var(--comic-ink),
+		-2px 0 0 var(--comic-ink),
+		0 2px 0 var(--comic-ink),
+		0 -2px 0 var(--comic-ink),
+		1.5px 1.5px 0 var(--comic-ink),
+		-1.5px -1.5px 0 var(--comic-ink),
+		1.5px -1.5px 0 var(--comic-ink),
+		-1.5px 1.5px 0 var(--comic-ink),
+		5px 5px 0 var(--comic-ink);
+}
+
+/* Reward burst: a yellow KAPOW over halftone ---------------------------- */
+:root[data-design='comic'] .burst {
+	background: radial-gradient(circle, rgb(255 225 77 / 0.55), rgb(255 225 77 / 0) 70%);
+}
+:root[data-design='comic'] .burst .rays {
+	background: repeating-conic-gradient(rgb(232 32 42 / 0.55) 0deg 8deg, rgb(255 225 77 / 0.6) 8deg 22deg);
+}
+:root[data-design='comic'] .burst .coin {
+	filter: drop-shadow(5px 5px 0 var(--comic-ink));
+}
+:root[data-design='comic'] .burst .points {
+	color: var(--comic-red);
+}
+:root[data-design='comic'] .burst .label {
+	color: white;
+}
+:root[data-design='comic'] .particle {
+	border: 2px solid var(--comic-ink);
+	background: var(--comic-yellow);
+}
+:root[data-design='comic'] .particle-1 {
+	background: var(--comic-red);
+}
+:root[data-design='comic'] .particle-2 {
+	background: var(--comic-blue);
+}
+
+/* ------------------------------------------------- third-party theming */
+
+:root[data-design='comic'] .lc-root-container,
+:root[data-design='comic'] .lc-tooltip-root {
+	--color-surface-content: #111111;
+	--color-surface-100: #ffffff;
+	--color-surface-200: #fff8dc;
+	--color-surface-300: #111111;
+	--color-primary: #e8202a;
+}
+
+:root[data-design='comic'] [data-sonner-toaster] {
+	--normal-bg: #ffffff;
+	--normal-border: #111111;
+	--normal-text: #111111;
+	--success-bg: #ffe14d;
+	--success-border: #111111;
+	--success-text: #111111;
+	--error-bg: #e8202a;
+	--error-border: #111111;
+	--error-text: #ffffff;
+	--border-radius: 0.3rem;
+}
+:root[data-design='comic'] [data-sonner-toaster] [data-sonner-toast] {
+	font-weight: 700;
+	box-shadow: 5px 5px 0 #111111;
+}

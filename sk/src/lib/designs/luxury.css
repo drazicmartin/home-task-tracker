@@ -1,1 +1,1289 @@
-/* Design "luxury" — see src/lib/designs.ts. (placeholder, to be written) */
+/*
+ * Design "luxury" — Luxe. A grand-hotel / haute-maison look: black lacquer
+ * and espresso surfaces, brushed champagne-gold hairlines and double-rule
+ * frames, art-deco fans in the backdrop, Cormorant Garamond titles and
+ * tracked uppercase Montserrat labels. See src/lib/designs.ts.
+ *
+ * Gold hairline helpers used throughout (as raw rgb so alpha can vary):
+ *   champagne  201 164 92   (#c9a45c)
+ *   lacquer    12 11 9      (#0c0b09)
+ */
+
+/* ================================================================ tokens */
+
+@layer base {
+	:root[data-design='luxury'] {
+		--font-sans: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+		--font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
+
+		/* warm espresso neutral scale: 50-300 ivory text, 500-900 surfaces */
+		--color-night-50: #f3ead7;
+		--color-night-100: #e8dcc2;
+		--color-night-200: #d4c4a2;
+		--color-night-300: #b9a783;
+		--color-night-400: #8c7d61;
+		--color-night-500: #4d4334;
+		--color-night-600: #302a21;
+		--color-night-700: #221d17;
+		--color-night-800: #18150f;
+		--color-night-900: #100e0b;
+		--color-night-950: #070605;
+
+		/* brushed champagne gold */
+		--color-gold-200: #f3e2b3;
+		--color-gold-300: #e2c584;
+		--color-gold-400: #c9a45c;
+		--color-gold-500: #b08a45;
+		--color-gold-600: #8a6a2f;
+		--color-gold-900: #1e1608;
+
+		--color-ink: #f8f0dd;
+
+		/* shared finishes */
+		--lux-hair: rgb(201 164 92 / 0.42);
+		--lux-hair-soft: rgb(201 164 92 / 0.2);
+		--lux-surface: #17140f;
+		--lux-lacquer: #0c0b09;
+		--lux-foil: linear-gradient(
+			180deg,
+			#f1dc9f 0%,
+			#d8b873 32%,
+			#bf9a52 50%,
+			#a9843f 62%,
+			#d4b26c 100%
+		);
+		--lux-foil-flat: linear-gradient(180deg, #e8cf8f, #c9a45c 55%, #b08a45);
+
+		--backdrop:
+			radial-gradient(ellipse 120% 55% at 50% -12%, rgb(201 164 92 / 0.16), transparent 62%),
+			radial-gradient(ellipse 90% 40% at 50% 112%, rgb(201 164 92 / 0.07), transparent 70%),
+			linear-gradient(180deg, #1a1712, #0c0b09 72%);
+		/* art-deco fan scales, drawn as fine gold arcs */
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-width='.6'%3E%3Cpath d='M0 0a20 20 0 0 0 40 0M6.5 0a13.5 13.5 0 0 0 27 0M13 0a7 7 0 0 0 14 0M-20 20a20 20 0 0 0 40 0M-13.5 20a13.5 13.5 0 0 0 27 0M-7 20a7 7 0 0 0 14 0M20 20a20 20 0 0 0 40 0M26.5 20a13.5 13.5 0 0 0 27 0M33 20a7 7 0 0 0 14 0'/%3E%3C/g%3E%3C/svg%3E");
+		--backdrop-pattern-size: 56px 56px;
+		--backdrop-pattern-opacity: 0.075;
+
+		/* a minted gold coin with a milled rim */
+		--coin-edge: #2a1e0b;
+		--coin-rim: #a07c3b;
+		--coin-face: #d8b66c;
+		--coin-ring: #8a6a2f;
+		--coin-star: #f6e8c2;
+		--coin-glint: #fff8e6;
+
+		--logo-badge: linear-gradient(160deg, #221d16, #0a0907);
+		--logo-badge-edge: #000;
+		--logo-gold-end: #9c7a3a;
+
+		color-scheme: dark;
+		background: #0c0b09;
+		scrollbar-color: #6b5427 #0c0b09;
+	}
+	:root[data-design='luxury'] body {
+		color: var(--color-night-50);
+		font-weight: 400;
+		font-feature-settings: 'lnum';
+	}
+	:root[data-design='luxury'] ::selection {
+		background: var(--color-gold-400);
+		color: var(--color-gold-900);
+	}
+	:root[data-design='luxury'] :focus-visible {
+		outline: 2px solid var(--color-gold-300);
+		outline-offset: 2px;
+	}
+}
+
+/* ============================================================ components */
+
+@layer components {
+	:root[data-design='luxury'] .text-outline {
+		text-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
+	}
+
+	/* Panels: espresso lacquer, gold hairline + inner rule, bright corner caps */
+	:root[data-design='luxury'] .panel {
+		border-radius: 2px;
+		border: 1px solid var(--lux-hair);
+		background: var(--lux-surface);
+		background-image: radial-gradient(130% 70% at 50% 0%, rgb(201 164 92 / 0.045), transparent 70%);
+		box-shadow:
+			inset 0 0 0 4px var(--lux-surface),
+			inset 0 0 0 5px var(--lux-hair-soft),
+			0 18px 34px -18px rgb(0 0 0 / 0.9);
+	}
+	:root[data-design='luxury'] .panel::before {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		pointer-events: none;
+		--c: var(--color-gold-300);
+		background:
+			linear-gradient(var(--c), var(--c)) top left / 14px 2px no-repeat,
+			linear-gradient(var(--c), var(--c)) top left / 2px 14px no-repeat,
+			linear-gradient(var(--c), var(--c)) top right / 14px 2px no-repeat,
+			linear-gradient(var(--c), var(--c)) top right / 2px 14px no-repeat,
+			linear-gradient(var(--c), var(--c)) bottom left / 14px 2px no-repeat,
+			linear-gradient(var(--c), var(--c)) bottom left / 2px 14px no-repeat,
+			linear-gradient(var(--c), var(--c)) bottom right / 14px 2px no-repeat,
+			linear-gradient(var(--c), var(--c)) bottom right / 2px 14px no-repeat;
+	}
+
+	:root[data-design='luxury'] .panel-inset {
+		border-radius: 0;
+		border: 1px solid var(--lux-hair-soft);
+		background: rgb(7 6 5 / 0.55);
+		box-shadow: inset 0 1px 8px rgb(0 0 0 / 0.45);
+	}
+
+	:root[data-design='luxury'] .panel-heading {
+		font-family: var(--font-display);
+		font-size: 1.4rem;
+		font-weight: 600;
+		letter-spacing: 0.015em;
+		color: var(--color-gold-300);
+		text-shadow: none;
+	}
+	/* a fine rule trailing the heading */
+	:root[data-design='luxury'] .panel-heading::after {
+		content: '';
+		flex: 1 1 0;
+		min-width: 0;
+		height: 1px;
+		margin-left: 0.35rem;
+		background: linear-gradient(90deg, rgb(201 164 92 / 0.45), transparent);
+	}
+
+	/* Modal title plate: black lacquer, double gold rule, diamond finials */
+	:root[data-design='luxury'] .ribbon {
+		position: relative;
+		padding: 0.6rem 1.6rem;
+		border-radius: 0;
+		border: 1px solid var(--color-gold-400);
+		background: linear-gradient(180deg, #1d1912, #0a0907);
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--color-gold-200);
+		text-shadow: none;
+		box-shadow:
+			inset 0 0 0 3px #0f0d0a,
+			inset 0 0 0 4px rgb(201 164 92 / 0.45),
+			0 10px 20px -10px rgb(0 0 0 / 0.9);
+	}
+	:root[data-design='luxury'] .ribbon::before,
+	:root[data-design='luxury'] .ribbon::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 7px;
+		height: 7px;
+		margin-top: -3.5px;
+		background: var(--lux-foil-flat);
+		border: 1px solid #0c0b09;
+		rotate: 45deg;
+		pointer-events: none;
+	}
+	:root[data-design='luxury'] .ribbon::before {
+		left: -4px;
+	}
+	:root[data-design='luxury'] .ribbon::after {
+		right: -4px;
+	}
+
+	/* Buttons: black with gold hairline; primary in gold foil */
+	:root[data-design='luxury'] .btn {
+		--btn-top: #1b1812;
+		--btn-bottom: #0c0b09;
+		--btn-edge: rgb(201 164 92 / 0.6);
+		--btn-text: var(--color-gold-200);
+		border-radius: 1px;
+		border: 1px solid var(--btn-edge);
+		background: linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+		color: var(--btn-text);
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		text-shadow: none;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.06),
+			0 8px 16px -10px rgb(0 0 0 / 0.9);
+		transition:
+			filter 120ms,
+			background-color 120ms,
+			border-color 120ms;
+	}
+	:root[data-design='luxury'] .btn:hover {
+		filter: brightness(1.12);
+	}
+	:root[data-design='luxury'] .btn:active:not(:disabled) {
+		transform: none;
+		filter: brightness(0.86);
+		box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45);
+	}
+	:root[data-design='luxury'] .btn:disabled,
+	:root[data-design='luxury'] .btn[aria-disabled='true'] {
+		filter: saturate(0.35) brightness(0.62);
+	}
+	:root[data-design='luxury'] .btn-gold {
+		--btn-edge: #7a5a24;
+		--btn-text: var(--color-gold-900);
+		background: var(--lux-foil);
+		box-shadow:
+			inset 0 1px 0 rgb(255 248 225 / 0.7),
+			inset 0 0 0 2px rgb(255 240 200 / 0.18),
+			inset 0 -1px 0 rgb(80 56 16 / 0.35),
+			0 8px 18px -10px rgb(201 164 92 / 0.55);
+	}
+	:root[data-design='luxury'] .btn-gold:active:not(:disabled) {
+		box-shadow: inset 0 2px 5px rgb(60 40 10 / 0.45);
+	}
+	/* jewel-tone variants */
+	:root[data-design='luxury'] .btn-green {
+		--btn-top: #175640;
+		--btn-bottom: #0c3426;
+		--btn-edge: rgb(110 200 160 / 0.55);
+		--btn-text: #d6f1e2;
+	}
+	:root[data-design='luxury'] .btn-blue {
+		--btn-top: #213d73;
+		--btn-bottom: #122449;
+		--btn-edge: rgb(140 170 230 / 0.55);
+		--btn-text: #dfe8fb;
+	}
+	:root[data-design='luxury'] .btn-red {
+		--btn-top: #651a2b;
+		--btn-bottom: #3e0d19;
+		--btn-edge: rgb(222 120 140 / 0.55);
+		--btn-text: #f9dbe1;
+	}
+	:root[data-design='luxury'] .btn-sm {
+		border-radius: 1px;
+		font-size: 0.7rem;
+		letter-spacing: 0.14em;
+	}
+	:root[data-design='luxury'] .btn-icon {
+		border-radius: 1px;
+	}
+
+	:root[data-design='luxury'] .link {
+		font-weight: 600;
+		color: var(--color-gold-300);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+		text-decoration-color: rgb(201 164 92 / 0.6);
+	}
+	:root[data-design='luxury'] .link:hover {
+		color: var(--color-gold-200);
+		text-decoration-color: currentColor;
+	}
+
+	/* Form fields */
+	:root[data-design='luxury'] .field-label {
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		color: var(--color-gold-400);
+	}
+	:root[data-design='luxury'] .input {
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.32);
+		background-color: #0a0907;
+		color: var(--color-night-50);
+		font-weight: 500;
+		box-shadow: inset 0 1px 6px rgb(0 0 0 / 0.5);
+	}
+	:root[data-design='luxury'] .input::placeholder {
+		color: var(--color-night-400);
+		font-weight: 400;
+		font-style: italic;
+	}
+	:root[data-design='luxury'] .input:focus {
+		border-color: var(--color-gold-400);
+		box-shadow:
+			inset 0 1px 6px rgb(0 0 0 / 0.5),
+			0 0 0 1px rgb(201 164 92 / 0.5),
+			0 0 14px -2px rgb(201 164 92 / 0.3);
+	}
+	:root[data-design='luxury'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a45c' stroke-width='1.6' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='luxury'] select.input option {
+		background: #17140f;
+		color: var(--color-night-50);
+	}
+	:root[data-design='luxury'] input[type='file'].input::file-selector-button {
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.55);
+		background: #1b1812;
+		color: var(--color-gold-200);
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	:root[data-design='luxury'] .alert-error {
+		border-radius: 0;
+		border: 1px solid rgb(222 110 130 / 0.6);
+		background: rgb(90 18 36 / 0.45);
+		color: #fbd7de;
+		font-weight: 500;
+	}
+
+	/* Chips: small tracked capitals, thin border, muted jewel fills */
+	:root[data-design='luxury'] .chip {
+		padding: 0.2rem 0.5rem;
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.35);
+		font-size: 0.6rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		background: #1d1914;
+		color: var(--color-night-100);
+	}
+	:root[data-design='luxury'] :is(.chip-ok, .chip-easy) {
+		border-color: #3a9a70;
+		background: #0f3b2b;
+		color: #c4ecd6;
+	}
+	:root[data-design='luxury'] :is(.chip-dueSoon, .chip-medium) {
+		border-color: #b88326;
+		background: #3d2a0a;
+		color: #f4d690;
+	}
+	:root[data-design='luxury'] :is(.chip-overdue, .chip-hard) {
+		border-color: #c04560;
+		background: #4a111e;
+		color: #f8c8d1;
+	}
+	:root[data-design='luxury'] .chip-onDemand {
+		border-color: #8a68b6;
+		background: #2c1a40;
+		color: #e0d0f4;
+	}
+	:root[data-design='luxury'] .chip-skipped {
+		border-color: #5f533f;
+		background: #1d1914;
+		color: #cdbfa3;
+	}
+	:root[data-design='luxury'] .chip-gold {
+		border-color: #7a5a24;
+		background: var(--lux-foil-flat);
+		color: var(--color-gold-900);
+	}
+
+	/* HUD coin counter: a slim lacquered plaque */
+	:root[data-design='luxury'] .counter {
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.45);
+		background: linear-gradient(180deg, #14110d, #090807);
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		font-weight: 600;
+		color: var(--color-gold-200);
+		box-shadow:
+			inset 0 0 0 2px #0b0a08,
+			inset 0 0 0 3px rgb(201 164 92 / 0.14);
+	}
+
+	/* Meters: a thin gold line in a dark track */
+	:root[data-design='luxury'] .meter {
+		height: 0.4rem;
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.28);
+		background: #070605;
+		box-shadow: none;
+	}
+	:root[data-design='luxury'] .meter-fill {
+		--fill: linear-gradient(90deg, #6e5323, #c9a45c 70%, #f1dc9f);
+		border-radius: 0;
+		box-shadow: none;
+	}
+	:root[data-design='luxury'] .meter-fill::after {
+		top: 0;
+		bottom: 0;
+		left: auto;
+		right: 0;
+		width: 2px;
+		height: auto;
+		border-radius: 0;
+		background: #fff4d6;
+		box-shadow: 0 0 6px 1px rgb(241 220 159 / 0.7);
+	}
+	:root[data-design='luxury'] .meter-striped .meter-fill {
+		background:
+			linear-gradient(
+					-45deg,
+					rgb(0 0 0 / 0.35) 25%,
+					transparent 25% 50%,
+					rgb(0 0 0 / 0.35) 50% 75%,
+					transparent 75%
+				)
+				0 0 / 10px 10px,
+			var(--fill);
+		animation: stripes 2.4s linear infinite;
+	}
+
+	:root[data-design='luxury'] .shine::after {
+		width: 22%;
+		background: linear-gradient(90deg, transparent, rgb(255 250 232 / 0.55), transparent);
+		animation-duration: 4.5s;
+	}
+
+	/* Tab bar: black lacquer, gold top hairline, gold active tab + diamond */
+	:root[data-design='luxury'] .tabbar {
+		gap: 0.1rem;
+		padding: 0.3rem 0.3rem 0.4rem;
+		border-radius: 0;
+		border: 1px solid rgb(201 164 92 / 0.3);
+		border-top-color: var(--color-gold-400);
+		background: linear-gradient(180deg, #14120e, #080706);
+		box-shadow:
+			inset 0 1px 0 rgb(241 220 159 / 0.12),
+			inset 0 0 0 3px #0b0a08,
+			inset 0 0 0 4px rgb(201 164 92 / 0.1),
+			0 18px 36px -6px rgb(0 0 0 / 0.85);
+	}
+	:root[data-design='luxury'] .tab {
+		position: relative;
+		border-radius: 0;
+		color: var(--color-night-300);
+		font-size: 0.58rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+	:root[data-design='luxury'] .tab:hover {
+		color: var(--color-gold-200);
+	}
+	:root[data-design='luxury'] .tab-icon {
+		border: 0;
+		border-radius: 0;
+	}
+	:root[data-design='luxury'] .tab[aria-current='page'] {
+		color: var(--color-gold-300);
+	}
+	:root[data-design='luxury'] .tab[aria-current='page'] .tab-icon {
+		transform: none;
+		background: radial-gradient(closest-side, rgb(201 164 92 / 0.18), transparent);
+		color: var(--color-gold-300);
+		box-shadow: none;
+	}
+	/* fine top rule and a small gold diamond under the label */
+	:root[data-design='luxury'] .tab[aria-current='page']::before {
+		content: '';
+		position: absolute;
+		top: -0.3rem;
+		left: 22%;
+		right: 22%;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, var(--color-gold-300), transparent);
+		pointer-events: none;
+	}
+	:root[data-design='luxury'] .tab[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		bottom: -0.22rem;
+		left: 50%;
+		width: 5px;
+		height: 5px;
+		margin-left: -2.5px;
+		rotate: 45deg;
+		background: var(--color-gold-300);
+		pointer-events: none;
+	}
+	@media (max-width: 359px) {
+		:root[data-design='luxury'] .tab {
+			font-size: 0.52rem;
+			letter-spacing: 0.04em;
+		}
+	}
+
+	/* Dialogs */
+	:root[data-design='luxury'] .overlay {
+		background: rgb(5 4 3 / 0.8);
+		backdrop-filter: blur(2px);
+	}
+	:root[data-design='luxury'] .sheet {
+		border-color: rgb(201 164 92 / 0.6);
+		box-shadow:
+			inset 0 0 0 4px var(--lux-surface),
+			inset 0 0 0 5px rgb(201 164 92 / 0.25),
+			0 -10px 60px -10px rgb(0 0 0 / 0.9);
+	}
+}
+
+/* ====================================================== global utilities
+ * Unlayered, so they win over Tailwind utilities used in the markup:
+ * refined weights, square corners, hairline edges, no 3D drops. */
+
+:root[data-design='luxury'] .font-black {
+	font-weight: 700;
+}
+:root[data-design='luxury'] .font-extrabold {
+	font-weight: 600;
+}
+:root[data-design='luxury'] .font-bold {
+	font-weight: 500;
+}
+:root[data-design='luxury'] .font-semibold {
+	font-weight: 500;
+}
+:root[data-design='luxury'] .font-display {
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	/* Cormorant's tiny x-height: size it up to match the sans */
+	font-size-adjust: 0.47;
+}
+:root[data-design='luxury'] :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) {
+	border-radius: 1px;
+}
+:root[data-design='luxury'] :is(.border-\[3px\], .border-2) {
+	border-width: 1px;
+}
+:root[data-design='luxury'] .border-b-\[3px\] {
+	border-bottom-width: 1px;
+}
+:root[data-design='luxury'] .border-night-950 {
+	border-color: rgb(201 164 92 / 0.42);
+}
+:root[data-design='luxury'] [class*='shadow-['] {
+	--tw-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.85);
+}
+
+/* Page header badge (PageHeader.svelte): lacquer square with a gold icon */
+:root[data-design='luxury'] main header > div > span.size-12 {
+	border-color: var(--color-gold-400);
+	background: linear-gradient(160deg, #221d16, #0a0907);
+	color: var(--color-gold-300);
+	--tw-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.9);
+	box-shadow:
+		inset 0 0 0 3px #0e0c09,
+		inset 0 0 0 4px rgb(201 164 92 / 0.4),
+		var(--tw-shadow);
+}
+/* The HUD header: gold hairline at its foot */
+:root[data-design='luxury'] body > div header.sticky,
+:root[data-design='luxury'] header.sticky {
+	border-bottom-color: rgb(201 164 92 / 0.45);
+}
+
+/* ================================================================ coin */
+
+:root[data-design='luxury'] .coin-icon circle:nth-of-type(2) {
+	/* milled edge */
+	stroke: #5c4520;
+	stroke-width: 0.7;
+	stroke-dasharray: 0.45 0.45;
+}
+:root[data-design='luxury'] .coin-icon circle:nth-of-type(4) {
+	/* engraved inner ring */
+	stroke-width: 0.6;
+	stroke-dasharray: 0.3 0.35;
+}
+:root[data-design='luxury'] .coin-icon .coin-star {
+	stroke-width: 0.5;
+}
+:root[data-design='luxury'] .coin-icon .coin-glint {
+	stroke-width: 0.9;
+	opacity: 0.7;
+}
+
+/* ============================================================== avatar */
+
+:root[data-design='luxury'] .avatar {
+	border-radius: 999px;
+	border: 1px solid var(--color-gold-400);
+	background: linear-gradient(160deg, hsl(var(--hue) 32% 34%), hsl(var(--hue) 38% 15%));
+	color: var(--color-gold-200);
+	font-weight: 600;
+	box-shadow:
+		inset 0 0 0 2px #0c0b09,
+		inset 0 0 0 3px rgb(201 164 92 / 0.35),
+		0 6px 14px -8px rgb(0 0 0 / 0.9);
+}
+:root[data-design='luxury'] .avatar .avatar-level {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	font-family: var(--font-sans);
+	font-size: 0.66rem;
+	font-weight: 700;
+	box-shadow: 0 0 0 1px rgb(201 164 92 / 0.6);
+}
+
+/* ================================================================ logo */
+
+:root[data-design='luxury'] .logo .badge.badge {
+	border-radius: 0;
+	border: 1px solid var(--color-gold-400);
+	color: var(--color-gold-300);
+	rotate: 45deg;
+	scale: 0.78;
+	box-shadow:
+		inset 0 0 0 4px #0c0b09,
+		inset 0 0 0 5px rgb(201 164 92 / 0.45),
+		0 0 40px -6px rgb(201 164 92 / 0.35);
+}
+:root[data-design='luxury'] .logo .badge.badge > :not(.coin) {
+	rotate: -45deg;
+	scale: 1.2;
+	filter: none;
+}
+:root[data-design='luxury'] .logo .badge .coin.coin {
+	right: 50%;
+	bottom: -1rem;
+	margin-right: -1.2rem;
+	rotate: -45deg;
+}
+:root[data-design='luxury'] .logo .wordmark.wordmark {
+	filter: none;
+	gap: 0.15rem;
+}
+:root[data-design='luxury'] .logo .line1.line1 {
+	font-family: var(--font-sans);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.42em;
+	text-transform: uppercase;
+	color: var(--color-night-100);
+	font-size-adjust: none;
+}
+:root[data-design='luxury'] .logo .line2.line2 {
+	font-size: 3.6rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	line-height: 1;
+	background: linear-gradient(180deg, #f6e6b8 15%, #d8b873 48%, #b08a45 52%, #e2c584 85%);
+	-webkit-background-clip: text;
+	background-clip: text;
+}
+:root[data-design='luxury'] .logo-sm .line1.line1 {
+	font-size: 0.62rem;
+	letter-spacing: 0.32em;
+}
+:root[data-design='luxury'] .logo-sm .line2.line2 {
+	font-size: 2.3rem;
+}
+
+/* ========================================================== quest cards */
+
+:root[data-design='luxury'] li.quest {
+	border-radius: 1px;
+	border: 1px solid rgb(201 164 92 / 0.32);
+	background:
+		linear-gradient(100deg, hsl(var(--hue) 45% 28% / 0.24), transparent 45%),
+		linear-gradient(180deg, #1b1712, #12100c);
+	box-shadow:
+		inset 0 1px 0 rgb(241 220 159 / 0.06),
+		0 12px 22px -14px rgb(0 0 0 / 0.95);
+}
+/* a jewel-tone urgency stripe down the left edge */
+:root[data-design='luxury'] li.quest::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 2px;
+	background: hsl(var(--hue) 55% 50%);
+	box-shadow: 0 0 10px hsl(var(--hue) 60% 45% / 0.6);
+	pointer-events: none;
+}
+:root[data-design='luxury'] li.quest:has(.quest-main:active) {
+	transform: none;
+	filter: brightness(0.9);
+	box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5);
+}
+:root[data-design='luxury'] li.quest[data-status='overdue']::after {
+	inset: -1px;
+	animation: lux-ring 2.2s ease-out infinite;
+}
+@keyframes lux-ring {
+	from {
+		box-shadow: 0 0 0 0 rgb(192 69 96 / 0.55);
+	}
+	to {
+		box-shadow: 0 0 0 7px rgb(192 69 96 / 0);
+	}
+}
+:root[data-design='luxury'] li.quest .quest-main {
+	border-radius: 0;
+}
+:root[data-design='luxury'] li.quest .quest-main:hover .quest-emblem {
+	transform: none;
+	border-color: var(--color-gold-300);
+}
+:root[data-design='luxury'] li.quest .quest-emblem {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.6);
+	background: linear-gradient(160deg, hsl(var(--hue) 38% 27%), hsl(var(--hue) 42% 12%));
+	color: var(--color-gold-200);
+	font-size: 1.75rem;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+	box-shadow:
+		inset 0 0 0 3px #0c0b09,
+		inset 0 0 0 4px hsl(var(--hue) 50% 50% / 0.55);
+}
+:root[data-design='luxury'] li.quest .quest-alert {
+	border-radius: 0;
+	border: 1px solid #f8c8d1;
+	background: #8e1f35;
+	color: #fff2f4;
+	font-family: var(--font-sans);
+	font-size: 0.8rem;
+	font-weight: 700;
+	font-size-adjust: none;
+	rotate: 45deg;
+	width: 1.25rem;
+	height: 1.25rem;
+	top: -0.5rem;
+	right: -0.5rem;
+}
+:root[data-design='luxury'] li.quest .quest-name {
+	font-size: 1.32rem;
+	font-weight: 600;
+	line-height: 1.12;
+	letter-spacing: 0.01em;
+	color: var(--color-ink);
+}
+:root[data-design='luxury'] li.quest .meter-fill {
+	--fill: linear-gradient(90deg, hsl(var(--hue) 45% 26%), hsl(var(--hue) 55% 52%));
+}
+:root[data-design='luxury'] li.quest .quest-tools {
+	border-left: 1px solid rgb(201 164 92 / 0.25);
+	border-radius: 0;
+	background: rgb(0 0 0 / 0.28);
+}
+:root[data-design='luxury'] li.quest .quest-tools > * + * {
+	border-top: 1px solid rgb(201 164 92 / 0.18);
+}
+:root[data-design='luxury'] li.quest .quest-tool {
+	color: var(--color-gold-400);
+}
+:root[data-design='luxury'] li.quest .quest-tool:hover:not(:disabled) {
+	color: var(--color-gold-200);
+	background: rgb(201 164 92 / 0.08);
+}
+
+/* completion dialog */
+:root[data-design='luxury'] .skip-btn,
+:root[data-design='luxury'] .split-reset {
+	border-radius: 0;
+	font-weight: 600;
+	color: var(--color-night-200);
+}
+:root[data-design='luxury'] .skip-btn:hover:not(:disabled),
+:root[data-design='luxury'] .split-reset:hover {
+	color: var(--color-gold-200);
+	background: rgb(201 164 92 / 0.08);
+}
+:root[data-design='luxury'] .split-row {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.22);
+	background: rgb(7 6 5 / 0.5);
+}
+:root[data-design='luxury'] .split-meter .meter-fill {
+	--fill: linear-gradient(90deg, #6e5323, #e2c584);
+}
+:root[data-design='luxury'] label.hero {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.22);
+	background: rgb(7 6 5 / 0.5);
+}
+:root[data-design='luxury'] label.hero:hover {
+	background: rgb(201 164 92 / 0.06);
+}
+:root[data-design='luxury'] label.hero[data-selected='true'] {
+	transform: none;
+	border-color: var(--color-gold-400);
+	background: linear-gradient(180deg, rgb(201 164 92 / 0.16), rgb(201 164 92 / 0.04));
+	box-shadow:
+		inset 0 0 0 3px #110f0b,
+		inset 0 0 0 4px rgb(201 164 92 / 0.35);
+}
+:root[data-design='luxury'] label.hero .hero-name {
+	font-weight: 600;
+}
+:root[data-design='luxury'] label.hero .hero-check {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	box-shadow: 0 0 0 1px var(--color-gold-400);
+}
+
+/* ============================================================= timeline */
+
+:root[data-design='luxury'] .track::before {
+	top: calc(1.1rem + var(--events-h) / 2);
+	height: 1px;
+	border-radius: 0;
+	background: linear-gradient(90deg, transparent, rgb(201 164 92 / 0.5) 8%, rgb(201 164 92 / 0.5) 92%, transparent);
+	box-shadow: none;
+}
+:root[data-design='luxury'] .track .day {
+	border-radius: 0;
+}
+:root[data-design='luxury'] .track .day[data-weekend='true'] {
+	background: rgb(201 164 92 / 0.035);
+}
+:root[data-design='luxury'] .track .day[data-selected='true'] {
+	background: rgb(201 164 92 / 0.09);
+}
+:root[data-design='luxury'] .track .day-month {
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	color: var(--color-gold-400);
+}
+:root[data-design='luxury'] .track .tick {
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.7);
+	background: #0c0b09;
+	rotate: 45deg;
+}
+:root[data-design='luxury'] .track .day[data-today='true'] .tick {
+	background: var(--color-gold-300);
+}
+:root[data-design='luxury'] .track .day-weekday {
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+:root[data-design='luxury'] .track .day-number {
+	font-weight: 600;
+}
+:root[data-design='luxury'] .track .day[data-today='true'] .day-number {
+	border-radius: 0;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+}
+:root[data-design='luxury'] .bubble {
+	border: 1px solid rgb(226 197 132 / 0.75);
+	background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #f3ead7), color-mix(in srgb, var(--c) 70%, #0c0b09));
+	color: #fffaf0;
+	box-shadow:
+		inset 0 0 0 2px rgb(0 0 0 / 0.25),
+		0 4px 10px -4px rgb(0 0 0 / 0.9);
+}
+:root[data-design='luxury'] .bubble[data-active='true'] {
+	outline: 1px solid var(--color-gold-200);
+	outline-offset: 2px;
+}
+:root[data-design='luxury'] .bubble-more {
+	--c: #4d4334;
+	font-weight: 600;
+}
+:root[data-design='luxury'] .bubble .bubble-count {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	background: var(--color-gold-300);
+	color: var(--color-gold-900);
+	font-weight: 700;
+}
+:root[data-design='luxury'] .detail {
+	border-radius: 0;
+}
+:root[data-design='luxury'] .detail[data-active='true'] {
+	background: rgb(201 164 92 / 0.08);
+}
+:root[data-design='luxury'] button.legend {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.25);
+	background: rgb(7 6 5 / 0.55);
+	color: var(--color-night-100);
+	font-weight: 500;
+}
+:root[data-design='luxury'] button.legend[aria-pressed='true'] {
+	border-color: var(--color-gold-400);
+	background: color-mix(in srgb, var(--c) 25%, #0c0b09);
+	color: var(--color-ink);
+}
+:root[data-design='luxury'] :is(.legend-icon, .cat-icon, .pill-icon) {
+	border: 1px solid rgb(226 197 132 / 0.6);
+	background: color-mix(in srgb, var(--c) 75%, #0c0b09);
+	color: #fffaf0;
+}
+
+/* ====================================== pills, presets, segments, toggles */
+
+:root[data-design='luxury'] :is(.pill, .preset, .kind-tab) {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.3);
+	background: rgb(7 6 5 / 0.6);
+	color: var(--color-night-100);
+	font-weight: 500;
+	box-shadow: none;
+}
+:root[data-design='luxury'] :is(.pill, .preset):hover {
+	background: rgb(201 164 92 / 0.08);
+	color: var(--color-ink);
+}
+:root[data-design='luxury'] :is(.pill, .preset)[aria-pressed='true'],
+:root[data-design='luxury'] .kind-tab:has(:checked),
+:root[data-design='luxury'] .pill.pill-active {
+	border-color: #7a5a24;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	font-weight: 600;
+	box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.6);
+}
+/* household switcher pills (more specific scoped selectors) */
+:root[data-design='luxury'] .pill:hover:not(:disabled):not(.pill-active) {
+	background: rgb(201 164 92 / 0.08);
+}
+:root[data-design='luxury'] .pill:active:not(:disabled):not(.pill-active) {
+	transform: none;
+	filter: brightness(0.88);
+}
+:root[data-design='luxury'] .pill.pill-new {
+	border-style: dashed;
+	border-color: rgb(201 164 92 / 0.45);
+	background: transparent;
+	color: var(--color-gold-300);
+}
+:root[data-design='luxury'] .pill-dot {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	rotate: 45deg;
+}
+:root[data-design='luxury'] .pill-dot-overdue {
+	background: #d0506a;
+}
+:root[data-design='luxury'] .pill-dot-dueSoon {
+	background: #d9a03a;
+}
+:root[data-design='luxury'] .pill-dot-ok {
+	background: #36a776;
+}
+:root[data-design='luxury'] .pill-dot-onDemand {
+	background: #9a78c6;
+}
+:root[data-design='luxury'] .filter-badge {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	font-weight: 700;
+}
+:root[data-design='luxury'] .kind-tab .kind-icon {
+	border-radius: 0;
+	border: 1px solid rgb(226 197 132 / 0.6);
+	background: color-mix(in srgb, var(--c) 75%, #0c0b09);
+}
+
+/* segmented toggles (stats / leaderboard period, settings, meal difficulty) */
+:root[data-design='luxury'] .segment {
+	border-radius: 0;
+	border: 1px solid transparent;
+	color: var(--color-night-200);
+	font-weight: 500;
+}
+:root[data-design='luxury'] .segment:hover {
+	color: var(--color-gold-200);
+}
+:root[data-design='luxury'] .segment[aria-current='page'],
+:root[data-design='luxury'] .segment:has(input:checked) {
+	border-color: #7a5a24;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	font-weight: 600;
+	box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.6);
+}
+:root[data-design='luxury'] .segment.segment-easy:has(input:checked) {
+	border-color: #3a9a70;
+	background: linear-gradient(180deg, #1a6a4c, #0f3b2b);
+	color: #e0f5e9;
+}
+:root[data-design='luxury'] .segment.segment-medium:has(input:checked) {
+	border-color: #b88326;
+	background: linear-gradient(180deg, #7a5516, #3d2a0a);
+	color: #fbe6b3;
+}
+:root[data-design='luxury'] .segment.segment-hard:has(input:checked) {
+	border-color: #c04560;
+	background: linear-gradient(180deg, #7a1e33, #4a111e);
+	color: #fde0e6;
+}
+:root[data-design='luxury'] label.toggle {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.3);
+	background: rgb(7 6 5 / 0.6);
+	color: var(--color-night-500);
+	box-shadow: inset 0 1px 6px rgb(0 0 0 / 0.5);
+}
+:root[data-design='luxury'] label.toggle:has(input:checked) {
+	border-color: #7a5a24;
+	background: var(--lux-foil-flat);
+	color: var(--color-gold-900);
+	box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.6);
+}
+
+/* ================================================================ meals */
+
+:root[data-design='luxury'] .photo {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.45);
+	background: linear-gradient(160deg, hsl(var(--hue) 35% 34%), hsl(var(--hue) 40% 15%));
+	color: rgb(243 234 215 / 0.8);
+	box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.35);
+}
+:root[data-design='luxury'] .photo[data-cover='true'] {
+	border-width: 0 0 1px;
+	box-shadow: none;
+}
+:root[data-design='luxury'] .photo-frame {
+	border-style: dashed;
+	border-color: rgb(201 164 92 / 0.35);
+}
+
+:root[data-design='luxury'] li.day[id] {
+	border-radius: 1px;
+	border: 1px solid rgb(201 164 92 / 0.3);
+	background: linear-gradient(180deg, #1b1712, #12100c);
+	box-shadow:
+		inset 0 0 0 3px #15120e,
+		inset 0 0 0 4px rgb(201 164 92 / 0.1),
+		0 12px 22px -14px rgb(0 0 0 / 0.95);
+}
+:root[data-design='luxury'] li.day[id][data-today='true'] {
+	border-color: var(--color-gold-400);
+	box-shadow:
+		inset 0 0 0 3px #15120e,
+		inset 0 0 0 4px rgb(201 164 92 / 0.4),
+		0 0 24px -8px rgb(201 164 92 / 0.45);
+}
+:root[data-design='luxury'] .slot-label {
+	color: var(--color-gold-400);
+	font-weight: 600;
+	letter-spacing: 0.14em;
+}
+:root[data-design='luxury'] .planned {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.22);
+	background: rgb(7 6 5 / 0.55);
+}
+:root[data-design='luxury'] .planned-main:hover {
+	background: rgb(201 164 92 / 0.06);
+}
+:root[data-design='luxury'] :is(.planned-name, .choice-name, .card-name) {
+	font-size: 1.22rem;
+	font-weight: 600;
+	line-height: 1.12;
+	color: var(--color-ink);
+}
+:root[data-design='luxury'] .planned-clear {
+	border-left: 1px solid rgb(201 164 92 / 0.2);
+	color: var(--color-gold-400);
+}
+:root[data-design='luxury'] .planned-clear:hover:not(:disabled) {
+	color: #fde0e6;
+	background: rgb(122 30 51 / 0.45);
+}
+:root[data-design='luxury'] .slot-empty {
+	border-radius: 0;
+	border: 1px dashed rgb(201 164 92 / 0.32);
+	color: var(--color-night-300);
+	font-size: 1.15rem;
+	font-style: italic;
+	font-weight: 500;
+}
+:root[data-design='luxury'] .slot-empty:hover {
+	color: var(--color-gold-200);
+	border-color: var(--color-gold-400);
+	background: rgb(201 164 92 / 0.06);
+}
+
+/* meal picker choices and library cards */
+:root[data-design='luxury'] button.choice,
+:root[data-design='luxury'] a.card,
+:root[data-design='luxury'] .card {
+	border-radius: 1px;
+	border: 1px solid rgb(201 164 92 / 0.3);
+	background: linear-gradient(180deg, #1b1712, #12100c);
+	box-shadow: 0 12px 22px -14px rgb(0 0 0 / 0.95);
+}
+:root[data-design='luxury'] :is(button.choice, .card):hover:not(:disabled) {
+	filter: brightness(1.1);
+	border-color: rgb(201 164 92 / 0.55);
+}
+:root[data-design='luxury'] :is(button.choice, .card):active:not(:disabled) {
+	transform: none;
+	filter: brightness(0.88);
+	box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5);
+}
+:root[data-design='luxury'] button.choice[aria-current='true'] {
+	border-color: #3a9a70;
+	background: linear-gradient(180deg, rgb(26 106 76 / 0.45), rgb(15 59 43 / 0.45));
+}
+:root[data-design='luxury'] .choice-check {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	background: #36a776;
+	color: #04140d;
+	box-shadow: 0 0 0 1px #3a9a70;
+}
+
+/* ========================================================== leaderboard */
+
+:root[data-design='luxury'] .slot .crown {
+	color: var(--color-gold-300);
+	filter: drop-shadow(0 0 6px rgb(201 164 92 / 0.6));
+}
+:root[data-design='luxury'] .slot .step {
+	--top: #f1f3f5;
+	--mid: #b5bcc4;
+	--bottom: #7c838c;
+	--engrave: #1f2328;
+	border-radius: 0;
+	border: 1px solid rgb(255 255 255 / 0.25);
+	background:
+		linear-gradient(90deg, rgb(255 255 255 / 0) 20%, rgb(255 255 255 / 0.28) 45%, rgb(255 255 255 / 0) 60%),
+		linear-gradient(180deg, var(--top), var(--mid) 45%, var(--bottom));
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.7),
+		inset 0 0 0 4px rgb(0 0 0 / 0.1),
+		inset 0 0 0 5px rgb(255 255 255 / 0.35),
+		0 14px 26px -14px rgb(0 0 0 / 0.95);
+	color: var(--engrave);
+	font-family: var(--font-display);
+	font-weight: 600;
+	text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+}
+:root[data-design='luxury'] .slot .step.rank-1 {
+	--top: #f6e6b8;
+	--mid: #d1ad63;
+	--bottom: #8a6a2f;
+	--engrave: #2a1d08;
+}
+:root[data-design='luxury'] .slot .step.rank-3 {
+	--top: #eab88f;
+	--mid: #b0703d;
+	--bottom: #6e3d18;
+	--engrave: #2a1408;
+}
+:root[data-design='luxury'] .rank {
+	font-family: var(--font-display);
+	font-weight: 600;
+	color: var(--color-gold-400);
+}
+
+/* ============================================================ dashboard */
+
+:root[data-design='luxury'] .stat .stat-icon {
+	border-radius: 0;
+	border: 1px solid rgb(226 197 132 / 0.6);
+	box-shadow:
+		inset 0 0 0 2px rgb(0 0 0 / 0.3),
+		0 6px 12px -8px rgb(0 0 0 / 0.9);
+	filter: saturate(0.6) brightness(0.85);
+}
+:root[data-design='luxury'] .stat-value {
+	font-size: 1.95rem;
+	font-weight: 600;
+	color: var(--color-ink);
+}
+:root[data-design='luxury'] :is(.stat-label, .row-label) {
+	font-weight: 600;
+	letter-spacing: 0.14em;
+}
+:root[data-design='luxury'] .stat-label {
+	color: var(--color-gold-400);
+}
+:root[data-design='luxury'] .mix {
+	height: 0.6rem;
+	gap: 1px;
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.35);
+	background: #070605;
+}
+:root[data-design='luxury'] .mix > span {
+	background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #f3ead7), color-mix(in srgb, var(--c) 70%, #0c0b09));
+}
+:root[data-design='luxury'] .cat-chip {
+	border-radius: 0;
+	border: 1px solid rgb(201 164 92 / 0.25);
+	background: color-mix(in srgb, var(--c) 18%, #0c0b09);
+	color: var(--color-ink);
+	font-weight: 500;
+}
+:root[data-design='luxury'] .swatch:not(.design-card .swatch) {
+	border-radius: 0;
+	border: 1px solid #0c0b09;
+	rotate: 45deg;
+}
+
+/* ======================================================= reward burst */
+
+:root[data-design='luxury'] .burst {
+	background: radial-gradient(circle, rgb(12 11 9 / 0.75), rgb(12 11 9 / 0) 70%);
+}
+:root[data-design='luxury'] .burst .rays {
+	background: repeating-conic-gradient(rgb(226 197 132 / 0.22) 0deg 3deg, transparent 3deg 15deg);
+}
+:root[data-design='luxury'] .burst .coin {
+	filter: drop-shadow(0 0 18px rgb(201 164 92 / 0.6));
+}
+:root[data-design='luxury'] .burst .points {
+	font-weight: 600;
+	color: var(--color-gold-200);
+}
+:root[data-design='luxury'] .burst .label {
+	font-family: var(--font-sans);
+	font-size: 0.9rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	font-size-adjust: none;
+}
+:root[data-design='luxury'] .burst .particle {
+	border: 1px solid #0c0b09;
+	border-radius: 0;
+	background: var(--color-gold-300);
+}
+:root[data-design='luxury'] .burst .particle-1 {
+	border-radius: 0;
+	background: #f3ead7;
+}
+:root[data-design='luxury'] .burst .particle-2 {
+	background: #8a6a2f;
+}
+
+/* ========================================================= third-party */
+
+:root[data-design='luxury'] :is(.lc-root-container, .lc-tooltip-root) {
+	--color-surface-content: var(--color-night-200);
+	--color-surface-100: #17140f;
+	--color-surface-200: #221d17;
+	--color-surface-300: rgb(201 164 92 / 0.35);
+	--color-primary: var(--color-gold-400);
+	font-weight: 500;
+}
+
+:root[data-design='luxury'] [data-sonner-toaster] {
+	--normal-bg: #17140f;
+	--normal-border: rgb(201 164 92 / 0.5);
+	--normal-text: var(--color-night-50);
+	--success-bg: #0f3b2b;
+	--success-border: #3a9a70;
+	--success-text: #d6f1e2;
+	--error-bg: #4a111e;
+	--error-border: #c04560;
+	--error-text: #fbd7de;
+	--border-radius: 0;
+}
+:root[data-design='luxury'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 1px;
+	font-weight: 500;
+	box-shadow:
+		inset 0 0 0 3px rgb(0 0 0 / 0.25),
+		0 14px 28px -10px rgb(0 0 0 / 0.85);
+}
