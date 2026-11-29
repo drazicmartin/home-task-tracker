@@ -1,0 +1,1213 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource-variable/fraunces';
+
+/*
+ * Design "cottage" — see src/lib/designs.ts.
+ *
+ * A cosy countryside kitchen: cream linen sprigged with tiny flowers, panels
+ * like paper recipe cards with a stitched (dashed) inner seam, soft clay /
+ * ceramic tile buttons, honey-jar meters, a copper-and-honey coin, gingham
+ * fabric ribbons and a wooden shelf for the tab bar. Fraunces for titles,
+ * Nunito for body text. Light scheme.
+ *
+ * Palette: linen #f5ecdc, paper #fffaf0, walnut #4a3b2c, terracotta #c8693f,
+ * sage #8aa37b, mustard #d9a441, dusty rose #d4949a, berry #b4434f.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+
+@layer base {
+	:root[data-design='cottage'] {
+		--font-sans: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+		--font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+
+		/* Neutral scale, inverted for a light design:
+		 * 50–400 walnut inks, 500–900 paper / linen surfaces, 950 the edge. */
+		--color-night-50: #2f2419;
+		--color-night-100: #3b2e22;
+		--color-night-200: #4a3b2c;
+		--color-night-300: #66513d;
+		--color-night-400: #786350;
+		--color-night-500: #dccbae;
+		--color-night-600: #ebdfc8;
+		--color-night-700: #fffaf0;
+		--color-night-800: #f9f1e2;
+		--color-night-900: #f1e6d1;
+		--color-night-950: #7a5f45;
+
+		/* Accent: terracotta. 200/300 are text on paper, 400–600 clay fills,
+		 * 900 the cream text that sits on them. */
+		--color-gold-200: #9a4a24;
+		--color-gold-300: #a9532b;
+		--color-gold-400: #c8693f;
+		--color-gold-500: #b65a32;
+		--color-gold-600: #8f4426;
+		--color-gold-900: #fffaf0;
+
+		--color-ink: #3b2d20;
+
+		/* private palette */
+		--ct-paper: #fffaf0;
+		--ct-linen: #f5ecdc;
+		--ct-well: #f6ecdb;
+		--ct-seam: #e3d1b2;
+		--ct-tan: #cdb08a;
+		--ct-walnut: #4a3b2c;
+		--ct-terra: #c8693f;
+		--ct-terra-dark: #9a4a24;
+		--ct-sage: #8aa37b;
+		--ct-sage-dark: #5a7650;
+		--ct-mustard: #d9a441;
+		--ct-rose: #d4949a;
+		--ct-berry: #b4434f;
+		--ct-shadow: rgb(110 75 40 / 0.28);
+		--ct-stitch: rgb(200 105 63 / 0.38);
+
+		/* Linen: a warm light from the top, a fine weave, and sprigs. */
+		--backdrop:
+			radial-gradient(ellipse 120% 55% at 50% -10%, rgb(255 248 232 / 0.95), transparent 70%),
+			radial-gradient(ellipse 80% 40% at 100% 100%, rgb(212 148 154 / 0.16), transparent 65%),
+			radial-gradient(ellipse 80% 40% at 0% 90%, rgb(138 163 123 / 0.16), transparent 65%),
+			repeating-linear-gradient(0deg, rgb(120 90 55 / 0.035) 0 1px, transparent 1px 3px),
+			repeating-linear-gradient(90deg, rgb(120 90 55 / 0.03) 0 1px, transparent 1px 3px),
+			linear-gradient(180deg, #f7efe1, #f0e4cd);
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg transform='translate(18 18)'%3E%3Cpath d='M-1 3c-3 2-5 5-5 8M1 3c3 1 4 3 5 5' stroke='%238aa37b' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='-5' cy='8' rx='2.4' ry='1.2' transform='rotate(-35 -5 8)' fill='%238aa37b'/%3E%3Cg fill='%23d4949a'%3E%3Ccircle cx='0' cy='-3' r='2.3'/%3E%3Ccircle cx='2.9' cy='-0.9' r='2.3'/%3E%3Ccircle cx='1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-2.9' cy='-0.9' r='2.3'/%3E%3C/g%3E%3Ccircle r='1.5' fill='%23d9a441'/%3E%3C/g%3E%3Cg transform='translate(54 52) scale(.75)'%3E%3Cg fill='%23e0b25a'%3E%3Ccircle cx='0' cy='-3' r='2.3'/%3E%3Ccircle cx='2.9' cy='-0.9' r='2.3'/%3E%3Ccircle cx='1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-2.9' cy='-0.9' r='2.3'/%3E%3C/g%3E%3Ccircle r='1.4' fill='%23c8693f'/%3E%3C/g%3E%3Cg fill='%238aa37b'%3E%3Ccircle cx='52' cy='16' r='1.2'/%3E%3Ccircle cx='56' cy='19' r='0.9'/%3E%3Ccircle cx='14' cy='52' r='1.1'/%3E%3C/g%3E%3Ccircle cx='34' cy='36' r='0.9' fill='%23d4949a'/%3E%3C/svg%3E");
+		--backdrop-pattern-size: 72px 72px;
+		--backdrop-pattern-opacity: 0.5;
+
+		/* Copper rim, honey face: a little farm-shop token. */
+		--coin-edge: #6e3f22;
+		--coin-rim: #b8692f;
+		--coin-face: #e7b553;
+		--coin-ring: #c98a2e;
+		--coin-star: #fff3d6;
+		--coin-glint: #fffaf0;
+
+		--logo-badge: linear-gradient(180deg, #d77c52, #b85b33);
+		--logo-badge-edge: #8f4426;
+		--logo-gold-end: #8f4426;
+
+		color-scheme: light;
+		background: #f5ecdc;
+	}
+
+	:root[data-design='cottage'] body {
+		color: var(--color-night-200);
+	}
+
+	:root[data-design='cottage'] ::selection {
+		background: #f1cdb7;
+		color: var(--ct-walnut);
+	}
+
+	:root[data-design='cottage'] :focus-visible {
+		outline: 3px solid var(--ct-terra);
+		outline-offset: 2px;
+	}
+}
+
+/* -------------------------------------------------------------- components */
+
+@layer components {
+	/* Fraunces is a serif: give it body. Utilities (font-black…) still win. */
+	:root[data-design='cottage'] .font-display {
+		font-weight: 650;
+		letter-spacing: -0.005em;
+	}
+
+	/* No sticker outline: a faint letterpress highlight instead. */
+	:root[data-design='cottage'] .text-outline {
+		text-shadow: 0 1px 0 rgb(255 255 255 / 0.75);
+	}
+
+	/* Panels: paper cards with a stitched seam ------------------------ */
+	:root[data-design='cottage'] .panel {
+		border-radius: 1.5rem;
+		border: 1.5px solid var(--ct-seam);
+		background:
+			radial-gradient(ellipse 90% 60% at 20% 0%, rgb(255 255 255 / 0.7), transparent 70%),
+			linear-gradient(180deg, #fffcf4, #fdf5e7);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.9),
+			0 2px 0 #eadbc0,
+			0 12px 26px -14px var(--ct-shadow);
+		outline: 1.5px dashed var(--ct-stitch);
+		outline-offset: -7px;
+	}
+
+	:root[data-design='cottage'] .panel-inset {
+		border-radius: 1.1rem;
+		border: 1.5px solid var(--ct-seam);
+		background-color: var(--ct-well);
+		box-shadow:
+			inset 0 2px 4px rgb(110 75 40 / 0.09),
+			0 1px 0 rgb(255 255 255 / 0.8);
+	}
+
+	:root[data-design='cottage'] .panel-heading {
+		font-family: var(--font-display);
+		font-weight: 650;
+		font-size: 1.2rem;
+		letter-spacing: 0;
+		color: var(--ct-terra-dark);
+		text-shadow: none;
+	}
+
+	/* Modal title: a gingham fabric patch, stitched and a touch askew. */
+	:root[data-design='cottage'] .ribbon {
+		padding: 0.55rem 1.3rem;
+		border-radius: 0.6rem;
+		border: 1.5px solid #a24d2a;
+		background-color: #c0613a;
+		background-image:
+			linear-gradient(90deg, rgb(255 244 228 / 0.2) 50%, transparent 50%),
+			linear-gradient(rgb(255 244 228 / 0.2) 50%, transparent 50%);
+		background-size: 12px 12px;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.15rem;
+		color: #fffaf0;
+		text-shadow: 0 1px 1px rgb(80 30 10 / 0.55);
+		rotate: -1.5deg;
+		outline: 1.5px dashed rgb(255 250 240 / 0.8);
+		outline-offset: -5px;
+		box-shadow:
+			0 2px 0 #8f4426,
+			0 8px 14px -8px rgb(110 50 20 / 0.55);
+	}
+
+	/* Buttons: glazed clay tiles ------------------------------------- */
+	:root[data-design='cottage'] .btn {
+		--btn-top: #fdf6e9;
+		--btn-bottom: #f0e3cb;
+		--btn-edge: #c9ab80;
+		--btn-text: var(--ct-walnut);
+		border-radius: 1.1rem;
+		border: 1.5px solid var(--btn-edge);
+		background:
+			radial-gradient(ellipse 80% 55% at 50% 0%, rgb(255 255 255 / 0.45), transparent 70%),
+			linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+		color: var(--btn-text);
+		font-family: var(--font-display);
+		font-weight: 650;
+		font-size: 1.05rem;
+		letter-spacing: 0;
+		text-shadow: none;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.55),
+			inset 0 -2px 0 rgb(0 0 0 / 0.06),
+			0 3px 0 var(--btn-edge),
+			0 7px 12px -6px var(--ct-shadow);
+	}
+	:root[data-design='cottage'] .btn:hover {
+		filter: brightness(1.04) saturate(1.05);
+	}
+	:root[data-design='cottage'] .btn:active:not(:disabled) {
+		transform: translateY(2px);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.45),
+			inset 0 -1px 0 rgb(0 0 0 / 0.06),
+			0 1px 0 var(--btn-edge),
+			0 3px 6px -4px var(--ct-shadow);
+	}
+	:root[data-design='cottage'] .btn-gold {
+		--btn-top: #cf7146;
+		--btn-bottom: #b2552f;
+		--btn-edge: #8a3f22;
+		--btn-text: #fffaf0;
+		text-shadow: 0 1px 0 rgb(90 35 12 / 0.35);
+	}
+	:root[data-design='cottage'] .btn-green {
+		--btn-top: #6f8d60;
+		--btn-bottom: #58744c;
+		--btn-edge: #3f5636;
+		--btn-text: #fffdf6;
+		text-shadow: 0 1px 0 rgb(30 45 20 / 0.35);
+	}
+	:root[data-design='cottage'] .btn-blue {
+		--btn-top: #6f8fae;
+		--btn-bottom: #567593;
+		--btn-edge: #3e566e;
+		--btn-text: #fffdf6;
+		text-shadow: 0 1px 0 rgb(20 35 55 / 0.35);
+	}
+	:root[data-design='cottage'] .btn-red {
+		--btn-top: #c25a69;
+		--btn-bottom: #a4424f;
+		--btn-edge: #7a2f3a;
+		--btn-text: #fffdf6;
+		text-shadow: 0 1px 0 rgb(70 15 25 / 0.35);
+	}
+	:root[data-design='cottage'] .btn-sm {
+		padding-inline: 0.6rem;
+		border-radius: 0.9rem;
+		font-size: 0.9rem;
+		letter-spacing: -0.01em;
+	}
+	@media (min-width: 360px) {
+		:root[data-design='cottage'] .btn > svg {
+			flex-shrink: 0;
+		}
+	}
+	/* disabled: unglazed, bisque-fired clay */
+	:root[data-design='cottage'] .btn:disabled,
+	:root[data-design='cottage'] .btn[aria-disabled='true'] {
+		--btn-top: #f1e8d8;
+		--btn-bottom: #e7dbc5;
+		--btn-edge: #d2bf9f;
+		--btn-text: #8a745d;
+		filter: none;
+		text-shadow: none;
+	}
+	:root[data-design='cottage'] .btn-icon {
+		border-radius: 0.95rem;
+	}
+
+	:root[data-design='cottage'] .link {
+		color: var(--ct-terra-dark);
+		text-decoration-style: wavy;
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 4px;
+	}
+	:root[data-design='cottage'] .link:hover {
+		color: #7a361a;
+	}
+
+	/* Fields: recipe cards ------------------------------------------- */
+	:root[data-design='cottage'] .field-label {
+		color: var(--color-night-300);
+		letter-spacing: 0.09em;
+	}
+	:root[data-design='cottage'] .input {
+		border-radius: 0.9rem;
+		border: 1.5px solid var(--ct-tan);
+		background-color: #fffdf8;
+		color: var(--ct-walnut);
+		box-shadow:
+			inset 0 2px 4px rgb(110 75 40 / 0.1),
+			0 1px 0 rgb(255 255 255 / 0.9);
+	}
+	:root[data-design='cottage'] .input::placeholder {
+		color: #8e7963;
+	}
+	:root[data-design='cottage'] .input:focus {
+		border-color: var(--ct-terra);
+		box-shadow:
+			inset 0 2px 4px rgb(110 75 40 / 0.08),
+			0 0 0 3px rgb(200 105 63 / 0.22);
+	}
+	:root[data-design='cottage'] .input:disabled {
+		color: var(--color-night-300);
+		background-color: var(--ct-well);
+	}
+	:root[data-design='cottage'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c8693f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='cottage'] select.input option {
+		background: #fffaf0;
+		color: var(--ct-walnut);
+	}
+	/* ruled like a recipe card */
+	:root[data-design='cottage'] textarea.input {
+		background-image: repeating-linear-gradient(
+			180deg,
+			transparent 0 calc(1.5rem - 1px),
+			rgb(200 105 63 / 0.14) calc(1.5rem - 1px) 1.5rem
+		);
+		background-position: 0 0.7rem;
+		background-attachment: local;
+		line-height: 1.5rem;
+	}
+	:root[data-design='cottage'] input[type='file'].input::file-selector-button {
+		border: 1.5px solid #c9ab80;
+		border-radius: 0.7rem;
+		background: linear-gradient(180deg, #fdf6e9, #f0e3cb);
+		color: var(--ct-walnut);
+		font-family: var(--font-display);
+		font-weight: 650;
+	}
+
+	:root[data-design='cottage'] .alert-error {
+		border: 1.5px solid #d08a93;
+		background: #f9e3e1;
+		color: #7a2633;
+	}
+
+	/* Chips: little sewn-in fabric labels ---------------------------- */
+	:root[data-design='cottage'] .chip {
+		padding: 0.18rem 0.55rem;
+		border-radius: 0.35rem;
+		border: 1px solid rgb(74 59 44 / 0.25);
+		outline: 1px dashed rgb(255 255 255 / 0.6);
+		outline-offset: -3.5px;
+		font-size: 0.66rem;
+		font-weight: 900;
+		letter-spacing: 0.06em;
+		background: #e6d8bd;
+		color: var(--ct-walnut);
+		box-shadow: 0 1px 2px rgb(110 75 40 / 0.18);
+	}
+	:root[data-design='cottage'] .chip-ok,
+	:root[data-design='cottage'] .chip-easy {
+		background: #5d7a4f;
+		color: #fbfff4;
+	}
+	:root[data-design='cottage'] .chip-dueSoon,
+	:root[data-design='cottage'] .chip-medium {
+		background: #e0ad4a;
+		color: #3a2709;
+		outline-color: rgb(255 250 230 / 0.75);
+	}
+	:root[data-design='cottage'] .chip-overdue,
+	:root[data-design='cottage'] .chip-hard {
+		background: #b03f4c;
+		color: #fff4f2;
+	}
+	:root[data-design='cottage'] .chip-onDemand {
+		background: #7b5d8c;
+		color: #faf3ff;
+	}
+	:root[data-design='cottage'] .chip-skipped {
+		background: #e6d8bd;
+		color: var(--ct-walnut);
+		outline-color: rgb(122 95 69 / 0.35);
+	}
+	:root[data-design='cottage'] .chip-gold {
+		background: var(--ct-terra);
+		color: #fffaf0;
+	}
+
+	/* HUD coins: a token pouch */
+	:root[data-design='cottage'] .counter {
+		border: 1.5px solid var(--ct-tan);
+		background: linear-gradient(180deg, #fffaf0, #f6ead4);
+		font-family: var(--font-display);
+		font-weight: 700;
+		color: var(--ct-terra-dark);
+		box-shadow:
+			inset 0 1px 0 #fff,
+			0 2px 0 #e3d0ae,
+			0 4px 8px -4px var(--ct-shadow);
+	}
+
+	/* Meters: a glass jar filling with honey ------------------------- */
+	:root[data-design='cottage'] .meter {
+		border: 1.5px solid #c9ad86;
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.65), transparent 45%),
+			#f1e5cf;
+		box-shadow:
+			inset 0 2px 3px rgb(110 75 40 / 0.16),
+			0 1px 0 rgb(255 255 255 / 0.85);
+	}
+	:root[data-design='cottage'] .meter-fill {
+		--fill: linear-gradient(90deg, #e9b85a, #d98f2e);
+		box-shadow:
+			inset 0 -2px 0 rgb(140 70 10 / 0.2),
+			1px 0 0 rgb(150 85 20 / 0.35);
+	}
+	:root[data-design='cottage'] .meter-fill::after {
+		top: 1px;
+		height: 32%;
+		background: rgb(255 250 235 / 0.6);
+	}
+	:root[data-design='cottage'] .meter-striped .meter-fill {
+		background:
+			linear-gradient(
+					-45deg,
+					rgb(255 245 230 / 0.28) 25%,
+					transparent 25% 50%,
+					rgb(255 245 230 / 0.28) 50% 75%,
+					transparent 75%
+				)
+				0 0 / 24px 24px,
+			var(--fill);
+	}
+
+	:root[data-design='cottage'] .shine::after {
+		background: linear-gradient(90deg, transparent, rgb(255 248 230 / 0.3), transparent);
+	}
+
+	/* Tab bar: a wooden kitchen shelf -------------------------------- */
+	:root[data-design='cottage'] .tabbar {
+		border-radius: 1.35rem;
+		border: 1.5px solid #5c3d24;
+		background:
+			repeating-linear-gradient(
+				178deg,
+				rgb(255 230 190 / 0.06) 0 2px,
+				transparent 2px 7px,
+				rgb(60 35 15 / 0.07) 7px 8px,
+				transparent 8px 13px
+			),
+			linear-gradient(180deg, #9c6d45, #7f5433);
+		box-shadow:
+			inset 0 3px 0 rgb(255 220 170 / 0.28),
+			inset 0 -3px 0 rgb(50 28 12 / 0.3),
+			0 3px 0 #5c3d24,
+			0 16px 30px -10px rgb(70 45 20 / 0.55);
+	}
+	:root[data-design='cottage'] .tab {
+		color: #f6e6cc;
+		font-weight: 800;
+	}
+	:root[data-design='cottage'] .tab:hover {
+		color: #fffaf0;
+	}
+	:root[data-design='cottage'] .tab[aria-current='page'] {
+		color: #fffaf0;
+		font-weight: 900;
+	}
+	:root[data-design='cottage'] .tab[aria-current='page'] .tab-icon {
+		width: 2.6rem;
+		border-radius: 999px;
+		border: 1.5px solid #8a3f22;
+		background:
+			radial-gradient(circle at 50% 25%, rgb(255 255 255 / 0.35), transparent 60%),
+			linear-gradient(180deg, #d77a4e, #b4562f);
+		color: #fffaf0;
+		outline: 1.5px dashed rgb(255 250 240 / 0.7);
+		outline-offset: -5px;
+		box-shadow:
+			0 3px 0 #6b311a,
+			0 6px 10px -4px rgb(40 20 5 / 0.55);
+	}
+	/* round tile: keep it a circle */
+	:root[data-design='cottage'] .tab[aria-current='page'] .tab-icon {
+		height: 2.6rem;
+		margin-top: -0.45rem;
+	}
+
+	/* Dialogs -------------------------------------------------------- */
+	:root[data-design='cottage'] .overlay {
+		background: rgb(74 52 32 / 0.42);
+		backdrop-filter: blur(2px);
+	}
+}
+
+/* ============================================== unlayered: scoped components
+ * Component <style> rules are unlayered (.x.svelte-hash = 0,2,0, one hash
+ * per compound), so these overrides are unlayered too, with the root prefix
+ * (0,2,0) and a doubled class where the original selector has several
+ * compounds. */
+
+/* Utility tweaks for a light scheme ----------------------------------- */
+
+/* HUD header: cream paper with a gingham valance along its bottom edge */
+:root[data-design='cottage'] header.sticky {
+	border-bottom: 0;
+	background: linear-gradient(180deg, rgb(255 250 240 / 0.96), rgb(249 240 224 / 0.92));
+	box-shadow: 0 10px 22px -16px rgb(110 75 40 / 0.6);
+}
+:root[data-design='cottage'] header.sticky::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -7px;
+	height: 7px;
+	pointer-events: none;
+	background-color: rgb(200 105 63 / 0.55);
+	background-image:
+		linear-gradient(90deg, rgb(255 250 240 / 0.5) 50%, transparent 50%),
+		linear-gradient(rgb(255 250 240 / 0.5) 50%, transparent 50%);
+	background-size: 7px 7px;
+	box-shadow: 0 2px 3px rgb(110 75 40 / 0.18);
+}
+
+/* tab bar backdrop: fade the page to linen, not to the edge colour */
+:root[data-design='cottage'] nav:has(> .tabbar) {
+	background: linear-gradient(0deg, rgb(240 228 205 / 0.96), rgb(245 236 220 / 0.65) 55%, transparent);
+}
+
+/* translucent "wells" of the edge colour would be dark brown here */
+:root[data-design='cottage'] code.bg-night-950\/60,
+:root[data-design='cottage'] p.bg-night-950\/50 {
+	background: #efe2c9;
+}
+
+/* Kind / category colours are bright in the shared code: tone them down to
+ * vegetable-dye shades. */
+:root[data-design='cottage'] .pill-icon,
+:root[data-design='cottage'] .legend-icon,
+:root[data-design='cottage'] .bubble,
+:root[data-design='cottage'] .cat-icon,
+:root[data-design='cottage'] .kind-icon,
+:root[data-design='cottage'] .stat-icon,
+:root[data-design='cottage'] .mix > span,
+:root[data-design='cottage'] .swatch:empty {
+	filter: saturate(0.7) brightness(0.96);
+}
+
+/* inline kind-colour tiles (pause menu, kind picker) */
+:root[data-design='cottage'] .text-white[style*='background'] {
+	filter: saturate(0.72) brightness(0.96);
+}
+
+/* "Danger zone" heading uses a pale rose meant for dark panels */
+:root[data-design='cottage'] .panel-heading.text-rose-300 {
+	color: #a4424f;
+}
+
+/* Logo (login) --------------------------------------------------------- */
+:root[data-design='cottage'] .logo .badge {
+	border: 2px solid #8f4426;
+	color: #fffaf0;
+	outline: 2px dashed rgb(255 250 240 / 0.7);
+	outline-offset: -8px;
+	box-shadow:
+		inset 0 3px 0 rgb(255 255 255 / 0.3),
+		inset 0 -5px 0 var(--logo-badge-edge),
+		0 4px 0 #6b311a,
+		0 18px 30px -12px rgb(110 50 20 / 0.6);
+}
+:root[data-design='cottage'] .logo .badge .house {
+	filter: drop-shadow(0 2px 0 rgb(90 35 12 / 0.45));
+}
+:root[data-design='cottage'] .logo .wordmark {
+	filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9));
+	font-weight: 700;
+}
+:root[data-design='cottage'] .logo .wordmark .line1 {
+	color: var(--ct-walnut);
+	letter-spacing: 0.12em;
+	font-weight: 600;
+	text-transform: uppercase;
+	font-size: 1.15rem;
+}
+:root[data-design='cottage'] .logo .wordmark .line2 {
+	background: linear-gradient(180deg, #c8693f 15%, #a9532b 60%, #8f4426);
+	-webkit-background-clip: text;
+	background-clip: text;
+	letter-spacing: -0.01em;
+}
+:root[data-design='cottage'] .logo-sm .wordmark .line1 {
+	font-size: 0.8rem;
+}
+
+/* Avatars: embroidered patches ----------------------------------------- */
+:root[data-design='cottage'] .avatar {
+	border: 2.5px solid #fffaf0;
+	background:
+		radial-gradient(circle at 35% 25%, rgb(255 255 255 / 0.3), transparent 60%),
+		linear-gradient(180deg, hsl(var(--hue) 42% 60%), hsl(var(--hue) 38% 45%));
+	color: #fffdf8;
+	font-weight: 700;
+	text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+	outline: 1.5px dashed rgb(255 250 240 / 0.7);
+	outline-offset: -6px;
+	box-shadow:
+		0 0 0 1.5px hsl(var(--hue) 30% 38%),
+		0 3px 6px -2px rgb(110 75 40 / 0.4);
+}
+:root[data-design='cottage'] .avatar .avatar-level {
+	border: 2px solid #fffaf0;
+	background: linear-gradient(180deg, #e8b85a, #d39a33);
+	color: #3a2709;
+	font-family: var(--font-display);
+	font-weight: 800;
+	box-shadow: 0 1px 3px rgb(110 75 40 / 0.45);
+}
+
+/* Household switcher (HUD) ---------------------------------------------- */
+:root[data-design='cottage'] .strip .pill,
+:root[data-design='cottage'] .pill.pill {
+	border: 1.5px solid var(--ct-seam);
+	background: #fffaf0;
+	color: var(--color-night-200);
+	box-shadow: 0 2px 0 #e6d5b8;
+}
+:root[data-design='cottage'] .pill.pill:hover:not(:disabled):not(.pill-active):not([aria-pressed='true']) {
+	background: #f7ecd9;
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .pill.pill-active,
+:root[data-design='cottage'] .pill.pill[aria-pressed='true'] {
+	border-color: #9c4a28;
+	background: linear-gradient(180deg, #cf7146, #b2552f);
+	color: #fffaf0;
+	outline: 1px dashed rgb(255 250 240 / 0.7);
+	outline-offset: -4px;
+	box-shadow: 0 2px 0 #8a3f22;
+}
+:root[data-design='cottage'] .pill.pill-new {
+	border: 1.5px dashed var(--ct-tan);
+	background: transparent;
+	color: var(--color-night-300);
+	box-shadow: none;
+}
+:root[data-design='cottage'] .pill .pill-icon {
+	border: 1.5px solid #fffaf0;
+	box-shadow: 0 0 0 1px rgb(74 59 44 / 0.25);
+}
+:root[data-design='cottage'] .pill.pill:focus-visible {
+	outline: 3px solid var(--ct-terra);
+	outline-style: solid;
+	outline-offset: 2px;
+}
+
+/* Filter bar pills / dots ---------------------------------------------- */
+:root[data-design='cottage'] .filter-badge {
+	border: 2px solid #fffaf0;
+	background: var(--ct-terra);
+	color: #fffaf0;
+	box-shadow: 0 1px 3px rgb(110 75 40 / 0.4);
+}
+:root[data-design='cottage'] .pill .pill-dot {
+	border: 1.5px solid rgb(74 59 44 / 0.35);
+}
+:root[data-design='cottage'] .pill .pill-dot-overdue {
+	background: var(--ct-berry);
+}
+:root[data-design='cottage'] .pill .pill-dot-dueSoon {
+	background: var(--ct-mustard);
+}
+:root[data-design='cottage'] .pill .pill-dot-ok {
+	background: #6f8d60;
+}
+:root[data-design='cottage'] .pill .pill-dot-onDemand {
+	background: #7b5d8c;
+}
+
+/* Quest cards (board) --------------------------------------------------- */
+:root[data-design='cottage'] .quest {
+	border-radius: 1.4rem;
+	border: 1.5px solid var(--ct-seam);
+	background:
+		linear-gradient(100deg, hsl(var(--hue) 45% 62% / 0.2), transparent 50%),
+		linear-gradient(180deg, #fffcf5, #fcf3e3);
+	outline: 1.5px dashed var(--ct-stitch);
+	outline-offset: -6px;
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 2px 0 #e6d5b8,
+		0 10px 20px -14px var(--ct-shadow);
+}
+:root[data-design='cottage'] .quest.quest:has(.quest-main:active) {
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 0 0 #e6d5b8,
+		0 4px 8px -6px var(--ct-shadow);
+}
+:root[data-design='cottage'] .quest .quest-main {
+	border-radius: 1.3rem 0 0 1.3rem;
+}
+:root[data-design='cottage'] .quest .quest-emblem {
+	border-radius: 1.1rem;
+	border: 1.5px solid hsl(var(--hue) 35% 32%);
+	background:
+		radial-gradient(ellipse 80% 50% at 50% 10%, rgb(255 255 255 / 0.35), transparent 70%),
+		linear-gradient(180deg, hsl(var(--hue) 36% 56%), hsl(var(--hue) 34% 42%));
+	color: #fffdf6;
+	font-weight: 700;
+	text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+	box-shadow:
+		inset 0 -3px 0 hsl(var(--hue) 40% 32% / 0.6),
+		0 3px 0 hsl(var(--hue) 30% 30%),
+		0 6px 10px -5px var(--ct-shadow);
+}
+:root[data-design='cottage'] .quest .quest-alert {
+	border: 2px solid #fffaf0;
+	background: var(--ct-mustard);
+	color: #3a2709;
+	font-family: var(--font-sans);
+	font-weight: 900;
+	text-shadow: none;
+	box-shadow: 0 1px 3px rgb(110 75 40 / 0.5);
+}
+:root[data-design='cottage'] .quest .quest-name {
+	font-weight: 650;
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .quest .meter-fill {
+	--fill: linear-gradient(90deg, hsl(var(--hue) 45% 46%), hsl(var(--hue) 55% 58%));
+}
+:root[data-design='cottage'] .quest .quest-tools {
+	border-left: 1.5px dashed var(--ct-tan);
+	border-radius: 0 1.3rem 1.3rem 0;
+	background: rgb(241 229 207 / 0.45);
+}
+:root[data-design='cottage'] .quest .quest-tools.quest-tools > * + * {
+	border-top: 1.5px dashed var(--ct-tan);
+}
+:root[data-design='cottage'] .quest .quest-tool {
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .quest .quest-tool:hover:not(:disabled) {
+	color: var(--ct-terra-dark);
+	background: rgb(200 105 63 / 0.1);
+}
+
+/* Completion dialog ---------------------------------------------------- */
+:root[data-design='cottage'] .hero {
+	border: 1.5px solid var(--ct-seam);
+	background: var(--ct-well);
+	box-shadow: inset 0 2px 4px rgb(110 75 40 / 0.07);
+}
+:root[data-design='cottage'] .hero:hover {
+	background: #f1e4cc;
+}
+:root[data-design='cottage'] .hero.hero:has(input:focus-visible) {
+	outline-color: var(--ct-terra);
+}
+:root[data-design='cottage'] .hero.hero[data-selected='true'] {
+	border-color: #6f8d60;
+	background: linear-gradient(180deg, #eef3e5, #dfe9d3);
+	outline: 1.5px dashed rgb(90 118 80 / 0.55);
+	outline-offset: -5px;
+	box-shadow: 0 3px 0 #a9bb98, 0 8px 14px -8px rgb(60 80 50 / 0.45);
+}
+:root[data-design='cottage'] .hero .hero-check {
+	border: 2px solid #fffaf0;
+	background: #5d7a4f;
+	color: #fffaf0;
+	box-shadow: 0 1px 3px rgb(60 80 50 / 0.5);
+}
+:root[data-design='cottage'] .skip-btn {
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .skip-btn:hover:not(:disabled),
+:root[data-design='cottage'] .split-reset:hover {
+	color: var(--ct-terra-dark);
+	background: rgb(200 105 63 / 0.1);
+}
+:root[data-design='cottage'] .split-row {
+	border: 1.5px solid var(--ct-seam);
+	background: var(--ct-well);
+}
+:root[data-design='cottage'] .split-reset {
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .split-meter .meter-fill {
+	--fill: linear-gradient(90deg, #d98f2e, #e9b85a);
+}
+
+/* Reward burst: honey rays, petals and leaves */
+:root[data-design='cottage'] .burst {
+	background: radial-gradient(circle, rgb(255 245 225 / 0.85), rgb(245 236 220 / 0) 70%);
+}
+:root[data-design='cottage'] .burst .rays {
+	background: repeating-conic-gradient(rgb(217 164 65 / 0.3) 0deg 10deg, transparent 10deg 30deg);
+}
+:root[data-design='cottage'] .burst .coin {
+	filter: drop-shadow(0 6px 6px rgb(110 60 20 / 0.4));
+}
+:root[data-design='cottage'] .burst .points {
+	color: var(--ct-terra);
+	font-weight: 800;
+	text-shadow: 0 2px 0 #fffaf0, 0 4px 10px rgb(110 60 20 / 0.3);
+}
+:root[data-design='cottage'] .burst .particle {
+	border: 1.5px solid #fffaf0;
+	border-radius: 60% 0;
+	background: var(--ct-sage);
+}
+:root[data-design='cottage'] .burst .particle-1 {
+	border-radius: 50%;
+	background: var(--ct-rose);
+}
+:root[data-design='cottage'] .burst .particle-2 {
+	background: var(--ct-mustard);
+}
+
+/* Timeline (board) ----------------------------------------------------- */
+:root[data-design='cottage'] .track.track::before {
+	height: 3px;
+	background: repeating-linear-gradient(90deg, #c8a77d 0 7px, transparent 7px 11px);
+	box-shadow: none;
+}
+:root[data-design='cottage'] .day.day[data-weekend='true'] {
+	background: rgb(200 105 63 / 0.05);
+}
+:root[data-design='cottage'] .day.day[data-selected='true'] {
+	background: rgb(200 105 63 / 0.12);
+}
+:root[data-design='cottage'] .day .tick {
+	border: 2px solid #b8996f;
+	background: #fffaf0;
+}
+:root[data-design='cottage'] .day.day[data-today='true'] .tick {
+	border-color: #8f4426;
+	background: var(--ct-terra);
+}
+:root[data-design='cottage'] .day .day-label {
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .day.day[data-today='true'] .day-label {
+	color: var(--ct-terra-dark);
+}
+:root[data-design='cottage'] .day.day[data-today='true'] .day-number {
+	background: var(--ct-terra);
+	color: #fffaf0;
+}
+:root[data-design='cottage'] .bubble {
+	border: 2px solid #fffaf0;
+	box-shadow:
+		0 0 0 1px rgb(74 59 44 / 0.25),
+		0 2px 4px rgb(110 75 40 / 0.35);
+}
+:root[data-design='cottage'] .bubble.bubble[data-active='true'] {
+	outline: 2.5px solid var(--ct-terra);
+	outline-offset: 1px;
+}
+:root[data-design='cottage'] .bubble.bubble-more {
+	--c: #9c8164;
+}
+:root[data-design='cottage'] .bubble .bubble-count {
+	border: 1.5px solid #fffaf0;
+	background: var(--ct-walnut);
+	color: #fffaf0;
+}
+:root[data-design='cottage'] .detail.detail[data-active='true'] {
+	background: rgb(200 105 63 / 0.1);
+}
+:root[data-design='cottage'] .legend {
+	border: 1.5px solid var(--ct-seam);
+	background: #fffaf0;
+	color: var(--color-night-200);
+	box-shadow: 0 1px 0 #e6d5b8;
+}
+:root[data-design='cottage'] .legend.legend[aria-pressed='true'] {
+	border-color: color-mix(in srgb, var(--c) 55%, #7a5f45);
+	background: color-mix(in srgb, var(--c) 20%, #fffaf0);
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .legend .legend-icon {
+	border: 1.5px solid #fffaf0;
+	box-shadow: 0 0 0 1px rgb(74 59 44 / 0.2);
+}
+
+/* Segmented toggles (stats / leaderboard window, settings, meal form) --- */
+:root[data-design='cottage'] .segment {
+	border-width: 1.5px;
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .segment:hover {
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .segment[aria-current='page'],
+:root[data-design='cottage'] .segment.segment:has(input:checked) {
+	border-color: #8a3f22;
+	background: linear-gradient(180deg, #cf7146, #b2552f);
+	color: #fffaf0;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.3),
+		0 2px 0 #8a3f22;
+}
+:root[data-design='cottage'] .segment.segment:has(input:focus-visible) {
+	outline-color: var(--ct-terra);
+}
+:root[data-design='cottage'] .segment.segment-easy:has(input:checked) {
+	border-color: #3f5636;
+	background: linear-gradient(180deg, #6f8d60, #58744c);
+	box-shadow: 0 2px 0 #3f5636;
+}
+:root[data-design='cottage'] .segment.segment-medium:has(input:checked) {
+	border-color: #9a6b17;
+	background: linear-gradient(180deg, #e6b555, #d39a33);
+	color: #3a2709;
+	box-shadow: 0 2px 0 #9a6b17;
+}
+:root[data-design='cottage'] .segment.segment-hard:has(input:checked) {
+	border-color: #7a2f3a;
+	background: linear-gradient(180deg, #c25a69, #a4424f);
+	box-shadow: 0 2px 0 #7a2f3a;
+}
+
+/* Presets / toggles (meals) -------------------------------------------- */
+:root[data-design='cottage'] .preset {
+	border: 1.5px solid var(--ct-seam);
+	background: #fffaf0;
+	color: var(--color-night-200);
+	box-shadow: 0 1px 0 #e6d5b8;
+}
+:root[data-design='cottage'] .preset:hover:not(:disabled) {
+	background: #f7ecd9;
+}
+:root[data-design='cottage'] .preset.preset[aria-pressed='true'] {
+	border-color: #8a3f22;
+	background: linear-gradient(180deg, #cf7146, #b2552f);
+	color: #fffaf0;
+	box-shadow: 0 2px 0 #8a3f22;
+}
+:root[data-design='cottage'] .toggle {
+	border: 1.5px solid var(--ct-seam);
+	background: var(--ct-well);
+	color: #9c8164;
+	box-shadow: inset 0 2px 4px rgb(110 75 40 / 0.1);
+}
+:root[data-design='cottage'] .toggle.toggle:has(input:checked) {
+	border-color: #8a3f22;
+	background: linear-gradient(180deg, #cf7146, #b2552f);
+	color: #fffaf0;
+	box-shadow: 0 2px 0 #8a3f22;
+}
+:root[data-design='cottage'] .toggle.toggle:has(input:focus-visible) {
+	outline-color: var(--ct-terra);
+}
+
+/* Meal picker / form / photos ------------------------------------------ */
+:root[data-design='cottage'] .choice {
+	border: 1.5px solid var(--ct-seam);
+	background: linear-gradient(180deg, #fffcf5, #fbf1e0);
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 2px 0 #e6d5b8,
+		0 6px 12px -8px var(--ct-shadow);
+}
+:root[data-design='cottage'] .choice:hover:not(:disabled) {
+	filter: brightness(1.02);
+}
+:root[data-design='cottage'] .choice.choice:active:not(:disabled) {
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 0 0 #e6d5b8;
+}
+:root[data-design='cottage'] .choice.choice[aria-current='true'] {
+	border-color: #6f8d60;
+	background: linear-gradient(180deg, #eef3e5, #dfe9d3);
+}
+:root[data-design='cottage'] .choice .choice-name,
+:root[data-design='cottage'] .planned .planned-name,
+:root[data-design='cottage'] .card .card-name {
+	font-weight: 650;
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .choice .choice-check {
+	border: 2px solid #fffaf0;
+	background: #5d7a4f;
+	color: #fffaf0;
+}
+:root[data-design='cottage'] .photo-frame {
+	border-color: var(--ct-tan);
+}
+:root[data-design='cottage'] .photo {
+	border: 1.5px solid #fffaf0;
+	background: linear-gradient(180deg, hsl(var(--hue) 40% 62%), hsl(var(--hue) 36% 46%));
+	color: rgb(255 253 246 / 0.9);
+	box-shadow:
+		0 0 0 1px rgb(74 59 44 / 0.22),
+		0 3px 6px -3px var(--ct-shadow);
+}
+:root[data-design='cottage'] .photo.photo[data-cover='true'] {
+	border-width: 0 0 1.5px;
+	border-color: var(--ct-seam);
+	box-shadow: none;
+}
+
+/* Meal week (meals page) ----------------------------------------------- */
+:root[data-design='cottage'] .day.animate-rise {
+	border-radius: 1.5rem;
+	border: 1.5px solid var(--ct-seam);
+	background: linear-gradient(180deg, #fffcf4, #fdf5e7);
+	outline: 1.5px dashed var(--ct-stitch);
+	outline-offset: -7px;
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 2px 0 #eadbc0,
+		0 12px 24px -14px var(--ct-shadow);
+}
+:root[data-design='cottage'] .day.animate-rise[data-today='true'] {
+	border-color: var(--ct-terra);
+	outline-color: rgb(200 105 63 / 0.6);
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 2px 0 #e3b79e,
+		0 0 0 3px rgb(200 105 63 / 0.18),
+		0 12px 24px -14px var(--ct-shadow);
+}
+:root[data-design='cottage'] .slot-row .slot-label {
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .planned {
+	border: 1.5px solid var(--ct-seam);
+	background: var(--ct-well);
+}
+:root[data-design='cottage'] .planned .planned-main:hover {
+	background: rgb(200 105 63 / 0.07);
+}
+:root[data-design='cottage'] .planned .planned-clear {
+	border-left: 1.5px dashed var(--ct-tan);
+	color: var(--color-night-300);
+}
+:root[data-design='cottage'] .planned .planned-clear:hover:not(:disabled) {
+	color: #7a2633;
+	background: rgb(180 67 79 / 0.12);
+}
+:root[data-design='cottage'] .slot-empty {
+	border: 2px dashed var(--ct-tan);
+	color: var(--color-night-300);
+	font-weight: 600;
+}
+:root[data-design='cottage'] .slot-empty:hover {
+	color: var(--ct-terra-dark);
+	border-color: var(--ct-terra);
+	background: rgb(200 105 63 / 0.06);
+}
+
+/* Meal library cards: recipe cards */
+:root[data-design='cottage'] .card {
+	border: 1.5px solid var(--ct-seam);
+	background: linear-gradient(180deg, #fffcf5, #fbf1e0);
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 2px 0 #e6d5b8,
+		0 10px 18px -12px var(--ct-shadow);
+}
+:root[data-design='cottage'] .card:hover {
+	filter: brightness(1.02);
+}
+:root[data-design='cottage'] .card.card:active {
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 0 0 #e6d5b8;
+}
+
+/* New quest: household kind tabs ---------------------------------------- */
+:root[data-design='cottage'] .kind-tab {
+	border: 1.5px solid var(--ct-seam);
+	background: #fffaf0;
+	color: var(--color-night-200);
+	box-shadow: 0 2px 0 #e6d5b8;
+}
+:root[data-design='cottage'] .kind-tab.kind-tab:has(:checked) {
+	border-color: #8a3f22;
+	background: linear-gradient(180deg, #cf7146, #b2552f);
+	color: #fffaf0;
+	box-shadow: 0 2px 0 #8a3f22;
+}
+:root[data-design='cottage'] .kind-tab .kind-icon {
+	border: 1.5px solid #fffaf0;
+	box-shadow: 0 0 0 1px rgb(74 59 44 / 0.25);
+}
+
+/* Leaderboard podium: painted wooden plinths ---------------------------- */
+:root[data-design='cottage'] .slot .crown {
+	color: var(--ct-mustard);
+	filter: drop-shadow(0 2px 0 #9a6b17);
+}
+:root[data-design='cottage'] .slot .step {
+	--top: #b8c7aa;
+	--bottom: #93a884;
+	--edge: #6f8460;
+	border-radius: 1.1rem 1.1rem 0.4rem 0.4rem;
+	border: 1.5px solid var(--edge);
+	background:
+		repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 3px, transparent 3px 14px),
+		linear-gradient(180deg, var(--top), var(--bottom));
+	outline: 1.5px dashed rgb(255 250 240 / 0.65);
+	outline-offset: -6px;
+	color: #fffdf6;
+	font-family: var(--font-display);
+	font-weight: 750;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.35),
+		inset 0 -4px 0 var(--edge),
+		0 8px 14px -8px var(--ct-shadow);
+}
+:root[data-design='cottage'] .slot .step .text-outline {
+	text-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+}
+:root[data-design='cottage'] .slot .step.rank-1 {
+	--top: #e9bd62;
+	--bottom: #cf9535;
+	--edge: #9a6b17;
+	color: #4a3108;
+}
+:root[data-design='cottage'] .slot .step.rank-1 .text-outline {
+	text-shadow: 0 1px 0 rgb(255 245 215 / 0.6);
+}
+:root[data-design='cottage'] .slot .step.rank-3 {
+	--top: #d4815a;
+	--bottom: #b65a32;
+	--edge: #8a3f22;
+}
+:root[data-design='cottage'] .rank {
+	color: var(--color-night-300);
+}
+
+/* Stats (dashboard) ---------------------------------------------------- */
+:root[data-design='cottage'] .stat .stat-icon {
+	border: 1.5px solid #fffaf0;
+	box-shadow:
+		0 0 0 1px rgb(74 59 44 / 0.22),
+		inset 0 2px 0 rgb(255 255 255 / 0.3);
+}
+:root[data-design='cottage'] .stat .stat-value {
+	color: var(--color-ink);
+	font-weight: 700;
+}
+:root[data-design='cottage'] .mix {
+	border: 1.5px solid #c9ad86;
+	background: #e9dcc3;
+}
+:root[data-design='cottage'] .cat-chip {
+	border: 1.5px solid color-mix(in srgb, var(--c) 40%, #cdb08a);
+	background: color-mix(in srgb, var(--c) 14%, #fffaf0);
+	color: var(--color-ink);
+}
+:root[data-design='cottage'] .cat-chip .cat-icon,
+:root[data-design='cottage'] .cat-icon {
+	border: 1.5px solid #fffaf0;
+	box-shadow: 0 0 0 1px rgb(74 59 44 / 0.2);
+}
+:root[data-design='cottage'] .swatch:empty {
+	border: 1.5px solid #fffaf0;
+	box-shadow: 0 0 0 1px rgb(74 59 44 / 0.25);
+}
+
+/* Utility-built tiles: soften their 3px walnut outlines (page header icon,
+ * empty states, kind icons, checkbox squares). */
+:root[data-design='cottage'] .border-\[3px\].border-night-950 {
+	border-width: 2px;
+	border-color: rgb(122 95 69 / 0.75);
+}
+/* page header icon: terracotta round-cornered tile with a stitch */
+:root[data-design='cottage'] header .size-12.from-gold-300 {
+	border-color: #8a3f22;
+	outline: 1.5px dashed rgb(255 250 240 / 0.7);
+	outline-offset: -6px;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.3),
+		0 3px 0 #8a3f22,
+		0 8px 14px -8px rgb(110 50 20 / 0.5);
+}
+
+/* Third-party ---------------------------------------------------------- */
+:root[data-design='cottage'] .lc-root-container,
+:root[data-design='cottage'] .lc-tooltip-root {
+	--color-surface-content: var(--color-night-300);
+	--color-surface-100: #fffaf0;
+	--color-surface-200: #f6ecdb;
+	--color-surface-300: #dcc8a6;
+	--color-primary: var(--ct-terra);
+}
+
+:root[data-design='cottage'] [data-sonner-toaster] {
+	--normal-bg: #fffaf0;
+	--normal-border: #e3d1b2;
+	--normal-text: #4a3b2c;
+	--success-bg: #eef3e5;
+	--success-border: #a9bb98;
+	--success-text: #2f4626;
+	--error-bg: #f9e3e1;
+	--error-border: #d08a93;
+	--error-text: #7a2633;
+	--border-radius: 1.1rem;
+}
+:root[data-design='cottage'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 1.5px;
+	box-shadow:
+		0 2px 0 rgb(227 209 178 / 0.9),
+		0 12px 24px -12px rgb(110 75 40 / 0.45);
+}
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='cottage'] {
+		--chart-secondary: #6f8a5f;
+	}
+}

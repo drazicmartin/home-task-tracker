@@ -65,7 +65,7 @@
 			<Check class="size-4" strokeWidth={4} />
 		</span>
 		<span class="flex min-w-0 flex-col gap-0.5">
-			<span class="flex items-center gap-1.5 font-display text-white"
+			<span class="flex items-center gap-1.5 font-display text-ink"
 				><Hand class="size-4" strokeWidth={3} />{m.task_form_on_demand()}</span
 			>
 			<span class="text-xs font-bold text-night-300">{m.task_form_on_demand_hint()}</span>

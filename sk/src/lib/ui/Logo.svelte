@@ -35,12 +35,12 @@
 		height: 6rem;
 		border-radius: 1.75rem;
 		border: 4px solid var(--color-night-950);
-		background: linear-gradient(180deg, #8b6cff, #5b3fd6);
+		background: var(--logo-badge, linear-gradient(180deg, #8b6cff, #5b3fd6));
 		color: white;
 		rotate: -6deg;
 		box-shadow:
 			inset 0 4px 0 rgb(255 255 255 / 0.35),
-			inset 0 -6px 0 #3a2596,
+			inset 0 -6px 0 var(--logo-badge-edge, #3a2596),
 			0 6px 0 var(--color-night-950),
 			0 20px 40px -10px rgb(139 92 246 / 0.8);
 	}
@@ -77,7 +77,7 @@
 	.line2 {
 		font-size: 3.4rem;
 		letter-spacing: 0.02em;
-		background: linear-gradient(180deg, var(--color-gold-200) 10%, var(--color-gold-400) 50%, var(--color-gold-500) 51%, #ff9e00);
+		background: linear-gradient(180deg, var(--color-gold-200) 10%, var(--color-gold-400) 50%, var(--color-gold-500) 51%, var(--logo-gold-end, #ff9e00));
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;

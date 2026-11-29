@@ -5,6 +5,8 @@ import { env } from '$env/dynamic/private';
 import { getTextDirection } from '$lib/paraglide/runtime';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { setLocaleCookie } from '$lib/server/locale';
+import { DEFAULT_DESIGN, DESIGN_META } from '$lib/designs';
+import { devDesignOverride, rememberedDesign } from '$lib/server/design';
 
 const PB_URL = env.PB_URL || 'http://127.0.0.1:8090';
 
@@ -13,12 +15,27 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 		event.request = request;
 
 		return resolve(event, {
-			transformPageChunk: ({ html }) =>
-				html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale))
+			// event.locals.design is final by the time the page renders: the
+			// (app) layout load sets it to the active household's design.
+			transformPageChunk: ({ html }) => {
+				const design = event.locals.design;
+				const meta = DESIGN_META[design];
+				return html
+					.replace('%paraglide.lang%', locale)
+					.replace('%paraglide.dir%', getTextDirection(locale))
+					.replace('%htt.design%', design)
+					.replace('%htt.theme_color%', meta.themeColor)
+					.replace('%htt.color_scheme%', meta.scheme);
+			}
 		});
 	});
 
 const handlePocketbase: Handle = async ({ event, resolve }) => {
+	// Until a layout knows the active household: the last design seen on this
+	// device (so the login screen matches the app), or the default.
+	event.locals.designOverride = devDesignOverride(event.cookies);
+	event.locals.design = event.locals.designOverride ?? rememberedDesign(event.cookies) ?? DEFAULT_DESIGN;
+
 	event.locals.pb = new PocketBase(PB_URL);
 	// SvelteKit runs parent/child load functions concurrently on the same
 	// request-scoped client; the SDK's auto-cancellation would otherwise

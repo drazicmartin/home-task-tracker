@@ -144,7 +144,7 @@
 								</span>
 								<span class="flex min-w-0 flex-1 flex-col gap-1">
 									<span class="flex items-start justify-between gap-2">
-										<span class="font-display text-[1.05rem] leading-tight text-white">{quest.label}</span>
+										<span class="font-display text-[1.05rem] leading-tight text-ink">{quest.label}</span>
 										<span class="flex shrink-0 items-center gap-1 font-display text-gold-200">
 											<Coin class="size-5" />{quest.score}
 										</span>

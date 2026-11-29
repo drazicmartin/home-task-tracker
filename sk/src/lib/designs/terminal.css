@@ -1,0 +1,1274 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/vt323/latin-400.css';
+@import '@fontsource/vt323/latin-ext-400.css';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * Design "terminal" — a 1980s green-phosphor CRT terminal (see src/lib/designs.ts).
+ *
+ * Near-black glass with a faint green bloom, scanlines and a vignette over
+ * the whole screen. Everything is drawn in phosphor green with amber for
+ * gold things (coins, primary actions, "due soon") and red for alarms.
+ * Boxes are 1–2px line drawings with bright corner marks, buttons are
+ * [ BRACKETED ] commands that flip to inverted video, meters are segmented
+ * block bars, the tab bar is a function-key strip (F1..F5). Square corners
+ * everywhere. Display: VT323 (scaled up with font-size-adjust, it's tiny),
+ * body: JetBrains Mono.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+
+@layer base {
+	:root[data-design='terminal'] {
+		--font-sans: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+		--font-display: 'VT323', 'JetBrains Mono Variable', ui-monospace, monospace;
+
+		/* phosphor palette */
+		--t-bright: #33ff66;
+		--t-text: #7dff8a;
+		--t-pale: #c8ffd0;
+		--t-dim: #4cc35e;
+		--t-line: #1d8a3a;
+		--t-line-soft: #145f28;
+		--t-amber: #ffb000;
+		--t-red: #ff5555;
+		--t-bg: #020702;
+		--t-panel: rgb(4 20 8 / 0.94);
+		--t-well: rgb(0 0 0 / 0.55);
+		--t-glow: rgb(51 255 102 / 0.45);
+		--t-glow-amber: rgb(255 176 0 / 0.5);
+		--t-display-adjust: ex-height 0.53;
+
+		/* neutral scale: text (50–400) and dark green-black surfaces (500–950) */
+		--color-night-50: #c8ffd0;
+		--color-night-100: #a8ffb4;
+		--color-night-200: #7dff8a;
+		--color-night-300: #5ee070;
+		--color-night-400: #3da84e;
+		--color-night-500: #1f6e2c;
+		--color-night-600: #0f3d18;
+		--color-night-700: #0a2a10;
+		--color-night-800: #061a0a;
+		--color-night-900: #031006;
+		--color-night-950: #010501;
+
+		/* gold scale → amber phosphor */
+		--color-gold-200: #ffd98a;
+		--color-gold-300: #ffc53d;
+		--color-gold-400: #ffb000;
+		--color-gold-500: #e69a00;
+		--color-gold-600: #a86e00;
+		--color-gold-900: #140b00;
+
+		--color-ink: #33ff66;
+
+		/* CRT glass: a soft green bloom in the middle of a black tube */
+		--backdrop:
+			radial-gradient(ellipse 120% 70% at 50% 35%, rgb(20 90 36 / 0.35), transparent 70%),
+			radial-gradient(ellipse 90% 60% at 50% 50%, #04140a, #010401 100%);
+		/* faint green raster lines on the glass */
+		--backdrop-pattern: repeating-linear-gradient(
+			180deg,
+			rgb(51 255 102 / 0.07) 0 1px,
+			transparent 1px 3px
+		);
+		--backdrop-pattern-size: 100% 3px;
+		--backdrop-pattern-opacity: 1;
+
+		/* the coin: an amber ◉ token on black */
+		--coin-edge: #ffb000;
+		--coin-rim: #140b00;
+		--coin-face: #140b00;
+		--coin-ring: #ffb000;
+		--coin-star: #ffb000;
+		--coin-glint: transparent;
+
+		--logo-badge: #000;
+		--logo-badge-edge: #33ff66;
+		--logo-gold-end: #ffb000;
+
+		color-scheme: dark;
+		background: #010401;
+		scrollbar-color: var(--t-line) #010401;
+	}
+
+	:root[data-design='terminal'] body {
+		color: var(--t-text);
+		font-weight: 500;
+		/* JetBrains Mono runs wide: match the default font's x-height */
+		font-size-adjust: ex-height 0.5;
+		text-shadow: 0 0 3px rgb(51 255 102 / 0.35);
+	}
+
+	:root[data-design='terminal'] ::selection {
+		background: var(--t-bright);
+		color: #000;
+		text-shadow: none;
+	}
+
+	:root[data-design='terminal'] :focus-visible {
+		outline: 2px solid var(--t-amber);
+		outline-offset: 2px;
+	}
+}
+
+/* ------------------------------------------------- screen-wide CRT glass */
+
+/* Scanlines + vignette over everything (dialogs included). Static, one layer. */
+:root[data-design='terminal']::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 85% 80% at 50% 50%, transparent 62%, rgb(0 0 0 / 0.42) 100%),
+		repeating-linear-gradient(180deg, transparent 0 2px, rgb(0 0 0 / 0.16) 2px 3px);
+}
+
+/* No rounded anything (except the design picker's previews of other designs). */
+:root[data-design='terminal'] :not(.swatch:has(.swatch-panel), .swatch:has(.swatch-panel) *),
+:root[data-design='terminal'] :not(.swatch:has(.swatch-panel), .swatch:has(.swatch-panel) *)::before,
+:root[data-design='terminal'] :not(.swatch:has(.swatch-panel), .swatch:has(.swatch-panel) *)::after {
+	border-radius: 0 !important;
+}
+
+/* VT323 is tiny: scale every display-font use ~1.3x via its x-height. */
+:root[data-design='terminal'] .font-display,
+:root[data-design='terminal'] .panel-heading,
+:root[data-design='terminal'] .ribbon,
+:root[data-design='terminal'] .btn,
+:root[data-design='terminal'] .counter,
+:root[data-design='terminal'] .avatar,
+:root[data-design='terminal'] .quest-name,
+:root[data-design='terminal'] .choice-name,
+:root[data-design='terminal'] .planned-name,
+:root[data-design='terminal'] .card-name,
+:root[data-design='terminal'] .slot-empty,
+:root[data-design='terminal'] .step,
+:root[data-design='terminal'] .tab-label {
+	font-size-adjust: var(--t-display-adjust);
+}
+
+/* Normalise the markup's heavy weights for a monospace. */
+:root[data-design='terminal'] .font-black,
+:root[data-design='terminal'] .font-extrabold {
+	font-weight: 700;
+}
+:root[data-design='terminal'] .font-bold {
+	font-weight: 600;
+}
+:root[data-design='terminal'] .font-semibold {
+	font-weight: 500;
+}
+
+/* Outline utilities in the markup draw phosphor lines instead of black edges. */
+:root[data-design='terminal'] .border-night-950 {
+	border-color: var(--t-line);
+}
+
+/* Page titles: a touch smaller (long titles share the row with actions),
+ * and a blinking block cursor after them. */
+:root[data-design='terminal'] h1.font-display {
+	font-size-adjust: ex-height 0.5;
+}
+:root[data-design='terminal'] h1.font-display::after {
+	content: '█';
+	margin-left: 0.1em;
+	font-size: 0.7em;
+	animation: term-blink 1.06s steps(1) infinite;
+}
+
+@keyframes term-blink {
+	50% {
+		opacity: 0;
+	}
+}
+@keyframes term-flicker {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.55;
+	}
+}
+
+/* ------------------------------------------------------------ components */
+
+@layer components {
+	/* Titles glow instead of the sticker outline */
+	:root[data-design='terminal'] .text-outline {
+		text-shadow:
+			0 0 2px color-mix(in srgb, currentColor 80%, transparent),
+			0 0 8px color-mix(in srgb, currentColor 45%, transparent);
+	}
+
+	/* Panels: line-drawn boxes with bright corner marks ------------------- */
+	:root[data-design='terminal'] .panel {
+		border: 1px solid var(--t-line);
+		background: var(--t-panel);
+		box-shadow:
+			inset 0 0 22px rgb(51 255 102 / 0.06),
+			0 0 14px rgb(51 255 102 / 0.08);
+	}
+	:root[data-design='terminal'] .panel::before {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		pointer-events: none;
+		--c: var(--t-bright);
+		background:
+			linear-gradient(var(--c), var(--c)) top left / 12px 2px,
+			linear-gradient(var(--c), var(--c)) top left / 2px 12px,
+			linear-gradient(var(--c), var(--c)) top right / 12px 2px,
+			linear-gradient(var(--c), var(--c)) top right / 2px 12px,
+			linear-gradient(var(--c), var(--c)) bottom left / 12px 2px,
+			linear-gradient(var(--c), var(--c)) bottom left / 2px 12px,
+			linear-gradient(var(--c), var(--c)) bottom right / 12px 2px,
+			linear-gradient(var(--c), var(--c)) bottom right / 2px 12px;
+		background-repeat: no-repeat;
+	}
+
+	:root[data-design='terminal'] .panel-inset {
+		border: 1px dashed var(--t-line);
+		background: var(--t-well);
+		box-shadow: none;
+	}
+
+	/* "> [icon] TITLE ------" */
+	:root[data-design='terminal'] .panel-heading {
+		font-size: 1.2rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--t-bright);
+		text-shadow: 0 0 6px var(--t-glow);
+	}
+	:root[data-design='terminal'] .panel-heading::before {
+		content: '>';
+		margin-right: -0.15rem;
+		color: var(--t-amber);
+		text-shadow: 0 0 6px var(--t-glow-amber);
+	}
+	:root[data-design='terminal'] .panel-heading::after {
+		content: '';
+		flex: 1;
+		min-width: 1rem;
+		margin-left: 0.25rem;
+		border-top: 1px dashed var(--t-line);
+	}
+
+	/* Modal title plate: inverted video */
+	:root[data-design='terminal'] .ribbon {
+		padding: 0.35rem 0.9rem;
+		border: 0;
+		background: var(--t-bright);
+		color: #000;
+		font-size: 1.25rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-shadow: none;
+		box-shadow:
+			0 0 14px var(--t-glow),
+			4px 4px 0 var(--t-line-soft);
+	}
+
+	/* Buttons: [ COMMAND ] that flips to inverted video ----------------- */
+	:root[data-design='terminal'] .btn {
+		--btn-c: var(--t-text);
+		--btn-ink: #000;
+		border: 2px solid var(--btn-c);
+		background: rgb(0 0 0 / 0.6);
+		color: var(--btn-c);
+		padding-inline: 0.9rem;
+		font-size: 1.05rem;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		text-shadow: 0 0 5px color-mix(in srgb, var(--btn-c) 55%, transparent);
+		box-shadow: 0 0 10px color-mix(in srgb, var(--btn-c) 18%, transparent);
+		transition:
+			background 60ms steps(1),
+			color 60ms steps(1);
+	}
+	:root[data-design='terminal'] .btn:not(.btn-icon, .btn-sm)::before {
+		content: '[';
+		margin-right: -0.2rem;
+	}
+	:root[data-design='terminal'] .btn:not(.btn-icon, .btn-sm)::after {
+		content: ']';
+		margin-left: -0.2rem;
+	}
+	:root[data-design='terminal'] .btn:hover,
+	:root[data-design='terminal'] .btn:active:not(:disabled) {
+		filter: none;
+		transform: none;
+		background: var(--btn-c);
+		color: var(--btn-ink);
+		text-shadow: none;
+		box-shadow: 0 0 16px color-mix(in srgb, var(--btn-c) 45%, transparent);
+	}
+	:root[data-design='terminal'] .btn:disabled,
+	:root[data-design='terminal'] .btn[aria-disabled='true'] {
+		filter: none;
+		opacity: 0.45;
+		border-style: dashed;
+		background: transparent;
+		color: var(--btn-c);
+		box-shadow: none;
+		text-shadow: none;
+	}
+	/* primary: amber, filled by default */
+	:root[data-design='terminal'] .btn-gold {
+		--btn-c: var(--t-amber);
+		--btn-ink: #000;
+		background: var(--t-amber);
+		color: #000;
+		text-shadow: none;
+		box-shadow: 0 0 14px var(--t-glow-amber);
+	}
+	:root[data-design='terminal'] .btn-gold:hover,
+	:root[data-design='terminal'] .btn-gold:active:not(:disabled) {
+		background: #000;
+		color: var(--t-amber);
+		text-shadow: 0 0 6px var(--t-glow-amber);
+	}
+	:root[data-design='terminal'] .btn-green {
+		--btn-c: var(--t-bright);
+	}
+	:root[data-design='terminal'] .btn-blue {
+		--btn-c: var(--t-pale);
+	}
+	:root[data-design='terminal'] .btn-red {
+		--btn-c: var(--t-red);
+	}
+	:root[data-design='terminal'] .btn-sm {
+		padding-inline: 0.7rem;
+		font-size: 0.95rem;
+		letter-spacing: 0;
+	}
+
+	:root[data-design='terminal'] .link {
+		font-weight: 700;
+		color: var(--t-bright);
+		text-decoration-style: dashed;
+		text-decoration-thickness: 1px;
+	}
+	:root[data-design='terminal'] .link:hover {
+		background: var(--t-bright);
+		color: #000;
+		text-decoration: none;
+		text-shadow: none;
+	}
+
+	/* Fields: command lines with a "> " prompt ----------------------------- */
+	:root[data-design='terminal'] .field-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		color: var(--t-dim);
+	}
+	:root[data-design='terminal'] .input {
+		--prompt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M2 3l6 5-6 5' fill='none' stroke='%2333ff66' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+		border: 1px solid var(--t-line);
+		background-color: #000;
+		background-image: var(--prompt);
+		background-repeat: no-repeat;
+		background-position: 0.7rem center;
+		background-size: 0.7rem 1rem;
+		padding-left: 1.8rem;
+		color: var(--t-bright);
+		caret-color: var(--t-bright);
+		caret-shape: block;
+		font-weight: 500;
+		text-shadow: 0 0 4px var(--t-glow);
+		box-shadow: inset 0 0 12px rgb(51 255 102 / 0.06);
+	}
+	:root[data-design='terminal'] .input::placeholder {
+		color: var(--color-night-400);
+		font-weight: 400;
+	}
+	:root[data-design='terminal'] .input:focus {
+		border-color: var(--t-bright);
+		box-shadow:
+			inset 0 0 12px rgb(51 255 102 / 0.1),
+			0 0 0 1px var(--t-bright),
+			0 0 14px var(--t-glow);
+	}
+	:root[data-design='terminal'] .input:disabled {
+		color: var(--color-night-400);
+		border-style: dashed;
+	}
+	/* search boxes and inputs with a leading icon (padding utility): no prompt */
+	:root[data-design='terminal'] input.input[class*='pl-'],
+	:root[data-design='terminal'] input[type='search'].input,
+	:root[data-design='terminal'] input[type='file'].input {
+		background-image: none;
+	}
+	:root[data-design='terminal'] input[type='search'].input {
+		padding-left: 2.5rem;
+	}
+	:root[data-design='terminal'] input[type='file'].input {
+		padding-left: 0.45rem;
+	}
+	:root[data-design='terminal'] textarea.input {
+		background-position: 0.7rem 0.95rem;
+	}
+	:root[data-design='terminal'] select.input {
+		background-image:
+			var(--prompt),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5h10L8 11z' fill='%2333ff66'/%3E%3C/svg%3E");
+		background-position:
+			0.7rem center,
+			right 0.8rem center;
+		background-size:
+			0.7rem 1rem,
+			0.9rem;
+	}
+	:root[data-design='terminal'] select.input option {
+		background: #000;
+		color: var(--t-bright);
+	}
+	:root[data-design='terminal'] input[type='file'].input::file-selector-button {
+		border: 1px solid var(--t-bright);
+		border-radius: 0;
+		background: #000;
+		color: var(--t-bright);
+		font-size: 1.1rem;
+		text-transform: uppercase;
+		font-size-adjust: var(--t-display-adjust);
+	}
+
+	:root[data-design='terminal'] .alert-error {
+		border: 1px solid var(--t-red);
+		background: rgb(255 85 85 / 0.1);
+		color: #ff8a8a;
+		font-weight: 700;
+		text-shadow: 0 0 4px rgb(255 85 85 / 0.45);
+	}
+
+	/* Chips: [BRACKETED] tags ------------------------------------------- */
+	:root[data-design='terminal'] .chip {
+		--chip: var(--t-dim);
+		gap: 0.2rem;
+		padding: 0.1rem 0.2rem;
+		border: 0;
+		background: color-mix(in srgb, var(--chip) 12%, transparent);
+		color: var(--chip);
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-shadow: 0 0 4px color-mix(in srgb, var(--chip) 50%, transparent);
+	}
+	:root[data-design='terminal'] .chip::before {
+		content: '[';
+	}
+	:root[data-design='terminal'] .chip::after {
+		content: ']';
+	}
+	:root[data-design='terminal'] .chip-ok,
+	:root[data-design='terminal'] .chip-easy {
+		--chip: var(--t-bright);
+	}
+	:root[data-design='terminal'] .chip-dueSoon,
+	:root[data-design='terminal'] .chip-medium {
+		--chip: var(--t-amber);
+	}
+	:root[data-design='terminal'] .chip-overdue,
+	:root[data-design='terminal'] .chip-hard {
+		--chip: var(--t-red);
+	}
+	/* alarms and gold tags in inverted video */
+	:root[data-design='terminal'] .chip-overdue,
+	:root[data-design='terminal'] .chip-gold {
+		background: var(--chip);
+		color: #000;
+		text-shadow: none;
+		box-shadow: 0 0 8px color-mix(in srgb, var(--chip) 55%, transparent);
+	}
+	:root[data-design='terminal'] .chip-gold {
+		--chip: var(--t-amber);
+	}
+	:root[data-design='terminal'] .chip-onDemand {
+		--chip: var(--t-pale);
+	}
+	:root[data-design='terminal'] .chip-skipped {
+		--chip: var(--color-night-400);
+	}
+
+	/* HUD coin counter */
+	:root[data-design='terminal'] .counter {
+		height: 2.25rem;
+		padding: 0 0.6rem 0 0.4rem;
+		border: 1px solid var(--t-amber);
+		background: #000;
+		color: var(--t-amber);
+		font-size: 1.35rem;
+		text-shadow: 0 0 6px var(--t-glow-amber);
+		box-shadow: 0 0 10px rgb(255 176 0 / 0.2);
+	}
+
+	/* Meters: segmented block bars ▮▮▮▮▯▯ -------------------------------- */
+	:root[data-design='terminal'] .meter {
+		--seg: var(--t-bright);
+		height: 0.85rem;
+		border: 1px solid var(--t-line);
+		background: repeating-linear-gradient(90deg, rgb(51 255 102 / 0.09) 0 6px, transparent 6px 8px) 2px 0 / auto
+			#000;
+		box-shadow: none;
+		padding: 0;
+	}
+	:root[data-design='terminal'] .meter-fill {
+		inset: 2px auto 2px 2px;
+		max-width: calc(100% - 4px);
+		background: repeating-linear-gradient(90deg, var(--seg) 0 6px, transparent 6px 8px);
+		box-shadow: none;
+		filter: drop-shadow(0 0 3px color-mix(in srgb, var(--seg) 70%, transparent));
+	}
+	:root[data-design='terminal'] .meter-fill::after {
+		display: none;
+	}
+	:root[data-design='terminal'] .meter-striped .meter-fill {
+		background: repeating-linear-gradient(90deg, var(--seg) 0 6px, transparent 6px 8px);
+		animation: term-flicker 0.9s steps(2) infinite;
+	}
+
+	/* no moving glints on a CRT */
+	:root[data-design='terminal'] .shine::after {
+		display: none;
+	}
+	:root[data-design='terminal'] .btn.shine:not(.btn-icon, .btn-sm)::after {
+		display: inline;
+		position: static;
+		inset: auto;
+		width: auto;
+		background: none;
+		animation: none;
+	}
+
+	/* Function-key bar ------------------------------------------------------ */
+	:root[data-design='terminal'] .tabbar {
+		counter-reset: fkey;
+		gap: 2px;
+		padding: 2px;
+		border: 1px solid var(--t-line);
+		background: #000;
+		box-shadow:
+			0 0 0 1px #000,
+			0 0 18px rgb(51 255 102 / 0.15);
+	}
+	:root[data-design='terminal'] .tab {
+		position: relative;
+		counter-increment: fkey;
+		gap: 0.05rem;
+		padding: 0.85rem 0.15rem 0.3rem;
+		border: 1px solid var(--t-line-soft);
+		color: var(--t-dim);
+		font-family: var(--font-display);
+		font-size: 0.85rem;
+		font-weight: 400;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	:root[data-design='terminal'] .tab::before {
+		content: 'F' counter(fkey);
+		position: absolute;
+		top: 1px;
+		left: 3px;
+		font-size: 0.8rem;
+		line-height: 1;
+		font-size-adjust: var(--t-display-adjust);
+		color: var(--color-night-400);
+		pointer-events: none;
+	}
+	:root[data-design='terminal'] .tab:hover {
+		color: var(--t-bright);
+		border-color: var(--t-line);
+	}
+	:root[data-design='terminal'] .tab-icon {
+		width: 2rem;
+		height: 1.6rem;
+		border: 0;
+	}
+	:root[data-design='terminal'] .tab[aria-current='page'] {
+		border-color: var(--t-bright);
+		background: var(--t-bright);
+		color: #000;
+		text-shadow: none;
+		box-shadow: 0 0 14px var(--t-glow);
+	}
+	:root[data-design='terminal'] .tab[aria-current='page']::before {
+		color: #0a3d14;
+	}
+	:root[data-design='terminal'] .tab[aria-current='page'] .tab-icon {
+		transform: none;
+		border: 0;
+		background: none;
+		color: #000;
+		box-shadow: none;
+	}
+	@media (max-width: 359px) {
+		:root[data-design='terminal'] .tab {
+			font-size: 0.72rem;
+			letter-spacing: 0;
+		}
+	}
+
+	/* Dialogs -------------------------------------------------------------- */
+	:root[data-design='terminal'] .overlay {
+		background: rgb(0 4 1 / 0.82);
+		backdrop-filter: none;
+	}
+	:root[data-design='terminal'] .sheet {
+		border-color: var(--t-bright);
+		background: #010a03;
+		box-shadow:
+			inset 0 0 30px rgb(51 255 102 / 0.08),
+			0 0 30px rgb(51 255 102 / 0.18);
+	}
+}
+
+/* --------------------------------------------- page chrome (utilities) */
+
+/* HUD header: a dark status line */
+:root[data-design='terminal'] header.sticky {
+	border-bottom-width: 1px;
+	border-color: var(--t-line);
+	background: rgb(1 8 3 / 0.94);
+	box-shadow: 0 0 18px rgb(51 255 102 / 0.12);
+	backdrop-filter: none;
+}
+
+/* PageHeader / pause-menu icon tiles: amber inverted blocks */
+:root[data-design='terminal'] .bg-gradient-to-b.from-gold-300 {
+	border-width: 2px;
+	border-color: var(--t-amber);
+	background: var(--t-amber);
+	color: #000;
+	box-shadow: 0 0 14px var(--t-glow-amber);
+}
+
+/* the coin token glows */
+:root[data-design='terminal'] .coin-icon {
+	filter: drop-shadow(0 0 3px rgb(255 176 0 / 0.55));
+}
+
+/* charts and toasts */
+:root[data-design='terminal'] .lc-root-container,
+:root[data-design='terminal'] .lc-tooltip-root {
+	--color-surface-content: #5ee070;
+	--color-surface-100: #031006;
+	--color-surface-200: #0a2a10;
+	--color-surface-300: #1f6e2c;
+	--color-primary: #33ff66;
+	font-weight: 500;
+}
+:root[data-design='terminal'] [data-sonner-toaster] {
+	--normal-bg: #010a03;
+	--normal-border: #33ff66;
+	--normal-text: #7dff8a;
+	--success-bg: #010a03;
+	--success-border: #33ff66;
+	--success-text: #33ff66;
+	--error-bg: #140303;
+	--error-border: #ff5555;
+	--error-text: #ff8a8a;
+	--border-radius: 0;
+}
+:root[data-design='terminal'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 1px;
+	font-weight: 600;
+	box-shadow: 0 0 16px rgb(51 255 102 / 0.2);
+}
+
+/* ------------------------------------------- scoped component overrides */
+
+/* Avatar: monochrome green block */
+:root[data-design='terminal'] .avatar.avatar {
+	border: 1px solid var(--t-bright);
+	background: #031006;
+	color: var(--t-bright);
+	text-shadow: 0 0 6px var(--t-glow);
+	box-shadow:
+		inset 0 0 10px rgb(51 255 102 / 0.15),
+		0 0 8px rgb(51 255 102 / 0.15);
+}
+:root[data-design='terminal'] .avatar .avatar-level {
+	border: 1px solid #000;
+	background: var(--t-amber);
+	color: #000;
+	text-shadow: none;
+	font-size-adjust: var(--t-display-adjust);
+}
+
+/* Logo */
+:root[data-design='terminal'] .logo .badge {
+	rotate: 0deg;
+	border: 2px solid var(--t-bright);
+	background: #000;
+	color: var(--t-bright);
+	box-shadow:
+		inset 0 0 18px rgb(51 255 102 / 0.18),
+		0 0 24px var(--t-glow);
+}
+:root[data-design='terminal'] .logo .badge .house {
+	filter: drop-shadow(0 0 4px var(--t-glow));
+}
+:root[data-design='terminal'] .logo .wordmark {
+	filter: none;
+	text-transform: uppercase;
+	font-size-adjust: var(--t-display-adjust);
+}
+:root[data-design='terminal'] .logo .line1 {
+	color: var(--t-bright);
+	letter-spacing: 0.18em;
+	text-shadow: 0 0 6px var(--t-glow);
+}
+:root[data-design='terminal'] .logo .line2 {
+	background: none;
+	color: var(--t-amber);
+	letter-spacing: 0.08em;
+	text-shadow:
+		0 0 4px var(--t-glow-amber),
+		0 0 14px rgb(255 176 0 / 0.3);
+}
+
+/* Quest cards (board) --------------------------------------------------- */
+:root[data-design='terminal'] .quest {
+	--q: var(--t-bright);
+	border: 1px solid var(--t-line);
+	border-left: 4px solid var(--q);
+	background: var(--t-panel);
+	box-shadow: inset 0 0 18px rgb(51 255 102 / 0.05);
+}
+:root[data-design='terminal'] .quest[data-status='dueSoon'] {
+	--q: var(--t-amber);
+}
+:root[data-design='terminal'] .quest[data-status='overdue'] {
+	--q: var(--t-red);
+	border-color: rgb(255 85 85 / 0.55);
+	border-left-color: var(--q);
+	background: rgb(30 4 4 / 0.9);
+	box-shadow: 0 0 14px rgb(255 85 85 / 0.2);
+}
+:root[data-design='terminal'] .quest[data-status='onDemand'] {
+	--q: var(--t-pale);
+	border-left-style: dashed;
+}
+:root[data-design='terminal'] .quest:has(.quest-main:active) {
+	transform: none;
+	box-shadow: 0 0 14px color-mix(in srgb, var(--q) 35%, transparent);
+}
+:root[data-design='terminal'] .quest[data-status='overdue']::after {
+	animation: none;
+}
+:root[data-design='terminal'] .quest .quest-main:hover {
+	background: rgb(51 255 102 / 0.05);
+}
+:root[data-design='terminal'] .quest .quest-main:hover .quest-emblem {
+	transform: none;
+	background: var(--q);
+	color: #000;
+	text-shadow: none;
+}
+:root[data-design='terminal'] .quest .quest-emblem {
+	border: 1px solid var(--q);
+	background: #000;
+	color: var(--q);
+	font-size: 1.9rem;
+	text-shadow: 0 0 6px color-mix(in srgb, var(--q) 60%, transparent);
+	box-shadow: inset 0 0 10px color-mix(in srgb, var(--q) 20%, transparent);
+	transition: none;
+}
+:root[data-design='terminal'] .quest .quest-alert {
+	border: 1px solid #000;
+	background: var(--t-red);
+	color: #000;
+	font-size: 1.1rem;
+	animation: term-blink 1s steps(1) infinite;
+}
+:root[data-design='terminal'] .quest .quest-name {
+	font-size: 1.25rem;
+	line-height: 1.05;
+	color: var(--t-bright);
+	letter-spacing: 0.02em;
+	text-shadow: 0 0 5px var(--t-glow);
+}
+:root[data-design='terminal'] .quest .meter {
+	--seg: var(--q);
+}
+:root[data-design='terminal'] .quest .meter-fill {
+	--fill: none;
+}
+:root[data-design='terminal'] .quest .quest-tools {
+	border-left: 1px solid var(--t-line);
+	background: rgb(0 0 0 / 0.4);
+}
+:root[data-design='terminal'] .quest .quest-tools > * + * {
+	border-top: 1px solid var(--t-line);
+}
+:root[data-design='terminal'] .quest .quest-tool {
+	color: var(--t-dim);
+}
+:root[data-design='terminal'] .quest .quest-tool:hover:not(:disabled) {
+	background: var(--t-bright);
+	color: #000;
+}
+
+/* completion dialog */
+:root[data-design='terminal'] .skip-btn.skip-btn,
+:root[data-design='terminal'] .split-reset.split-reset {
+	color: var(--t-dim);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+:root[data-design='terminal'] .skip-btn.skip-btn:hover:not(:disabled),
+:root[data-design='terminal'] .split-reset.split-reset:hover {
+	background: var(--t-bright);
+	color: #000;
+	text-shadow: none;
+}
+:root[data-design='terminal'] .split-row.split-row {
+	border: 1px solid var(--t-line);
+	background: #000;
+}
+:root[data-design='terminal'] .split-meter.split-meter {
+	--seg: var(--t-amber);
+}
+:root[data-design='terminal'] .hero.hero {
+	border: 1px solid var(--t-line);
+	background: #000;
+	transition: none;
+}
+:root[data-design='terminal'] .hero.hero:hover {
+	border-color: var(--t-bright);
+}
+:root[data-design='terminal'] .hero.hero[data-selected='true'] {
+	transform: none;
+	border-color: var(--t-bright);
+	background: rgb(51 255 102 / 0.14);
+	box-shadow:
+		inset 0 0 0 1px var(--t-bright),
+		0 0 14px var(--t-glow);
+}
+:root[data-design='terminal'] .hero .hero-name {
+	font-weight: 700;
+}
+:root[data-design='terminal'] .hero .hero-check {
+	border: 1px solid #000;
+	background: var(--t-bright);
+	color: #000;
+}
+
+/* Filter bar & pills (board filters, household strip, meal filters) ---- */
+:root[data-design='terminal'] .pill.pill,
+:root[data-design='terminal'] .preset.preset {
+	border: 1px solid var(--t-line);
+	background: #000;
+	color: var(--color-night-100);
+	font-weight: 700;
+	box-shadow: none;
+	transition: none;
+}
+:root[data-design='terminal'] .pill.pill:hover:not(:disabled):not(.pill-active),
+:root[data-design='terminal'] .preset.preset:hover:not(:disabled) {
+	border-color: var(--t-bright);
+	background: rgb(51 255 102 / 0.08);
+	color: var(--t-bright);
+}
+:root[data-design='terminal'] .pill.pill[aria-pressed='true'],
+:root[data-design='terminal'] .pill.pill-active,
+:root[data-design='terminal'] .preset.preset[aria-pressed='true'] {
+	border-color: var(--t-bright);
+	background: var(--t-bright);
+	color: #000;
+	text-shadow: none;
+	box-shadow: 0 0 10px var(--t-glow);
+}
+:root[data-design='terminal'] .pill.pill:active {
+	transform: none;
+}
+:root[data-design='terminal'] .pill.pill-new {
+	border: 1px dashed var(--t-dim);
+	background: transparent;
+	color: var(--t-dim);
+}
+:root[data-design='terminal'] .pill .pill-icon {
+	border: 1px solid #000;
+}
+:root[data-design='terminal'] .pill .pill-dot {
+	border: 0;
+	box-shadow: 0 0 4px currentColor;
+}
+:root[data-design='terminal'] .pill .pill-dot-overdue {
+	background: var(--t-red);
+	color: var(--t-red);
+}
+:root[data-design='terminal'] .pill .pill-dot-dueSoon {
+	background: var(--t-amber);
+	color: var(--t-amber);
+}
+:root[data-design='terminal'] .pill .pill-dot-ok {
+	background: var(--t-bright);
+	color: var(--t-bright);
+}
+:root[data-design='terminal'] .pill .pill-dot-onDemand {
+	background: var(--t-pale);
+	color: var(--t-pale);
+}
+:root[data-design='terminal'] .pill[aria-pressed='true'] .pill-dot {
+	outline: 1px solid #000;
+}
+:root[data-design='terminal'] .filter-badge.filter-badge {
+	border: 1px solid #000;
+	background: var(--t-amber);
+	color: #000;
+	text-shadow: none;
+}
+
+/* Segmented toggles (period, timeline length, meal difficulty) -------- */
+:root[data-design='terminal'] .segment.segment {
+	border: 1px solid transparent;
+	color: var(--t-dim);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	transition: none;
+}
+:root[data-design='terminal'] .segment.segment:hover {
+	color: var(--t-bright);
+	border-color: var(--t-line);
+}
+:root[data-design='terminal'] .segment.segment[aria-current='page'],
+:root[data-design='terminal'] .segment.segment:has(input:checked) {
+	border-color: var(--t-bright);
+	background: var(--t-bright);
+	color: #000;
+	text-shadow: none;
+	box-shadow: 0 0 10px var(--t-glow);
+}
+:root[data-design='terminal'] .segment.segment-medium:has(input:checked) {
+	border-color: var(--t-amber);
+	background: var(--t-amber);
+}
+:root[data-design='terminal'] .segment.segment-hard:has(input:checked) {
+	border-color: var(--t-red);
+	background: var(--t-red);
+}
+
+/* meal slot day toggles */
+:root[data-design='terminal'] .toggle.toggle {
+	border: 1px solid var(--t-line);
+	background: #000;
+	color: var(--color-night-500);
+	box-shadow: none;
+}
+:root[data-design='terminal'] .toggle.toggle:has(input:checked) {
+	border-color: var(--t-bright);
+	background: var(--t-bright);
+	color: #000;
+	box-shadow: 0 0 10px var(--t-glow);
+}
+:root[data-design='terminal'] .toggle.toggle:active {
+	transform: none;
+}
+
+/* new quest: kind tabs */
+:root[data-design='terminal'] .kind-tab.kind-tab {
+	border: 1px solid var(--t-line);
+	background: #000;
+	color: var(--t-dim);
+	font-weight: 700;
+}
+:root[data-design='terminal'] .kind-tab.kind-tab:has(:checked) {
+	border-color: var(--t-bright);
+	background: var(--t-bright);
+	color: #000;
+	text-shadow: none;
+	box-shadow: 0 0 10px var(--t-glow);
+}
+:root[data-design='terminal'] .kind-tab .kind-icon {
+	border: 1px solid #000;
+}
+
+/* Timeline ------------------------------------------------------------- */
+:root[data-design='terminal'] .track.track::before {
+	height: 2px;
+	background: repeating-linear-gradient(90deg, var(--t-line) 0 4px, transparent 4px 7px);
+	box-shadow: none;
+}
+:root[data-design='terminal'] .day.day[data-weekend='true'] {
+	background: rgb(51 255 102 / 0.03);
+}
+:root[data-design='terminal'] .day.day[data-selected='true'] {
+	background: rgb(51 255 102 / 0.1);
+	box-shadow: inset 0 0 0 1px var(--t-line);
+}
+:root[data-design='terminal'] .tick.tick {
+	border: 1px solid var(--t-line);
+	background: #000;
+}
+:root[data-design='terminal'] .day[data-today='true'] .tick {
+	border-color: var(--t-amber);
+	background: var(--t-amber);
+}
+:root[data-design='terminal'] .day .day-month,
+:root[data-design='terminal'] .day .day-label {
+	color: var(--t-dim);
+}
+:root[data-design='terminal'] .day[data-today='true'] .day-label {
+	color: var(--t-amber);
+}
+:root[data-design='terminal'] .day[data-today='true'] .day-number {
+	background: var(--t-amber);
+	color: #000;
+	text-shadow: none;
+}
+:root[data-design='terminal'] .bubble.bubble {
+	border: 1px solid var(--c);
+	background: color-mix(in srgb, var(--c) 22%, #000);
+	color: color-mix(in srgb, var(--c) 55%, white);
+	box-shadow: 0 0 6px color-mix(in srgb, var(--c) 45%, transparent);
+}
+:root[data-design='terminal'] .bubble.bubble[data-active='true'] {
+	outline: 1px solid var(--t-bright);
+	outline-offset: 2px;
+}
+:root[data-design='terminal'] .bubble.bubble-more {
+	--c: var(--t-line);
+	color: var(--t-bright);
+}
+:root[data-design='terminal'] .bubble .bubble-count {
+	border: 1px solid #000;
+	background: var(--t-bright);
+	color: #000;
+	text-shadow: none;
+}
+:root[data-design='terminal'] .detail.detail[data-active='true'] {
+	background: rgb(51 255 102 / 0.08);
+}
+:root[data-design='terminal'] .legend.legend {
+	border: 1px solid var(--t-line);
+	background: #000;
+	color: var(--color-night-100);
+	font-weight: 700;
+}
+:root[data-design='terminal'] .legend.legend[aria-pressed='true'] {
+	border-color: var(--c);
+	background: color-mix(in srgb, var(--c) 25%, #000);
+	color: var(--t-pale);
+}
+:root[data-design='terminal'] .legend .legend-icon {
+	border: 1px solid #000;
+}
+
+/* Meals ---------------------------------------------------------------- */
+:root[data-design='terminal'] .day.day:has(.slot-row),
+:root[data-design='terminal'] .card.card {
+	border: 1px solid var(--t-line);
+	background: var(--t-panel);
+	box-shadow: inset 0 0 18px rgb(51 255 102 / 0.05);
+}
+:root[data-design='terminal'] .day.day[data-today='true']:has(.slot-row) {
+	border-color: var(--t-amber);
+	box-shadow:
+		inset 0 0 18px rgb(255 176 0 / 0.06),
+		0 0 14px rgb(255 176 0 / 0.2);
+}
+:root[data-design='terminal'] .card.card:hover {
+	filter: none;
+	border-color: var(--t-bright);
+}
+:root[data-design='terminal'] .card.card:active {
+	transform: none;
+}
+:root[data-design='terminal'] .slot-row .slot-label {
+	color: var(--t-dim);
+	font-weight: 700;
+}
+:root[data-design='terminal'] .planned.planned {
+	border: 1px solid var(--t-line);
+	background: #000;
+}
+:root[data-design='terminal'] .planned .planned-main:hover {
+	background: rgb(51 255 102 / 0.07);
+}
+:root[data-design='terminal'] .planned .planned-clear {
+	border-left: 1px solid var(--t-line);
+	color: var(--t-dim);
+}
+:root[data-design='terminal'] .planned .planned-clear:hover:not(:disabled) {
+	background: var(--t-red);
+	color: #000;
+}
+:root[data-design='terminal'] .planned-name.planned-name,
+:root[data-design='terminal'] .card-name.card-name,
+:root[data-design='terminal'] .choice-name.choice-name {
+	font-size: 1.2rem;
+	line-height: 1.05;
+	color: var(--t-bright);
+	text-shadow: 0 0 5px var(--t-glow);
+}
+:root[data-design='terminal'] .slot-empty.slot-empty {
+	border: 1px dashed var(--t-line);
+	color: var(--t-dim);
+	font-size: 1.1rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+:root[data-design='terminal'] .slot-empty.slot-empty:hover {
+	border-color: var(--t-bright);
+	background: rgb(51 255 102 / 0.07);
+	color: var(--t-bright);
+}
+:root[data-design='terminal'] .choice.choice {
+	border: 1px solid var(--t-line);
+	background: #000;
+	box-shadow: none;
+}
+:root[data-design='terminal'] .choice.choice:hover:not(:disabled) {
+	filter: none;
+	border-color: var(--t-bright);
+}
+:root[data-design='terminal'] .choice.choice:active:not(:disabled) {
+	transform: none;
+	box-shadow: none;
+}
+:root[data-design='terminal'] .choice.choice[aria-current='true'] {
+	border-color: var(--t-bright);
+	background: rgb(51 255 102 / 0.12);
+	box-shadow: inset 0 0 0 1px var(--t-bright);
+}
+:root[data-design='terminal'] .choice .choice-check {
+	border: 1px solid #000;
+	background: var(--t-bright);
+	color: #000;
+}
+:root[data-design='terminal'] .photo-frame.photo-frame {
+	border-color: var(--t-line);
+}
+/* meal photos: a green-tinted monochrome monitor image */
+:root[data-design='terminal'] .photo.photo {
+	border: 1px solid var(--t-line);
+	background: #031006;
+	color: var(--t-dim);
+	box-shadow: none;
+}
+:root[data-design='terminal'] .photo.photo[data-cover='true'] {
+	border-width: 0 0 1px;
+}
+:root[data-design='terminal'] .photo img {
+	filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(2.2) brightness(0.9) contrast(1.1);
+}
+
+/* Leaderboard podium ---------------------------------------------------- */
+:root[data-design='terminal'] .slot .crown {
+	color: var(--t-amber);
+	filter: drop-shadow(0 0 5px var(--t-glow-amber));
+}
+:root[data-design='terminal'] .step.step {
+	--c: var(--t-pale);
+	border: 1px solid var(--c);
+	border-bottom: 0;
+	background: repeating-linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--c) 18%, transparent) 0 2px,
+			transparent 2px 5px
+		)
+		#000;
+	color: var(--c);
+	box-shadow:
+		inset 0 0 16px color-mix(in srgb, var(--c) 18%, transparent),
+		0 0 14px color-mix(in srgb, var(--c) 20%, transparent);
+}
+:root[data-design='terminal'] .step.rank-1 {
+	--c: var(--t-amber);
+}
+:root[data-design='terminal'] .step.rank-3 {
+	--c: var(--t-dim);
+}
+:root[data-design='terminal'] .rank.rank {
+	color: var(--t-dim);
+}
+
+/* Stats ----------------------------------------------------------------- */
+:root[data-design='terminal'] .stat .stat-icon {
+	border: 1px solid #000;
+	box-shadow: 0 0 8px rgb(51 255 102 / 0.2);
+}
+:root[data-design='terminal'] .stat .stat-value {
+	color: var(--t-bright);
+	font-size: 2rem;
+	font-size-adjust: var(--t-display-adjust);
+}
+:root[data-design='terminal'] .stat .stat-label,
+:root[data-design='terminal'] .row-label.row-label {
+	color: var(--t-dim);
+	font-weight: 700;
+}
+:root[data-design='terminal'] .mix.mix {
+	border: 1px solid var(--t-line);
+	background: #000;
+}
+:root[data-design='terminal'] .mix > span {
+	background: var(--c);
+}
+:root[data-design='terminal'] .cat-chip.cat-chip {
+	border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+	background: color-mix(in srgb, var(--c) 18%, #000);
+	color: var(--t-pale);
+	font-weight: 700;
+}
+:root[data-design='terminal'] .cat-icon.cat-icon,
+:root[data-design='terminal'] .swatch.swatch:not(:has(.swatch-panel)) {
+	border: 1px solid #000;
+}
+
+/* Reward burst: green raster rays, amber score ------------------------ */
+:root[data-design='terminal'] .burst.burst {
+	background: radial-gradient(circle, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0) 70%);
+}
+:root[data-design='terminal'] .burst .rays {
+	background: repeating-conic-gradient(rgb(51 255 102 / 0.22) 0deg 6deg, transparent 6deg 24deg);
+}
+:root[data-design='terminal'] .burst .coin {
+	filter: drop-shadow(0 0 10px var(--t-glow-amber));
+}
+:root[data-design='terminal'] .burst .points {
+	color: var(--t-amber);
+	text-shadow:
+		0 0 6px var(--t-glow-amber),
+		0 0 20px rgb(255 176 0 / 0.35);
+}
+:root[data-design='terminal'] .burst .label {
+	color: var(--t-bright);
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+:root[data-design='terminal'] .burst .particle {
+	border: 0;
+	background: var(--t-bright);
+	box-shadow: 0 0 6px var(--t-glow);
+}
+:root[data-design='terminal'] .burst .particle-1 {
+	background: var(--t-amber);
+}
+:root[data-design='terminal'] .burst .particle-2 {
+	background: var(--t-pale);
+}
+
+/* The design picker previews other designs: keep our font scaling and glow out. */
+:root[data-design='terminal'] .swatch:has(.swatch-panel) {
+	font-size-adjust: none;
+	text-shadow: none;
+}
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='terminal'] {
+		--chart-secondary: #33ff66;
+	}
+}

@@ -92,7 +92,7 @@
 			<ChevronLeft class="size-5" strokeWidth={3.5} />
 		</a>
 		<div class="flex min-w-0 flex-1 flex-col items-center text-center">
-			<span class="truncate font-display text-lg leading-tight text-white">{weekRange}</span>
+			<span class="truncate font-display text-lg leading-tight text-ink">{weekRange}</span>
 			{#if isCurrentWeek}
 				<span class="text-xs font-black tracking-wider text-gold-300 uppercase">{m.meals_week_current()}</span>
 			{:else}
@@ -131,7 +131,7 @@
 			>
 				<header class="flex items-baseline justify-between gap-2">
 					<h2 class="flex items-baseline gap-2">
-						<span class="text-outline font-display text-xl text-white">{weekdayName(d.weekday, locale)}</span>
+						<span class="text-outline font-display text-xl text-ink">{weekdayName(d.weekday, locale)}</span>
 						<span class="text-sm font-extrabold text-night-300">{formatDay(d.day, locale, { day: 'numeric', month: 'short' })}</span>
 					</h2>
 					{#if d.isToday}

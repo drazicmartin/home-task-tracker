@@ -37,6 +37,16 @@ Stack:
   each with its own preset quest catalogue and categories
   (`sk/src/lib/householdKinds.ts`); picked when creating the household,
   changeable by the owner in its settings
+- Household designs: the owner picks the look of the whole app for their
+  household in its settings — the original "Arcade" mobile-game look, or
+  Minimal, Luxe, Industrial (age of steam), Enchanted, Terminal (green CRT),
+  Cottage, Starship, Candy, Comic and Zen. Tapping a design previews it live
+  on the whole app before saving. Each design is one stylesheet (with its
+  own fonts) in `sk/src/lib/designs/` that re-skins the shared tokens and
+  component classes under `<html data-design="...">`; only the active
+  design's stylesheet is loaded, linked server-side so there's no flash (`sk/src/lib/designs.ts`,
+  `pb/pb_migrations/0019_alter_households_add_design.js`). The login screen
+  remembers the last design used on the device
 - Built-in quest catalogues (dishes, vacuuming, cat litter... / water, sleep,
   reading... / running, strength, yoga... / languages, homework, an
   instrument...) to add several common quests at once — the household's own
@@ -82,6 +92,10 @@ cd sk
 npm install
 npm run dev -- --open
 ```
+
+To look at a design without changing a household, set a `dev_design`
+cookie (e.g. `document.cookie = "dev_design=zen; path=/"`) — in `npm run dev`
+only, it forces every page into that design.
 
 The PocketBase schema lives entirely in `pb/pb_migrations/` (applied
 automatically on `pocketbase serve`) — there's nothing to configure by hand

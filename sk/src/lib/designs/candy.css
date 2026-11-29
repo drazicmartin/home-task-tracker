@@ -1,0 +1,1091 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource-variable/fredoka';
+
+/*
+ * Design "candy" — a kawaii pastel sweet shop.
+ *
+ * Strawberry-milk to baby-blue backdrop sprinkled with tiny hearts, stars and
+ * sprinkles; plump cream cards with big radii and pink-tinted shadows (never
+ * black); glossy jelly pill buttons that squish when pressed; marshmallow
+ * inputs; candy-striped meters; a pink candy coin. All text is deep plum /
+ * raspberry on pastel — never pastel on pastel. Font: Fredoka.
+ *
+ * Palette: bubblegum #ff7eb6 · mint #7dd3c0 · lilac #c4b5fd · lemon #fde68a
+ * · peach #ffc8a8 · plum ink #6b3a5b.
+ */
+
+/* ================================================================ tokens */
+
+@layer base {
+	:root[data-design='candy'] {
+		--font-sans: 'Fredoka Variable', 'Fredoka', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+		--font-display: 'Fredoka Variable', 'Fredoka', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+
+		/* neutral scale, inverted for a light UI:
+		 * 50–300 plum text, 400 faint text, 500–900 cream / pink surfaces,
+		 * 950 the soft pink edge (also a translucent well) */
+		--color-night-50: #4a1f3f;
+		--color-night-100: #57294b;
+		--color-night-200: #6b3a5b;
+		--color-night-300: #7d4a6c;
+		--color-night-400: #a77d98;
+		--color-night-500: #ebc3dd;
+		--color-night-600: #fbe6f2;
+		--color-night-700: #ffffff;
+		--color-night-800: #fff6fa;
+		--color-night-900: #fdeaf4;
+		--color-night-950: #f2bcd9;
+
+		/* accent: bubblegum pink as fills; text uses gold-900 (deep berry) */
+		--color-gold-200: #ffd6ea;
+		--color-gold-300: #ffb3d6;
+		--color-gold-400: #ff8cc2;
+		--color-gold-500: #ff74b2;
+		--color-gold-600: #e0579b;
+		--color-gold-900: #5a1840;
+
+		--color-ink: #5a1f4a;
+
+		/* candy-specific tokens */
+		--candy-berry: #b8296b; /* readable pink text (5.9:1 on white) */
+		--candy-plum: #6b3a5b;
+		--candy-pink: #ff7eb6;
+		--candy-mint: #7dd3c0;
+		--candy-lilac: #c4b5fd;
+		--candy-lemon: #fde68a;
+		--candy-peach: #ffc8a8;
+		--candy-edge: #f2bcd9;
+		--candy-shadow: 0 6px 0 -1px #f7cfe3, 0 14px 26px -12px rgb(214 84 154 / 0.45);
+		--candy-shadow-sm: 0 3px 0 #f7cfe3, 0 8px 16px -10px rgb(214 84 154 / 0.5);
+		--candy-stripes: linear-gradient(
+			-45deg,
+			rgb(255 255 255 / 0.5) 25%,
+			transparent 25% 50%,
+			rgb(255 255 255 / 0.5) 50% 75%,
+			transparent 75%
+		);
+
+		--backdrop:
+			radial-gradient(ellipse 80% 45% at 0% 0%, rgb(255 200 168 / 0.55), transparent 70%),
+			radial-gradient(ellipse 70% 40% at 100% 35%, rgb(196 181 253 / 0.4), transparent 70%),
+			radial-gradient(ellipse 90% 45% at 10% 100%, rgb(125 211 192 / 0.35), transparent 70%),
+			linear-gradient(170deg, #ffe4f1 0%, #fbe8f6 45%, #e0f4ff 100%);
+		/* hearts, stars, sprinkles and dots */
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M24 30c-3-4-9-2-8 3 1 4 8 8 8 8s7-4 8-8c1-5-5-7-8-3z' fill='%23ff9ccb'/%3E%3Cpath d='M104 96c-2.4-3.2-7.2-1.6-6.4 2.4.8 3.2 6.4 6.4 6.4 6.4s5.6-3.2 6.4-6.4c.8-4-4-5.6-6.4-2.4z' fill='%23c4b5fd'/%3E%3Cpath d='M98 22l2.2 5 5.4.6-4 3.7 1.1 5.3-4.7-2.7-4.7 2.7 1.1-5.3-4-3.7 5.4-.6z' fill='%23fde68a'/%3E%3Cpath d='M36 108l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z' fill='%237dd3c0'/%3E%3Cg stroke-linecap='round' stroke-width='3.2'%3E%3Cpath d='M62 52l7 -4' stroke='%237dd3c0'/%3E%3Cpath d='M122 60l3 7' stroke='%23ff9ccb'/%3E%3Cpath d='M70 120l7 2' stroke='%23c4b5fd'/%3E%3Cpath d='M10 78l6 -5' stroke='%23ffb48a'/%3E%3Cpath d='M128 128l-6 3' stroke='%23fde68a'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='60' cy='88' r='2.4' fill='%23ffb3d6'/%3E%3Ccircle cx='132' cy='8' r='2' fill='%237dd3c0'/%3E%3Ccircle cx='8' cy='130' r='2' fill='%23c4b5fd'/%3E%3Ccircle cx='84' cy='70' r='1.6' fill='%23fde68a'/%3E%3C/g%3E%3C/svg%3E");
+		--backdrop-pattern-size: 140px 140px;
+		--backdrop-pattern-opacity: 0.6;
+
+		/* a pink candy coin with a lemon star */
+		--coin-edge: #c23b7c;
+		--coin-rim: #ff7eb6;
+		--coin-face: #ffb8d8;
+		--coin-ring: #ff8cc2;
+		--coin-star: #fff1a8;
+		--coin-glint: white;
+
+		--logo-badge: linear-gradient(180deg, #ffc4df, #ff7eb6);
+		--logo-badge-edge: #e0579b;
+		--logo-gold-end: #ff74b2;
+
+		color-scheme: light;
+		background: #ffe4f1;
+	}
+	:root[data-design='candy'] body {
+		color: var(--color-night-200);
+		font-weight: 500;
+	}
+	:root[data-design='candy'] body::after {
+		mask-image: none;
+	}
+	:root[data-design='candy'] ::selection {
+		background: #ffc2de;
+		color: #4a1f3f;
+	}
+	:root[data-design='candy'] :focus-visible {
+		outline: 3px solid var(--candy-berry);
+		outline-offset: 2px;
+	}
+}
+
+/* ============================================================ components */
+
+@layer components {
+	/* Sticker titles: a white outline with a soft pink drop */
+	:root[data-design='candy'] .text-outline {
+		text-shadow:
+			2px 0 0 #fff,
+			-2px 0 0 #fff,
+			0 2px 0 #fff,
+			0 -2px 0 #fff,
+			1.5px 1.5px 0 #fff,
+			-1.5px 1.5px 0 #fff,
+			1.5px -1.5px 0 #fff,
+			-1.5px -1.5px 0 #fff,
+			0 4px 0 #f7c6de;
+	}
+
+	/* Panels: plump cream cards ---------------------------------------- */
+	:root[data-design='candy'] .panel {
+		border-radius: 1.6rem;
+		border: 2px solid #f6d0e3;
+		background:
+			radial-gradient(ellipse 70% 40% at 15% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+			linear-gradient(180deg, #ffffff 0%, #fff6fa 100%);
+		box-shadow:
+			inset 0 -3px 0 rgb(255 214 234 / 0.55),
+			var(--candy-shadow);
+	}
+	:root[data-design='candy'] .panel-inset {
+		border-radius: 1.25rem;
+		border: 2px solid #f8d9e9;
+		background: rgb(255 236 246 / 0.7);
+		box-shadow: inset 0 2px 6px rgb(240 170 205 / 0.25);
+	}
+	:root[data-design='candy'] .panel-heading {
+		font-weight: 700;
+		color: var(--candy-berry);
+		text-shadow: 0 2px 0 #fff;
+	}
+
+	/* Ribbon: a frosted pink cake banner with bow tails --------------- */
+	:root[data-design='candy'] .ribbon {
+		position: relative;
+		padding: 0.75rem 1.4rem 0.6rem;
+		border-radius: 999px;
+		border: 2px solid #e0579b;
+		background:
+			/* frosting drips along the top */
+			radial-gradient(ellipse 4px 11px at 50% 0, #fff 92%, transparent 100%) 4px 0 / 26px 12px repeat-x,
+			radial-gradient(ellipse 5px 7px at 50% 0, #fff 92%, transparent 100%) 17px 0 / 26px 9px repeat-x,
+			linear-gradient(180deg, #fff 0 5px, transparent 5px),
+			linear-gradient(180deg, #ffc2de, #ff8cc2);
+		font-weight: 700;
+		color: var(--color-gold-900);
+		text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+		box-shadow:
+			inset 0 -4px 0 #ff6fae,
+			0 4px 0 #e9a6c9,
+			0 10px 20px -10px rgb(214 84 154 / 0.6);
+	}
+	/* sprinkles on the frosting */
+	:root[data-design='candy'] .ribbon::after {
+		content: '';
+		position: absolute;
+		inset: 2px 1.2rem auto;
+		height: 6px;
+		background:
+			linear-gradient(60deg, transparent 40%, #7dd3c0 40% 60%, transparent 60%) 8% 0 / 6px 6px no-repeat,
+			linear-gradient(-60deg, transparent 40%, #c4b5fd 40% 60%, transparent 60%) 30% 0 / 6px 6px no-repeat,
+			linear-gradient(60deg, transparent 40%, #fbbf24 40% 60%, transparent 60%) 55% 0 / 6px 6px no-repeat,
+			linear-gradient(-60deg, transparent 40%, #7dd3c0 40% 60%, transparent 60%) 78% 0 / 6px 6px no-repeat,
+			linear-gradient(60deg, transparent 40%, #ff74b2 40% 60%, transparent 60%) 96% 0 / 6px 6px no-repeat;
+		pointer-events: none;
+	}
+	/* notched ribbon tails behind the cake banner */
+	:root[data-design='candy'] .ribbon::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		top: 38%;
+		left: -1rem;
+		right: -1rem;
+		height: 1.5rem;
+		background:
+			linear-gradient(90deg, #e0579b 0 2px, transparent 2px calc(100% - 2px), #e0579b calc(100% - 2px)),
+			linear-gradient(180deg, #ffd1e6 0 2px, #ff9ccb 2px calc(100% - 4px), #e0579b calc(100% - 4px));
+		clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%, 0.6rem 50%);
+		pointer-events: none;
+	}
+
+	/* Buttons: glossy jelly candies ------------------------------------ */
+	:root[data-design='candy'] .btn {
+		--btn-top: #f3eeff;
+		--btn-bottom: #d9ccff;
+		--btn-edge: #a993ef;
+		--btn-text: #3f2a78;
+		isolation: isolate;
+		border-radius: 999px;
+		border: 2px solid var(--btn-edge);
+		background:
+			radial-gradient(ellipse 60% 50% at 30% 100%, rgb(255 255 255 / 0.35), transparent 70%),
+			linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+		color: var(--btn-text);
+		font-weight: 700;
+		letter-spacing: 0.01em;
+		text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+		box-shadow:
+			inset 0 -4px 0 color-mix(in srgb, var(--btn-edge) 55%, transparent),
+			0 4px 0 var(--btn-edge),
+			0 10px 18px -10px color-mix(in srgb, var(--btn-edge) 80%, transparent);
+		transition:
+			transform 140ms cubic-bezier(0.3, 1.6, 0.5, 1),
+			box-shadow 100ms ease-out,
+			filter 120ms;
+	}
+	/* the jelly sheen */
+	:root[data-design='candy'] .btn::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		top: 3px;
+		left: 14%;
+		right: 14%;
+		height: 38%;
+		border-radius: 999px;
+		background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1));
+		pointer-events: none;
+	}
+	:root[data-design='candy'] .btn-icon::before {
+		left: 20%;
+		right: 20%;
+	}
+	:root[data-design='candy'] .btn:hover {
+		filter: brightness(1.04) saturate(1.1);
+	}
+	/* press = squish */
+	:root[data-design='candy'] .btn:active:not(:disabled) {
+		transform: translateY(3px) scale(1.04, 0.9);
+		box-shadow:
+			inset 0 -2px 0 color-mix(in srgb, var(--btn-edge) 55%, transparent),
+			0 1px 0 var(--btn-edge);
+	}
+	:root[data-design='candy'] .btn:disabled,
+	:root[data-design='candy'] .btn[aria-disabled='true'] {
+		filter: saturate(0.35);
+		opacity: 0.65;
+	}
+	:root[data-design='candy'] .btn-gold {
+		--btn-top: #ffc8e1;
+		--btn-bottom: #ff8cc2;
+		--btn-edge: #e0579b;
+		--btn-text: #5a1840;
+		text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+	}
+	:root[data-design='candy'] .btn-green {
+		--btn-top: #d4f8ec;
+		--btn-bottom: #8fe0c9;
+		--btn-edge: #45b394;
+		--btn-text: #0f4d3c;
+	}
+	:root[data-design='candy'] .btn-blue {
+		--btn-top: #e0f1ff;
+		--btn-bottom: #a6d4ff;
+		--btn-edge: #5fa2e3;
+		--btn-text: #173d68;
+	}
+	:root[data-design='candy'] .btn-red {
+		--btn-top: #ffd5dc;
+		--btn-bottom: #ff9aab;
+		--btn-edge: #e05a74;
+		--btn-text: #7a1029;
+	}
+	:root[data-design='candy'] .btn-sm {
+		border-radius: 999px;
+	}
+	:root[data-design='candy'] .btn-icon {
+		border-radius: 999px;
+	}
+
+	:root[data-design='candy'] .link {
+		font-weight: 700;
+		color: var(--candy-berry);
+		text-decoration-style: wavy;
+		text-decoration-color: var(--candy-pink);
+		text-decoration-thickness: 1.5px;
+	}
+	:root[data-design='candy'] .link:hover {
+		color: #8f1d53;
+	}
+
+	/* Fields: marshmallow ------------------------------------------------ */
+	:root[data-design='candy'] .field-label {
+		font-weight: 700;
+		letter-spacing: 0.07em;
+		color: var(--color-night-300);
+	}
+	:root[data-design='candy'] .input {
+		border-radius: 1.3rem;
+		border: 2px solid #f3cde2;
+		background-color: #fffafd;
+		color: var(--candy-plum);
+		font-weight: 600;
+		box-shadow:
+			inset 0 3px 6px rgb(240 160 200 / 0.22),
+			0 2px 0 #fff;
+	}
+	:root[data-design='candy'] .input::placeholder {
+		color: #b38aa5;
+		font-weight: 500;
+	}
+	:root[data-design='candy'] .input:focus {
+		border-color: var(--candy-pink);
+		box-shadow:
+			inset 0 3px 6px rgb(240 160 200 / 0.22),
+			0 0 0 4px rgb(255 126 182 / 0.25);
+	}
+	:root[data-design='candy'] .input:disabled {
+		color: var(--color-night-400);
+		background-color: #fbf1f6;
+	}
+	:root[data-design='candy'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d0408a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='candy'] select.input option {
+		background: #fff;
+		color: var(--candy-plum);
+	}
+	:root[data-design='candy'] input[type='file'].input::file-selector-button {
+		border-radius: 999px;
+		border: 2px solid #e0579b;
+		background: linear-gradient(180deg, #ffc8e1, #ff8cc2);
+		color: #5a1840;
+		font-weight: 700;
+	}
+
+	:root[data-design='candy'] .alert-error {
+		border-radius: 1.2rem;
+		border: 2px solid #f5a3b4;
+		background: #ffe3e9;
+		color: #8a1030;
+		font-weight: 600;
+	}
+
+	/* Chips: sweet pastel pills ----------------------------------------- */
+	:root[data-design='candy'] .chip {
+		padding: 0.18rem 0.6rem;
+		border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		background: #f6e4ef;
+		color: #6b3a5b;
+		box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.8);
+	}
+	:root[data-design='candy'] .chip-ok,
+	:root[data-design='candy'] .chip-easy {
+		background: #c9f3e5;
+		color: #0d5a44;
+	}
+	:root[data-design='candy'] .chip-dueSoon,
+	:root[data-design='candy'] .chip-medium {
+		background: #fde68a;
+		color: #7a4300;
+	}
+	:root[data-design='candy'] .chip-overdue,
+	:root[data-design='candy'] .chip-hard {
+		background: #ffc4d0;
+		color: #9b1239;
+	}
+	:root[data-design='candy'] .chip-onDemand {
+		background: #e2d9ff;
+		color: #4c2a9a;
+	}
+	:root[data-design='candy'] .chip-skipped {
+		background: #f1e6ee;
+		color: #6b3a5b;
+	}
+	:root[data-design='candy'] .chip-gold {
+		background: #ffd1e6;
+		color: #8a1f55;
+	}
+
+	/* Coin counter: a white candy wrapper pill */
+	:root[data-design='candy'] .counter {
+		border: 2px solid #f6c6df;
+		background: linear-gradient(180deg, #fff, #fff2f8);
+		font-weight: 700;
+		color: var(--candy-berry);
+		box-shadow:
+			inset 0 -2px 0 #ffe0ee,
+			0 3px 0 #f7cfe3;
+	}
+
+	/* Meters: candy-striped bars ---------------------------------------- */
+	:root[data-design='candy'] .meter {
+		border: 2px solid #f3c9de;
+		background: #fdeaf3;
+		box-shadow: inset 0 2px 3px rgb(224 120 170 / 0.25);
+	}
+	:root[data-design='candy'] .meter-fill {
+		--fill: linear-gradient(90deg, #ff9ccb, #c4b5fd);
+		background:
+			var(--candy-stripes) 0 0 / 24px 24px,
+			var(--fill);
+		box-shadow: inset 0 -2px 0 rgb(170 60 120 / 0.15);
+	}
+	:root[data-design='candy'] .meter-fill::after {
+		background: rgb(255 255 255 / 0.65);
+	}
+	:root[data-design='candy'] .meter-striped .meter-fill {
+		background:
+			var(--candy-stripes) 0 0 / 24px 24px,
+			var(--fill);
+	}
+
+	:root[data-design='candy'] .shine::after {
+		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+	}
+
+	/* Tab bar: a pastel capsule, the active tab a pink bubble ---------- */
+	:root[data-design='candy'] .tabbar {
+		border-radius: 2rem;
+		border: 2px solid #f6c6df;
+		background:
+			radial-gradient(ellipse 60% 60% at 50% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+			linear-gradient(180deg, #ffffff, #ffeef7);
+		box-shadow:
+			inset 0 -3px 0 #ffe0ee,
+			0 5px 0 #f4c4dc,
+			0 18px 30px -12px rgb(214 84 154 / 0.55);
+	}
+	:root[data-design='candy'] .tab {
+		border-radius: 1.6rem;
+		color: var(--color-night-300);
+		font-weight: 600;
+	}
+	:root[data-design='candy'] .tab:hover {
+		color: var(--candy-berry);
+	}
+	:root[data-design='candy'] .tab-icon {
+		border-radius: 999px;
+		border-width: 2px;
+		transition:
+			transform 0.35s cubic-bezier(0.2, 1.8, 0.4, 1),
+			background 0.2s;
+	}
+	:root[data-design='candy'] .tab[aria-current='page'] {
+		color: var(--candy-berry);
+		font-weight: 700;
+	}
+	:root[data-design='candy'] .tab[aria-current='page'] .tab-icon {
+		transform: translateY(-0.7rem) scale(1.18);
+		border-color: #fff;
+		background:
+			radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 14%, transparent 16%),
+			linear-gradient(180deg, #ffb3d6, #ff74b2);
+		color: #5a1840;
+		box-shadow:
+			inset 0 -3px 0 #e0579b,
+			0 4px 0 #f0a6cb,
+			0 8px 14px -4px rgb(224 87 155 / 0.6);
+	}
+
+	/* Dialogs ------------------------------------------------------------- */
+	:root[data-design='candy'] .overlay {
+		background: rgb(107 58 91 / 0.35);
+	}
+	:root[data-design='candy'] .sheet {
+		border-radius: 2rem;
+		border-color: #f6c6df;
+		background:
+			radial-gradient(ellipse 80% 30% at 50% 0%, rgb(255 228 241 / 0.9), transparent 70%),
+			linear-gradient(180deg, #ffffff, #fff6fa);
+		box-shadow:
+			0 6px 0 -1px #f7cfe3,
+			0 24px 50px -16px rgb(150 50 110 / 0.5);
+	}
+}
+
+/* ========================================================= utility tweaks */
+/* Fredoka tops out at 700: map the markup's heavy weights onto it, and keep
+ * the pastel "gold" text readable as raspberry. */
+
+:root[data-design='candy'] .font-black {
+	font-weight: 700;
+}
+:root[data-design='candy'] .font-extrabold,
+:root[data-design='candy'] .font-bold {
+	font-weight: 600;
+}
+:root[data-design='candy'] .font-display {
+	font-weight: 700;
+}
+:root[data-design='candy'] .text-gold-200,
+:root[data-design='candy'] .text-gold-300 {
+	color: var(--candy-berry);
+}
+:root[data-design='candy'] .text-rose-300 {
+	color: #be123c;
+}
+:root[data-design='candy'] .border-rose-500\/60,
+:root[data-design='candy'] .border-rose-500\/70 {
+	border-color: #f59bb0;
+}
+
+/* HUD header: a strawberry-milk glass strip */
+:root[data-design='candy'] header.sticky {
+	border-bottom: 2px solid #f6c6df;
+	background-image: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 238 247 / 0.85));
+	box-shadow:
+		0 3px 0 rgb(247 207 227 / 0.7),
+		0 10px 24px -14px rgb(214 84 154 / 0.5);
+}
+/* soft fade behind the floating tab bar */
+:root[data-design='candy'] nav.fixed:has(.tabbar) {
+	background-image: linear-gradient(0deg, rgb(255 228 241 / 0.92), rgb(255 228 241 / 0.55) 55%, transparent);
+}
+
+/* ===================================================== scoped components */
+/* Unlayered, to beat the components' own <style> blocks. Where the original
+ * selector has two compounds a class is doubled to stay ahead. */
+
+/* ---- Board: quest cards ---------------------------------------------- */
+:root[data-design='candy'] .quest {
+	border-radius: 1.6rem;
+	border: 2px solid #f6d0e3;
+	background:
+		linear-gradient(100deg, hsl(var(--hue) 90% 86% / 0.75), transparent 55%),
+		linear-gradient(180deg, #ffffff, #fff6fa);
+	box-shadow:
+		inset 0 -3px 0 hsl(var(--hue) 80% 92% / 0.8),
+		var(--candy-shadow);
+	transition:
+		transform 140ms cubic-bezier(0.3, 1.6, 0.5, 1),
+		box-shadow 100ms ease-out;
+}
+:root[data-design='candy'] .quest.quest:has(.quest-main:active) {
+	transform: translateY(3px) scale(1.01, 0.97);
+	box-shadow:
+		inset 0 -3px 0 hsl(var(--hue) 80% 92% / 0.8),
+		0 2px 0 #f7cfe3;
+}
+:root[data-design='candy'] .quest-main {
+	border-radius: 1.45rem 0 0 1.45rem;
+}
+:root[data-design='candy'] .quest-emblem {
+	border-radius: 1.2rem;
+	border: 2px solid #fff;
+	background:
+		radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.9) 0 12%, transparent 14%),
+		linear-gradient(180deg, hsl(var(--hue) 90% 84%), hsl(var(--hue) 75% 70%));
+	color: hsl(var(--hue) 70% 22%);
+	font-weight: 700;
+	box-shadow:
+		inset 0 -4px 0 hsl(var(--hue) 60% 58% / 0.6),
+		0 3px 0 hsl(var(--hue) 55% 78%),
+		0 6px 12px -6px hsl(var(--hue) 60% 45% / 0.6);
+}
+:root[data-design='candy'] .quest-alert {
+	border: 2px solid #fff;
+	background: var(--candy-lemon);
+	color: #7a4300;
+	box-shadow: 0 2px 4px rgb(214 84 154 / 0.4);
+}
+:root[data-design='candy'] .quest-name {
+	font-weight: 700;
+	color: var(--color-ink);
+}
+:root[data-design='candy'] .quest .meter-fill.meter-fill {
+	--fill: linear-gradient(90deg, hsl(var(--hue) 85% 72%), hsl(var(--hue) 90% 82%));
+}
+:root[data-design='candy'] .quest-tools {
+	border-left: 2px dashed #f3c6dd;
+	border-radius: 0 1.45rem 1.45rem 0;
+	background: rgb(255 240 248 / 0.7);
+}
+:root[data-design='candy'] .quest-tools.quest-tools > * + * {
+	border-top: 2px dashed #f3c6dd;
+}
+:root[data-design='candy'] .quest-tool {
+	color: #b07a9c;
+}
+:root[data-design='candy'] .quest-tool:hover:not(:disabled) {
+	color: var(--candy-berry);
+	background: #ffe2f0;
+}
+
+/* ---- Board: completion dialog ---------------------------------------- */
+:root[data-design='candy'] .skip-btn,
+:root[data-design='candy'] .split-reset {
+	color: var(--color-night-300);
+}
+:root[data-design='candy'] .skip-btn:hover:not(:disabled),
+:root[data-design='candy'] .split-reset:hover {
+	color: var(--candy-berry);
+	background: #ffe6f2;
+}
+:root[data-design='candy'] .split-row {
+	border-radius: 1.3rem;
+	border: 2px solid #f8d9e9;
+	background: rgb(255 236 246 / 0.7);
+}
+:root[data-design='candy'] .split-meter .meter-fill.meter-fill {
+	--fill: linear-gradient(90deg, #ff8cc2, #ffc8e1);
+}
+:root[data-design='candy'] .hero {
+	border-radius: 1.4rem;
+	border: 2px solid #f6d0e3;
+	background: #fff;
+	box-shadow: var(--candy-shadow-sm);
+}
+:root[data-design='candy'] .hero:hover {
+	background: #fff4f9;
+}
+:root[data-design='candy'] .hero.hero[data-selected='true'] {
+	transform: translateY(-4px) scale(1.03);
+	border-color: var(--candy-mint);
+	background: linear-gradient(180deg, #e3fbf3, #c4f0e2);
+	box-shadow:
+		0 4px 0 #8fd9c3,
+		0 10px 18px -8px rgb(45 160 130 / 0.5);
+}
+:root[data-design='candy'] .hero-name {
+	font-weight: 700;
+}
+:root[data-design='candy'] .hero.hero .hero-check {
+	border: 2px solid #fff;
+	background: #5fcfae;
+	color: #fff;
+	box-shadow: 0 2px 4px rgb(45 160 130 / 0.5);
+}
+
+/* ---- Quest timeline ---------------------------------------------------- */
+:root[data-design='candy'] .track::before {
+	height: 6px;
+	background: repeating-linear-gradient(90deg, #ffb3d6 0 10px, #c4f0e2 10px 20px, #ddd3ff 20px 30px);
+	box-shadow: none;
+}
+:root[data-design='candy'] .day[data-weekend='true'] {
+	background: rgb(255 214 234 / 0.25);
+}
+:root[data-design='candy'] .day[data-selected='true'] {
+	background: rgb(255 179 214 / 0.35);
+}
+:root[data-design='candy'] .tick {
+	border-color: #f0b0d0;
+	background: #fff;
+}
+:root[data-design='candy'] .day.day[data-today='true'] .day-label {
+	color: var(--candy-berry);
+}
+:root[data-design='candy'] .day.day[data-today='true'] .day-number {
+	background: var(--candy-pink);
+	color: #4a1236;
+}
+:root[data-design='candy'] .bubble {
+	border: 2px solid #fff;
+	box-shadow:
+		inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, black),
+		0 2px 5px rgb(150 50 110 / 0.35);
+}
+:root[data-design='candy'] .bubble[data-active='true'] {
+	outline-color: var(--candy-berry);
+}
+:root[data-design='candy'] .bubble-more {
+	--c: #b79ae8;
+}
+:root[data-design='candy'] .bubble-count {
+	border-color: #f0b0d0;
+	color: var(--candy-plum);
+}
+:root[data-design='candy'] .detail[data-active='true'] {
+	background: rgb(255 214 234 / 0.45);
+}
+:root[data-design='candy'] .legend {
+	border: 2px solid #f6d0e3;
+	background: #fff;
+	color: var(--candy-plum);
+	font-weight: 700;
+}
+:root[data-design='candy'] .legend[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--c) 22%, white);
+	border-color: color-mix(in srgb, var(--c) 55%, white);
+	color: var(--color-ink);
+}
+:root[data-design='candy'] .legend-icon,
+:root[data-design='candy'] .pill-icon,
+:root[data-design='candy'] .cat-icon,
+:root[data-design='candy'] .kind-icon {
+	border: 2px solid #fff;
+	box-shadow: 0 1px 3px rgb(150 50 110 / 0.35);
+}
+
+/* ---- Toggle pills (filters, meal picker, library, presets) ------------ */
+:root[data-design='candy'] .pill,
+:root[data-design='candy'] .preset {
+	border: 2px solid #f6d0e3;
+	background: #fff;
+	color: var(--candy-plum);
+	font-weight: 700;
+	box-shadow: 0 2px 0 #f7d6e7;
+}
+:root[data-design='candy'] .pill:hover,
+:root[data-design='candy'] .preset:hover:not(:disabled) {
+	background: #fff0f7;
+	color: var(--candy-berry);
+}
+:root[data-design='candy'] .pill.pill[aria-pressed='true'],
+:root[data-design='candy'] .preset.preset[aria-pressed='true'],
+:root[data-design='candy'] .pill.pill-active {
+	border-color: #e0579b;
+	background: linear-gradient(180deg, #ffc8e1, #ff8cc2);
+	color: #5a1840;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.6),
+		0 2px 0 #e0579b;
+}
+:root[data-design='candy'] .pill.pill-new {
+	border-style: dashed;
+	border-color: #e8a8c8;
+	background: rgb(255 255 255 / 0.5);
+	color: var(--color-night-300);
+	box-shadow: none;
+}
+:root[data-design='candy'] .pill-dot {
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px rgb(150 50 110 / 0.25);
+}
+:root[data-design='candy'] .filter-badge {
+	border: 2px solid #fff;
+	background: var(--candy-berry);
+	color: #fff;
+}
+
+/* ---- Segmented toggles (period, timeline length, difficulty) ---------- */
+:root[data-design='candy'] .segment {
+	border-radius: 999px;
+	border-width: 2px;
+	font-weight: 700;
+}
+:root[data-design='candy'] .segment:hover {
+	color: var(--candy-berry);
+}
+:root[data-design='candy'] .segment.segment[aria-current='page'],
+:root[data-design='candy'] .segment.segment:has(input:checked) {
+	border-color: #e0579b;
+	background: linear-gradient(180deg, #ffc8e1, #ff8cc2);
+	color: #5a1840;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.6),
+		0 2px 0 #e0579b;
+}
+:root[data-design='candy'] .segment-easy.segment-easy:has(input:checked) {
+	border-color: #45b394;
+	background: linear-gradient(180deg, #d4f8ec, #8fe0c9);
+	color: #0f4d3c;
+	box-shadow: 0 2px 0 #45b394;
+}
+:root[data-design='candy'] .segment-medium.segment-medium:has(input:checked) {
+	border-color: #e0a630;
+	background: linear-gradient(180deg, #fff3c4, #fde68a);
+	color: #6b3d00;
+	box-shadow: 0 2px 0 #e0a630;
+}
+:root[data-design='candy'] .segment-hard.segment-hard:has(input:checked) {
+	border-color: #e05a74;
+	background: linear-gradient(180deg, #ffd5dc, #ff9aab);
+	color: #7a1029;
+	box-shadow: 0 2px 0 #e05a74;
+}
+
+/* ---- Household switcher, avatars, logo -------------------------------- */
+:root[data-design='candy'] .avatar {
+	border-radius: 42%;
+	border: 2.5px solid #fff;
+	background:
+		radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.85) 0 11%, transparent 13%),
+		linear-gradient(180deg, hsl(var(--hue) 90% 85%), hsl(var(--hue) 75% 71%));
+	color: hsl(var(--hue) 65% 22%);
+	font-weight: 700;
+	box-shadow:
+		inset 0 -4px 0 hsl(var(--hue) 60% 58% / 0.55),
+		0 3px 0 #f3c3dc,
+		0 6px 12px -6px rgb(150 50 110 / 0.5);
+}
+:root[data-design='candy'] .avatar .avatar-level {
+	border: 2px solid #fff;
+	background: linear-gradient(180deg, #ffc8e1, #ff7eb6);
+	color: #4a1236;
+	font-weight: 700;
+	box-shadow: 0 2px 3px rgb(150 50 110 / 0.35);
+}
+:root[data-design='candy'] .logo .badge {
+	border-radius: 2rem;
+	border: 3px solid #fff;
+	color: #fff;
+	box-shadow:
+		inset 0 -6px 0 var(--logo-badge-edge),
+		inset 0 5px 0 rgb(255 255 255 / 0.5),
+		0 6px 0 #f0a6cb,
+		0 20px 36px -10px rgb(224 87 155 / 0.7);
+}
+:root[data-design='candy'] .logo .badge .house {
+	filter: drop-shadow(0 2px 0 #c23b7c);
+}
+:root[data-design='candy'] .logo .wordmark {
+	filter: drop-shadow(0 3px 0 #6b3a5b) drop-shadow(1.5px 0 0 #6b3a5b) drop-shadow(-1.5px 0 0 #6b3a5b)
+		drop-shadow(0 -1.5px 0 #6b3a5b);
+}
+:root[data-design='candy'] .logo .line2 {
+	background: linear-gradient(180deg, #ffe0ef 10%, #ffa6cf 50%, #ff7eb6 51%, #f05ea3);
+	-webkit-background-clip: text;
+	background-clip: text;
+}
+
+/* ---- Reward burst -------------------------------------------------------- */
+:root[data-design='candy'] .burst {
+	background: radial-gradient(circle, rgb(255 228 241 / 0.85), rgb(255 228 241 / 0) 70%);
+}
+:root[data-design='candy'] .burst .rays {
+	background: repeating-conic-gradient(rgb(255 140 194 / 0.35) 0deg 10deg, rgb(196 181 253 / 0.25) 10deg 20deg, transparent 20deg 30deg);
+}
+:root[data-design='candy'] .burst .coin {
+	filter: drop-shadow(0 6px 0 #f0a6cb);
+}
+:root[data-design='candy'] .burst .points {
+	color: var(--candy-berry);
+}
+:root[data-design='candy'] .burst .particle {
+	border: 2px solid #fff;
+	border-radius: 999px;
+	background: var(--candy-lemon);
+}
+:root[data-design='candy'] .burst .particle-1 {
+	background: var(--candy-pink);
+}
+:root[data-design='candy'] .burst .particle-2 {
+	background: var(--candy-mint);
+}
+
+/* ---- Meals ----------------------------------------------------------------- */
+:root[data-design='candy'] .day:has(.slot-row) {
+	border-radius: 1.6rem;
+	border: 2px solid #f6d0e3;
+	background: linear-gradient(180deg, #ffffff, #fff6fa);
+	box-shadow: var(--candy-shadow);
+}
+:root[data-design='candy'] .day.day[data-today='true']:has(.slot-row) {
+	border-color: var(--candy-pink);
+	box-shadow:
+		0 0 0 4px rgb(255 126 182 / 0.22),
+		var(--candy-shadow);
+}
+:root[data-design='candy'] .slot-label {
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='candy'] .planned {
+	border-radius: 1.3rem;
+	border: 2px solid #f8d9e9;
+	background: #fff4f9;
+}
+:root[data-design='candy'] .planned-main:hover {
+	background: #ffe8f3;
+}
+:root[data-design='candy'] .planned-name,
+:root[data-design='candy'] .choice-name,
+:root[data-design='candy'] .card-name {
+	font-weight: 700;
+	color: var(--color-ink);
+}
+:root[data-design='candy'] .planned-clear {
+	border-left: 2px dashed #f3c6dd;
+	color: #b07a9c;
+}
+:root[data-design='candy'] .planned-clear:hover:not(:disabled) {
+	color: #9b1239;
+	background: #ffdce4;
+}
+:root[data-design='candy'] .slot-empty {
+	border-radius: 1.3rem;
+	border: 2px dashed #eab3d0;
+	background: rgb(255 255 255 / 0.45);
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='candy'] .slot-empty:hover {
+	color: var(--candy-berry);
+	border-color: var(--candy-pink);
+	background: #fff0f7;
+}
+:root[data-design='candy'] .photo {
+	border-radius: 1.2rem;
+	border: 2px solid #fff;
+	background: linear-gradient(180deg, hsl(var(--hue) 85% 85%), hsl(var(--hue) 70% 72%));
+	color: hsl(var(--hue) 60% 30% / 0.8);
+	box-shadow: 0 3px 0 #f3c3dc;
+}
+:root[data-design='candy'] .photo.photo[data-cover='true'] {
+	border-radius: 0;
+	border-width: 0 0 2px;
+	border-color: #f6d0e3;
+	box-shadow: none;
+}
+:root[data-design='candy'] .photo-frame {
+	border-color: #eab3d0;
+}
+:root[data-design='candy'] .choice {
+	border-radius: 1.4rem;
+	border: 2px solid #f6d0e3;
+	background: linear-gradient(180deg, #fff, #fff6fa);
+	box-shadow: var(--candy-shadow-sm);
+}
+:root[data-design='candy'] .choice:active:not(:disabled) {
+	transform: translateY(2px) scale(1.01, 0.96);
+	box-shadow: 0 1px 0 #f7cfe3;
+}
+:root[data-design='candy'] .choice.choice[aria-current='true'] {
+	border-color: var(--candy-mint);
+	background: linear-gradient(180deg, #e3fbf3, #c9f3e5);
+}
+:root[data-design='candy'] .choice-check {
+	border: 2px solid #fff;
+	background: #5fcfae;
+	color: #fff;
+}
+:root[data-design='candy'] .card {
+	border-radius: 1.5rem;
+	border: 2px solid #f6d0e3;
+	background: linear-gradient(180deg, #fff, #fff6fa);
+	box-shadow: var(--candy-shadow-sm);
+}
+:root[data-design='candy'] .card:active {
+	transform: translateY(2px) scale(1.01, 0.97);
+	box-shadow: 0 1px 0 #f7cfe3;
+}
+:root[data-design='candy'] .toggle {
+	border-radius: 999px;
+	border: 2px solid #f3cde2;
+	background: #fffafd;
+	color: #d7aac6;
+	box-shadow: inset 0 3px 6px rgb(240 160 200 / 0.22);
+}
+:root[data-design='candy'] .toggle.toggle:has(input:checked) {
+	border-color: #e0579b;
+	background: linear-gradient(180deg, #ffc8e1, #ff8cc2);
+	color: #5a1840;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.6),
+		0 2px 0 #e0579b;
+}
+
+/* ---- Leaderboard podium: three cake tiers --------------------------------- */
+:root[data-design='candy'] .step {
+	--top: #efe9ff;
+	--bottom: #cdbcff;
+	--edge: #a993ef;
+	border-radius: 1.3rem 1.3rem 0.6rem 0.6rem;
+	border: 2px solid var(--edge);
+	background:
+		radial-gradient(circle at 50% 0, #fff 0 6px, transparent 6.5px) 0 0 / 16px 10px repeat-x,
+		linear-gradient(180deg, #fff 0 4px, transparent 4px),
+		var(--candy-stripes) 0 0 / 22px 22px,
+		linear-gradient(180deg, var(--top), var(--bottom));
+	color: #3f2a78;
+	font-weight: 700;
+	text-shadow: 0 2px 0 rgb(255 255 255 / 0.7);
+	box-shadow:
+		inset 0 -5px 0 color-mix(in srgb, var(--edge) 55%, transparent),
+		0 4px 0 var(--edge),
+		0 12px 20px -10px rgb(150 50 110 / 0.5);
+}
+:root[data-design='candy'] .step.rank-1 {
+	--top: #ffd1e6;
+	--bottom: #ff8cc2;
+	--edge: #e0579b;
+	color: #5a1840;
+}
+:root[data-design='candy'] .step.rank-3 {
+	--top: #ffe3d1;
+	--bottom: #ffb68a;
+	--edge: #e48a55;
+	color: #6b2f0c;
+}
+:root[data-design='candy'] .slot .crown {
+	color: #fbbf24;
+	filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 2px 2px rgb(150 50 110 / 0.5));
+}
+:root[data-design='candy'] .rank {
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+
+/* ---- Stats ----------------------------------------------------------------- */
+:root[data-design='candy'] .stat-icon {
+	border-radius: 999px;
+	border: 2px solid #fff;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.45),
+		0 2px 5px rgb(150 50 110 / 0.35);
+}
+:root[data-design='candy'] .stat-value {
+	color: var(--color-ink);
+	font-weight: 700;
+}
+:root[data-design='candy'] .mix {
+	border: 2px solid #f3c9de;
+	background: #fff;
+}
+:root[data-design='candy'] .cat-chip {
+	border: 2px solid color-mix(in srgb, var(--c) 45%, white);
+	background: color-mix(in srgb, var(--c) 18%, white);
+	color: var(--color-ink);
+	font-weight: 700;
+}
+:root[data-design='candy'] .swatch:not(:has(*)) {
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px rgb(150 50 110 / 0.25);
+}
+:root[data-design='candy'] .row-label,
+:root[data-design='candy'] .stat-label {
+	font-weight: 700;
+}
+
+/* ---- New quest: kind tabs ---------------------------------------------------- */
+:root[data-design='candy'] .kind-tab {
+	border-radius: 999px;
+	border: 2px solid #f6d0e3;
+	background: #fff;
+	color: var(--candy-plum);
+	font-weight: 700;
+	box-shadow: 0 2px 0 #f7d6e7;
+}
+:root[data-design='candy'] .kind-tab.kind-tab:has(:checked) {
+	border-color: #e0579b;
+	background: linear-gradient(180deg, #ffc8e1, #ff8cc2);
+	color: #5a1840;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.6),
+		0 2px 0 #e0579b;
+}
+
+/* ================================================================ third party */
+
+:root[data-design='candy'] .lc-root-container,
+:root[data-design='candy'] .lc-tooltip-root {
+	--color-surface-content: var(--color-night-300);
+	--color-surface-100: #ffffff;
+	--color-surface-200: #fdeaf4;
+	--color-surface-300: #f3c9de;
+	--color-primary: var(--candy-pink);
+	font-weight: 600;
+}
+
+:root[data-design='candy'] [data-sonner-toaster] {
+	--normal-bg: #ffffff;
+	--normal-border: #f6c6df;
+	--normal-text: #5a1f4a;
+	--success-bg: #dcf8ee;
+	--success-border: #8fe0c9;
+	--success-text: #0d5a44;
+	--error-bg: #ffe3e9;
+	--error-border: #f5a3b4;
+	--error-text: #8a1030;
+	--border-radius: 1.4rem;
+}
+:root[data-design='candy'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 2px;
+	font-weight: 600;
+	box-shadow:
+		0 4px 0 #f7cfe3,
+		0 14px 26px -10px rgb(214 84 154 / 0.5);
+}
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='candy'] {
+		--chart-secondary: #3fb8a0;
+	}
+}

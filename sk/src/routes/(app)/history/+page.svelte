@@ -95,7 +95,7 @@
 							<span class="row-span-2">
 								<Avatar name={userName} seed={item.user} class="size-11 text-base" />
 							</span>
-							<p class="truncate font-display text-lg leading-tight text-white">
+							<p class="truncate font-display text-lg leading-tight text-ink">
 								{item.expand?.task?.name ?? m.history_deleted_task()}
 							</p>
 							<span class="flex items-center justify-end gap-1 font-display text-lg leading-none text-gold-200">

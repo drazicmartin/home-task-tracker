@@ -103,7 +103,7 @@
 					<Dialog.Title class="ribbon">
 						<SlotIcon class="size-4" strokeWidth={3} />{SLOT_LABELS[target.slot]()}
 					</Dialog.Title>
-					<Dialog.Description class="mt-1.5 font-display text-lg text-white">
+					<Dialog.Description class="mt-1.5 font-display text-lg text-ink">
 						{dayLabel(target.day, locale)}
 					</Dialog.Description>
 				</div>
@@ -123,7 +123,7 @@
 						<button
 							type="button"
 							onclick={() => (query = '')}
-							class="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-night-300 hover:text-white"
+							class="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-night-300 hover:text-ink"
 							aria-label={m.filter_search_clear()}
 						>
 							<X class="size-4" strokeWidth={3.5} />

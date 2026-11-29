@@ -27,7 +27,7 @@
 			{#if eyebrow}
 				<p class="truncate text-xs font-black tracking-wider text-night-300 uppercase">{eyebrow}</p>
 			{/if}
-			<h1 class="text-outline truncate font-display text-[1.75rem] leading-tight text-white sm:text-4xl">
+			<h1 class="text-outline truncate font-display text-[1.75rem] leading-tight text-ink sm:text-4xl">
 				{title}
 			</h1>
 		</div>

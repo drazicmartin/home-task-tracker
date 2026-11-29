@@ -21,12 +21,16 @@ const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `htt-cache-${version}`;
 const OFFLINE_URL = '/offline.html';
 const ASSETS = new Set([...build, ...files]);
+// Font files are many (every household design brings its own) and a device
+// only ever uses a few of them: cached on first use instead of at install.
+const isFont = (path: string) => /\.(woff2?|ttf|otf)$/.test(path);
+const PRECACHE = [...ASSETS].filter((path) => !isFont(path));
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches
 			.open(CACHE)
-			.then((cache) => cache.addAll([...ASSETS]))
+			.then((cache) => cache.addAll(PRECACHE))
 			.then(() => sw.skipWaiting())
 	);
 });
@@ -52,7 +56,13 @@ sw.addEventListener('fetch', (event) => {
 	// App shell: versioned build output and static files, cache first.
 	if (ASSETS.has(url.pathname)) {
 		event.respondWith(
-			caches.open(CACHE).then(async (cache) => (await cache.match(url.pathname)) ?? fetch(request))
+			caches.open(CACHE).then(async (cache) => {
+				const cached = await cache.match(url.pathname);
+				if (cached) return cached;
+				const response = await fetch(request);
+				if (response.ok && isFont(url.pathname)) cache.put(url.pathname, response.clone());
+				return response;
+			})
 		);
 		return;
 	}

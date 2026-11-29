@@ -51,7 +51,7 @@
 			class="size-20 text-3xl"
 		/>
 		<div class="min-w-0 flex-1">
-			<p class="text-outline truncate font-display text-2xl leading-tight text-white">{playerName}</p>
+			<p class="text-outline truncate font-display text-2xl leading-tight text-ink">{playerName}</p>
 			<p class="truncate text-sm font-bold text-night-300">{data.user?.email}</p>
 			{#if data.activeHousehold}
 				<p class="mt-2 flex items-center gap-2">
@@ -125,7 +125,7 @@
 		<ul class="mt-3 flex flex-col gap-2">
 			{#each data.households as household (household.id)}
 				<li class="panel-inset flex items-center justify-between gap-3 py-2 pr-2 pl-4">
-					<span class="truncate font-display text-lg text-white">{household.name}</span>
+					<span class="truncate font-display text-lg text-ink">{household.name}</span>
 					<a
 						href="/households/{household.id}/settings"
 						class="btn btn-icon btn-sm"

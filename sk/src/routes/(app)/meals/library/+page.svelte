@@ -65,7 +65,7 @@
 					<button
 						type="button"
 						onclick={() => (query = '')}
-						class="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-night-300 hover:text-white"
+						class="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-night-300 hover:text-ink"
 						aria-label={m.filter_search_clear()}
 					>
 						<X class="size-4" strokeWidth={3.5} />
