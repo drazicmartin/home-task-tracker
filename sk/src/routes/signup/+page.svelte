@@ -17,7 +17,7 @@
 	<a href="/" class="self-center"><Logo size="sm" tag="div" /></a>
 
 	<section class="panel flex flex-col gap-5 p-5">
-		<h1 class="text-outline text-center font-display text-3xl text-white">{m.signup_title()}</h1>
+		<h1 class="text-outline text-center font-display text-3xl text-ink">{m.signup_title()}</h1>
 
 		<OAuth2Button providers={data.oauth2Providers} {next} />
 

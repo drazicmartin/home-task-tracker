@@ -18,7 +18,9 @@ Stack:
   earned, nothing extra is stored), a bottom tab bar for one-handed use, and
   a podium leaderboard
 - Task board with a recurrence-based "how overdue is this" visual, and a
-  completion dialog that splits points across whoever did it together
+  completion dialog that splits points across whoever did it together —
+  evenly by default, or adjusted per person with +/- (each + takes from the
+  others, so the reward's total never changes; `sk/src/lib/split.ts`)
 - "Skip this round" in the completion dialog for a recurring quest that
   isn't needed this time (everyone ate out, nothing to take out...): no
   points and no history entry, it just restarts the quest's timer
@@ -35,6 +37,16 @@ Stack:
   each with its own preset quest catalogue and categories
   (`sk/src/lib/householdKinds.ts`); picked when creating the household,
   changeable by the owner in its settings
+- Household designs: the owner picks the look of the whole app for their
+  household in its settings — the original "Arcade" mobile-game look, or
+  Minimal, Luxe, Industrial (age of steam), Enchanted, Terminal (green CRT),
+  Cottage, Starship, Candy, Comic and Zen. Tapping a design previews it live
+  on the whole app before saving. Each design is one stylesheet (with its
+  own fonts) in `sk/src/lib/designs/` that re-skins the shared tokens and
+  component classes under `<html data-design="...">`; only the active
+  design's stylesheet is loaded, linked server-side so there's no flash (`sk/src/lib/designs.ts`,
+  `pb/pb_migrations/0019_alter_households_add_design.js`). The login screen
+  remembers the last design used on the device
 - Built-in quest catalogues (dishes, vacuuming, cat litter... / water, sleep,
   reading... / running, strength, yoga... / languages, homework, an
   instrument...) to add several common quests at once — the household's own
@@ -55,8 +67,16 @@ Stack:
   PocketBase, streamed through the app's `/meal-photos` route to members
   of the dish's household only (`sk/src/lib/meals.ts`,
   `pb/pb_migrations/0018_create_meals_and_meal_plan.js`)
-- Leave a household (the owner hands ownership to the next member) or
-  delete it entirely, from the household settings
+- Household admins: the owner can make any member an admin from the
+  household settings. Admins can do what the owner does there — rename the
+  household, change its type, design, timeline length and meal slots, and
+  remove members — but only the owner can name or revoke admins and delete
+  the household. Enforced by the PocketBase API rules
+  (`pb/pb_migrations/0020_alter_households_add_admins.js`,
+  `sk/src/lib/householdRoles.ts`)
+- Leave a household (the owner hands ownership to the longest-standing
+  admin, or else the next member) or delete it entirely, from the household
+  settings
 - "Message the developer" inbox: users send bug reports / ideas from the
   pause menu; accounts listed in `DEVELOPER_EMAILS` see all of them and can
   copy the open ones as a ready-to-paste Claude Code prompt
@@ -82,6 +102,10 @@ cd sk
 npm install
 npm run dev -- --open
 ```
+
+To look at a design without changing a household, set a `dev_design`
+cookie (e.g. `document.cookie = "dev_design=zen; path=/"`) — in `npm run dev`
+only, it forces every page into that design.
 
 The PocketBase schema lives entirely in `pb/pb_migrations/` (applied
 automatically on `pocketbase serve`) — there's nothing to configure by hand

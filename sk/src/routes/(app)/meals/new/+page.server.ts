@@ -1,20 +1,21 @@
 import { fail, redirect } from '@sveltejs/kit';
 import * as m from '$lib/paraglide/messages.js';
 import { isPhotoError, parseMealForm } from '$lib/mealForm';
-import { isDayString, isMealSlot, weekStart } from '$lib/meals';
+import { cleanMealNote, isDayString, isMealSlot, weekStart } from '$lib/meals';
 import { setPlannedMeal } from '$lib/server/mealPlan';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
  * New dish. Opened from the planner's picker with ?day=&slot= (and the
- * searched ?name=), the dish is put on the menu for that slot right away and
+ * searched ?name=, the typed specification ?note=), the dish is put on the
+ * menu for that slot, with that specification, right away and
  * the user lands back on the planner; otherwise back to the dish library.
  */
 export const load: PageServerLoad = ({ url }) => {
 	const day = url.searchParams.get('day');
 	const slot = url.searchParams.get('slot');
 	return {
-		planFor: isDayString(day) && isMealSlot(slot) ? { day, slot } : null,
+		planFor: isDayString(day) && isMealSlot(slot) ? { day, slot, note: cleanMealNote(url.searchParams.get('note')) } : null,
 		name: (url.searchParams.get('name') ?? '').trim().slice(0, 150)
 	};
 };
@@ -42,7 +43,7 @@ export const actions: Actions = {
 
 		if (isDayString(day) && isMealSlot(slot)) {
 			try {
-				await setPlannedMeal(locals.pb, householdId, day, slot, mealId);
+				await setPlannedMeal(locals.pb, householdId, day, slot, mealId, cleanMealNote(form.get('note')));
 			} catch {
 				// the dish exists anyway: it can still be picked from the planner
 			}

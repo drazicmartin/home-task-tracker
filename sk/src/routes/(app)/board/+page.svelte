@@ -4,12 +4,13 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { Dialog } from 'bits-ui';
 	import { toast } from 'svelte-sonner';
-	import { Check, Flame, Hand, Minus, Pencil, Plus, SearchX, SkipForward, Sparkles, Swords } from '@lucide/svelte';
+	import { Check, Flame, Hand, Minus, Pencil, Plus, Scale, SearchX, SkipForward, Sparkles, Swords } from '@lucide/svelte';
 	import QuestFilterBar from '$lib/QuestFilterBar.svelte';
 	import QuestTimeline from '$lib/QuestTimeline.svelte';
 	import { emptyFilters, filterQuests, isFiltering, type QuestFilters } from '$lib/questFilters';
 	import { questStatus, urgencyHue, type QuestStatus } from '$lib/scoring';
 	import { formatPoints } from '$lib/game';
+	import { equalSplit, fromCents, isEqualSplit, rescaleSplit, shiftShare, toCents } from '$lib/split';
 	import * as m from '$lib/paraglide/messages.js';
 	import Avatar from '$lib/ui/Avatar.svelte';
 	import Coin from '$lib/ui/Coin.svelte';
@@ -24,6 +25,10 @@
 	let selectedTask = $state<PageData['tasks'][number] | null>(null);
 	let selectedUserIds = $state<string[]>([]);
 	let score = $state(0);
+	// each selected member's part of the reward, in hundredths of a point
+	let shares = $state<Record<string, number>>({});
+	// set once someone moves points around, so a reward change keeps the proportions
+	let customSplit = $state(false);
 	let submitting = $state(false);
 	let skipping = $state(false);
 	let burst = $state<{ id: number; points: string } | null>(null);
@@ -76,15 +81,28 @@
 	const ON_DEMAND_HUE = 265;
 
 	const overdueCount = $derived(data.tasks.filter((t) => questStatus(t.todoPercentage) === 'overdue').length);
-	// Mirrors the server's split in the task_done action, as a preview.
-	const splitScore = $derived(
-		selectedUserIds.length > 1 ? formatPoints(Math.round((score / selectedUserIds.length) * 100) / 100) : null
-	);
+	// in the household's member order, whatever order they were tapped in
+	const selectedMembers = $derived(data.members.filter((member) => selectedUserIds.includes(member.id)));
+	const shareOf = (userId: string) => shares[userId] ?? 0;
+	const evenSplit = $derived(isEqualSplit(selectedMembers.map((member) => shareOf(member.id))));
+
+	function setShares(values: number[]) {
+		shares = Object.fromEntries(selectedMembers.map((member, i) => [member.id, values[i] ?? 0]));
+	}
+
+	// Recomputes the split after the party or the reward changed.
+	function resplit() {
+		const total = toCents(score);
+		const current = selectedMembers.map((member) => shareOf(member.id));
+		setShares(customSplit ? rescaleSplit(current, total) : equalSplit(total, selectedMembers.length));
+	}
 
 	function openTask(task: PageData['tasks'][number]) {
 		selectedTask = task;
 		selectedUserIds = [];
 		score = task.score;
+		shares = {};
+		customSplit = false;
 		dialogOpen = true;
 	}
 
@@ -92,11 +110,25 @@
 		selectedUserIds = selectedUserIds.includes(userId)
 			? selectedUserIds.filter((id) => id !== userId)
 			: [...selectedUserIds, userId];
+		// a new party starts from an even split
+		customSplit = false;
+		resplit();
 	}
 
 	function adjustScore(delta: number) {
 		if (!selectedTask) return;
 		score = Math.min(Math.max(score + delta, 0), selectedTask.score + 2);
+		resplit();
+	}
+
+	function shiftMember(index: number, direction: 1 | -1) {
+		setShares(shiftShare(selectedMembers.map((member) => shareOf(member.id)), index, direction));
+		customSplit = !isEqualSplit(selectedMembers.map((member) => shareOf(member.id)));
+	}
+
+	function resetSplit() {
+		customSplit = false;
+		resplit();
 	}
 
 	function celebrate(points: number) {
@@ -288,7 +320,7 @@
 			{#if selectedTask}
 				<div class="flex flex-col items-center gap-3 text-center">
 					<span class="ribbon"><Sparkles class="size-4" strokeWidth={3} />{m.board_dialog_ribbon()}</span>
-					<Dialog.Title class="text-outline font-display text-2xl leading-tight break-words text-white">
+					<Dialog.Title class="text-outline font-display text-2xl leading-tight break-words text-ink">
 						{selectedTask.name}
 					</Dialog.Title>
 				</div>
@@ -312,6 +344,7 @@
 									{#if selected}
 										<input type="hidden" name="user_ids" value={member.id} />
 										<input type="hidden" name="user_names" value={member.name || member.email} />
+										<input type="hidden" name="user_scores" value={fromCents(shareOf(member.id))} />
 									{/if}
 									<Avatar name={member.name || member.email} seed={member.id} class="size-12 text-lg" />
 									<span class="hero-name">{member.name || member.email}</span>
@@ -349,10 +382,67 @@
 								<Plus class="size-5" strokeWidth={4} />
 							</button>
 						</div>
-						{#if splitScore}
-							<p class="text-sm font-extrabold text-night-200">{m.board_split_each({ score: splitScore })}</p>
+						{#if selectedMembers.length > 1 && evenSplit}
+							<p class="text-sm font-extrabold text-night-200">
+								{m.board_split_each({ score: formatPoints(fromCents(shareOf(selectedMembers[0].id))) })}
+							</p>
 						{/if}
 					</div>
+
+					{#if selectedMembers.length > 1}
+						{@const total = toCents(score)}
+						<div class="flex flex-col gap-2" role="group" aria-labelledby="split-title">
+							<div class="flex min-h-7 items-center justify-between gap-2">
+								<span id="split-title" class="field-label">{m.board_split_title()}</span>
+								{#if !evenSplit}
+									<button type="button" class="split-reset" onclick={resetSplit}>
+										<Scale class="size-3.5" strokeWidth={3} />
+										{m.board_split_even()}
+									</button>
+								{/if}
+							</div>
+							<ul class="flex flex-col gap-2">
+								{#each selectedMembers as member, i (member.id)}
+									{@const share = shareOf(member.id)}
+									{@const name = member.name || member.email}
+									<li class="split-row">
+										<Avatar {name} seed={member.id} class="size-9 shrink-0 text-sm" />
+										<span class="flex min-w-0 flex-1 flex-col gap-1">
+											<span class="truncate text-sm font-black">{name}</span>
+											<span class="meter split-meter" aria-hidden="true">
+												<span class="meter-fill" style="width: {total > 0 ? (share / total) * 100 : 0}%"></span>
+											</span>
+										</span>
+										<button
+											type="button"
+											class="btn btn-icon btn-sm btn-red"
+											onclick={() => shiftMember(i, -1)}
+											disabled={share <= 0}
+											aria-label={m.board_split_less({ name })}
+										>
+											<Minus class="size-4" strokeWidth={4} />
+										</button>
+										<span
+											class="text-outline min-w-12 text-center font-display text-xl text-gold-200 tabular-nums"
+											aria-live="polite"
+										>
+											{formatPoints(fromCents(share))}
+										</span>
+										<button
+											type="button"
+											class="btn btn-icon btn-sm btn-green"
+											onclick={() => shiftMember(i, 1)}
+											disabled={share >= total}
+											aria-label={m.board_split_more({ name })}
+										>
+											<Plus class="size-4" strokeWidth={4} />
+										</button>
+									</li>
+								{/each}
+							</ul>
+							<p class="text-center text-xs font-bold text-night-300">{m.board_split_hint()}</p>
+						</div>
+					{/if}
 
 					<div class="grid grid-cols-[auto_1fr] gap-3">
 						<Dialog.Close type="button" class="btn">{m.board_cancel()}</Dialog.Close>
@@ -589,6 +679,42 @@
 	.skip-btn:disabled {
 		opacity: 0.5;
 		cursor: default;
+	}
+
+	/* Per-member split of the reward, under the reward counter */
+	.split-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.45rem 0.55rem;
+		border-radius: 1rem;
+		border: 3px solid var(--color-night-950);
+		background: rgb(11 7 32 / 0.4);
+	}
+	.split-meter {
+		height: 0.55rem;
+	}
+	.split-meter .meter-fill {
+		--fill: linear-gradient(90deg, var(--color-gold-500), var(--color-gold-300));
+		transition-duration: 0.25s;
+	}
+	.split-reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 900;
+		color: var(--color-night-200);
+		cursor: pointer;
+		transition:
+			color 0.15s,
+			background 0.15s;
+	}
+	.split-reset:hover {
+		color: white;
+		background: rgb(11 7 32 / 0.5);
 	}
 
 	/* Party picker tiles in the completion sheet */

@@ -1,0 +1,1265 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/shippori-mincho/latin-400.css';
+@import '@fontsource/shippori-mincho/latin-700.css';
+@import '@fontsource/shippori-mincho/latin-ext-400.css';
+@import '@fontsource/shippori-mincho/latin-ext-700.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-400.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-700.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-ext-400.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-ext-700.css';
+
+/*
+ * Design "zen" — see src/lib/designs.ts.
+ *
+ * A Japanese rock garden on washi paper: warm rice-paper backdrop with a
+ * faint fibre grain, raked-sand ripples and a large sumi ensō; panels are
+ * layered washi sheets with hairline ink edges; sumi-ink text in Shippori
+ * Mincho / Zen Kaku Gothic New; vermilion seal red as the one strong accent
+ * (primary buttons, the active tab, the coin as a hanko stamp), moss and
+ * indigo as quiet secondaries, gold leaf only for the podium and levels.
+ * Calm, flat, unhurried: no bounces, no glints, no 3D presses.
+ */
+
+/* ------------------------------------------------------------- tokens */
+
+@layer base {
+	:root[data-design='zen'] {
+		--font-sans: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
+		--font-display: 'Shippori Mincho', 'Zen Kaku Gothic New', ui-serif, Georgia, serif;
+
+		/* private palette */
+		--zen-paper: #fbf8f1;
+		--zen-paper-2: #f6f1e6;
+		--zen-rice: #f3eee3;
+		--zen-sumi: #24211d;
+		--zen-red: #b8322a;
+		--zen-red-deep: #8f241d;
+		--zen-red-ink: #9e2a22;
+		--zen-moss: #6f7d5c;
+		--zen-moss-ink: #4b5838;
+		--zen-moss-fill: #5b6849;
+		--zen-ochre: #8a5a12;
+		--zen-indigo: #2f4a6b;
+		--zen-gold: #b08d3c;
+		--zen-line: rgb(36 33 29 / 0.14);
+		--zen-line-strong: rgb(36 33 29 / 0.32);
+		--zen-well: rgb(36 33 29 / 0.04);
+		--zen-shadow: 0 1px 0 rgb(36 33 29 / 0.04), 0 12px 26px -18px rgb(70 52 28 / 0.45);
+		/* the sheet under the sheet: a second washi layer peeking out */
+		--zen-sheets: 3px 4px 0 -1px #efe8da, 3px 4px 0 0 rgb(36 33 29 / 0.07);
+		--zen-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.24 0 0 0 0 0.15 0 0 0 -1.4 0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+		--zen-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.2C8 2.2 22 1.6 36 2.1 46 2.4 54 2.6 59 3.6 55 4.6 50 5 44 5.3 30 5.6 16 6.6 3 6.9 1 6.7.4 5.3 1 4.2Z' fill='%23b8322a'/%3E%3C/svg%3E");
+
+		--color-night-50: #1b1915;
+		--color-night-100: #2a2621;
+		--color-night-200: #3d3830;
+		--color-night-300: #5a5349;
+		--color-night-400: #776e61;
+		--color-night-500: #cbc1af;
+		--color-night-600: #e2d9c9;
+		--color-night-700: #ece5d7;
+		--color-night-800: #f5f0e6;
+		--color-night-900: #fbf8f1;
+		--color-night-950: #6b6255;
+
+		--color-gold-200: #9e2a22;
+		--color-gold-300: #b8322a;
+		--color-gold-400: #b8322a;
+		--color-gold-500: #a62c25;
+		--color-gold-600: #7e2019;
+		--color-gold-900: #fbf8f1;
+
+		--color-ink: #24211d;
+
+		/* rice paper, a faint ensō bottom right, raked ripples round a stone */
+		--backdrop:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.9' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3C/filter%3E%3Cg fill='none' stroke='%2324211d' stroke-linecap='round' filter='url(%23b)' opacity='0.075'%3E%3Cpath d='M140 46C118 26 78 24 52 46 26 68 22 112 44 142 66 170 112 176 142 156 168 138 176 104 164 76' stroke-width='15'/%3E%3Cpath d='M164 76C160 66 154 60 150 56' stroke-width='7'/%3E%3C/g%3E%3C/svg%3E")
+				right -70px bottom 90px / 360px 360px no-repeat,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%2324211d' stroke-opacity='0.06' stroke-width='1.1'%3E%3Cellipse cx='200' cy='200' rx='46' ry='34'/%3E%3Cellipse cx='200' cy='200' rx='70' ry='56'/%3E%3Cellipse cx='200' cy='200' rx='96' ry='80'/%3E%3Cellipse cx='200' cy='200' rx='124' ry='106'/%3E%3Cellipse cx='200' cy='200' rx='154' ry='134'/%3E%3Cellipse cx='200' cy='200' rx='186' ry='164'/%3E%3C/g%3E%3Cellipse cx='200' cy='202' rx='28' ry='19' fill='%236f7d5c' fill-opacity='0.16'/%3E%3Cellipse cx='194' cy='196' rx='18' ry='10' fill='%23fbf8f1' fill-opacity='0.35'/%3E%3C/svg%3E")
+				left -230px top 30% / 460px 460px no-repeat,
+			radial-gradient(ellipse 90% 50% at 50% 0%, #f8f4eb, transparent 70%),
+			linear-gradient(180deg, #f4efe4, #efe9dc);
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.26 0 0 0 0 0.16 0 0 0 -1.5 0.85'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.5'/%3E%3Cg fill='none' stroke='%2367553a' stroke-opacity='0.13' stroke-width='0.6' stroke-linecap='round'%3E%3Cpath d='M12 30c30 6 52-4 80 4'/%3E%3Cpath d='M140 18c18 10 40 8 70 20'/%3E%3Cpath d='M40 120c22-6 34 4 58 0'/%3E%3Cpath d='M150 150c20 8 34 2 60 12'/%3E%3Cpath d='M20 200c26 4 40 14 72 8'/%3E%3Cpath d='M120 96c8 12 22 18 34 20'/%3E%3C/g%3E%3C/svg%3E");
+		--backdrop-pattern-size: 240px 240px;
+		--backdrop-pattern-opacity: 0.7;
+
+		/* the coin: a round vermilion hanko seal with a paper ring and star */
+		--coin-edge: #8f241d;
+		--coin-rim: #b8322a;
+		--coin-face: #b8322a;
+		--coin-ring: rgb(251 248 241 / 0.85);
+		--coin-star: #fbf8f1;
+		--coin-glint: transparent;
+
+		--logo-badge: #b8322a;
+		--logo-badge-edge: #8f241d;
+		--logo-gold-end: #24211d;
+
+		color-scheme: light;
+		background: #f3eee3;
+	}
+	:root[data-design='zen'] body {
+		color: var(--zen-sumi);
+		font-feature-settings: 'palt' 0;
+	}
+	:root[data-design='zen'] body::after {
+		mask-image: none;
+	}
+	:root[data-design='zen'] ::selection {
+		background: rgb(184 50 42 / 0.18);
+		color: var(--zen-sumi);
+	}
+	:root[data-design='zen'] :focus-visible {
+		outline: 2px solid var(--zen-red);
+		outline-offset: 2px;
+	}
+}
+
+/* --------------------------------------------------------- components */
+
+@layer components {
+	:root[data-design='zen'] .text-outline {
+		text-shadow: none;
+	}
+
+	/* Panels: washi sheets ------------------------------------------- */
+	:root[data-design='zen'] .panel {
+		border-radius: 3px;
+		border: 1px solid var(--zen-line);
+		background: var(--zen-grain), var(--zen-paper);
+		box-shadow: var(--zen-sheets), var(--zen-shadow);
+	}
+	:root[data-design='zen'] .panel-inset {
+		border-radius: 2px;
+		border: 1px solid var(--zen-line);
+		background: var(--zen-well);
+		box-shadow: none;
+	}
+	/* heading in mincho with a short vermilion brush stroke beneath */
+	:root[data-design='zen'] .panel-heading {
+		padding-bottom: 0.5rem;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.12rem;
+		letter-spacing: 0.03em;
+		color: var(--zen-sumi);
+		text-shadow: none;
+		background: var(--zen-brush) left bottom / 2.75rem 0.4rem no-repeat;
+	}
+	:root[data-design='zen'] .panel-heading > svg:first-child {
+		color: var(--zen-red);
+	}
+
+	/* Modal title: a seal label hanging from a thin cord */
+	:root[data-design='zen'] .ribbon {
+		position: relative;
+		padding: 0.55rem 1.1rem;
+		border-radius: 2px;
+		border: 0;
+		background: var(--zen-red);
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.05rem;
+		letter-spacing: 0.12em;
+		color: var(--zen-paper);
+		text-shadow: none;
+		box-shadow:
+			inset 0 0 0 3px var(--zen-red),
+			inset 0 0 0 4px rgb(251 248 241 / 0.6),
+			0 6px 14px -8px rgb(143 36 29 / 0.6);
+	}
+	:root[data-design='zen'] .ribbon::before,
+	:root[data-design='zen'] .ribbon::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+	}
+	/* the cord: a thin inverted V up to a nail */
+	:root[data-design='zen'] .ribbon::before {
+		left: calc(50% - 1.1rem);
+		bottom: 100%;
+		width: 2.2rem;
+		height: 0.75rem;
+		background:
+			linear-gradient(to top left, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) left / 50% 100% no-repeat,
+			linear-gradient(to top right, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) right / 50% 100% no-repeat;
+	}
+	:root[data-design='zen'] .ribbon::after {
+		left: calc(50% - 2.5px);
+		bottom: calc(100% + 0.75rem - 3px);
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--zen-sumi);
+		opacity: 0.7;
+	}
+
+	/* Buttons: flat paper rectangles with a hairline ink edge -------- */
+	:root[data-design='zen'] .btn {
+		--btn-top: var(--zen-paper);
+		--btn-bottom: var(--zen-paper);
+		--btn-edge: var(--zen-line-strong);
+		--btn-text: var(--zen-sumi);
+		--btn-press: #ebe4d6;
+		border-radius: 2px;
+		border: 1px solid var(--btn-edge);
+		background: var(--btn-top);
+		color: var(--btn-text);
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-shadow: none;
+		box-shadow: 0 1px 0 rgb(36 33 29 / 0.05);
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+	:root[data-design='zen'] .btn:hover {
+		filter: none;
+		background: color-mix(in srgb, var(--btn-top) 92%, var(--zen-sumi));
+	}
+	:root[data-design='zen'] .btn:active:not(:disabled) {
+		transform: none;
+		background: var(--btn-press);
+		box-shadow: inset 0 1px 3px rgb(36 33 29 / 0.18);
+	}
+	:root[data-design='zen'] .btn:disabled,
+	:root[data-design='zen'] .btn[aria-disabled='true'] {
+		filter: none;
+		border-color: var(--zen-line);
+		background: var(--zen-paper-2);
+		color: var(--color-night-400);
+		box-shadow: none;
+	}
+	:root[data-design='zen'] .btn-gold {
+		--btn-top: var(--zen-red);
+		--btn-edge: var(--zen-red-deep);
+		--btn-text: var(--zen-paper);
+		--btn-press: #92271f;
+		text-shadow: none;
+	}
+	:root[data-design='zen'] .btn-green {
+		--btn-top: var(--zen-moss-fill);
+		--btn-edge: #46523a;
+		--btn-text: var(--zen-paper);
+		--btn-press: #4a563b;
+	}
+	:root[data-design='zen'] .btn-blue {
+		--btn-top: var(--zen-indigo);
+		--btn-edge: #1f3450;
+		--btn-text: var(--zen-paper);
+		--btn-press: #243b57;
+	}
+	/* danger: vermilion ink on paper, not a second red block */
+	:root[data-design='zen'] .btn-red {
+		--btn-top: var(--zen-paper);
+		--btn-edge: rgb(184 50 42 / 0.65);
+		--btn-text: var(--zen-red-ink);
+		--btn-press: #f1ddd4;
+	}
+	:root[data-design='zen'] .btn-sm {
+		border-radius: 2px;
+		font-size: 0.92rem;
+	}
+	:root[data-design='zen'] .btn-icon {
+		border-radius: 2px;
+	}
+
+	:root[data-design='zen'] .link {
+		font-weight: 700;
+		color: var(--zen-red-ink);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+	:root[data-design='zen'] .link:hover {
+		color: var(--zen-sumi);
+	}
+
+	/* Fields ------------------------------------------------------------ */
+	:root[data-design='zen'] .field-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		color: var(--color-night-300);
+	}
+	:root[data-design='zen'] .input {
+		border-radius: 2px;
+		border: 1px solid var(--zen-line-strong);
+		background-color: #fffdf8;
+		color: var(--zen-sumi);
+		font-weight: 500;
+		box-shadow: inset 0 1px 2px rgb(36 33 29 / 0.05);
+	}
+	:root[data-design='zen'] .input::placeholder {
+		color: var(--color-night-400);
+		font-weight: 400;
+	}
+	:root[data-design='zen'] .input:focus {
+		border-color: var(--zen-sumi);
+		box-shadow:
+			inset 0 1px 2px rgb(36 33 29 / 0.05),
+			0 0 0 3px rgb(184 50 42 / 0.14);
+	}
+	:root[data-design='zen'] .input:disabled {
+		color: var(--color-night-400);
+		background-color: var(--zen-paper-2);
+	}
+	:root[data-design='zen'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324211d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='zen'] select.input option {
+		background: var(--zen-paper);
+		color: var(--zen-sumi);
+	}
+	:root[data-design='zen'] input[type='file'].input::file-selector-button {
+		border-radius: 2px;
+		border: 1px solid var(--zen-line-strong);
+		background: var(--zen-paper);
+		color: var(--zen-sumi);
+		font-family: var(--font-sans);
+		font-weight: 700;
+	}
+
+	:root[data-design='zen'] .alert-error {
+		border-radius: 2px;
+		border: 1px solid rgb(184 50 42 / 0.3);
+		border-left: 3px solid var(--zen-red);
+		background: rgb(184 50 42 / 0.06);
+		color: #8a231c;
+		font-weight: 700;
+	}
+
+	/* Chips: small rectangular stamps --------------------------------- */
+	:root[data-design='zen'] .chip {
+		padding: 0.12rem 0.45rem;
+		border-radius: 1px;
+		border: 1px solid currentColor;
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		background: rgb(36 33 29 / 0.04);
+		color: var(--color-night-300);
+	}
+	:root[data-design='zen'] .chip-ok,
+	:root[data-design='zen'] .chip-easy {
+		background: rgb(111 125 92 / 0.13);
+		color: var(--zen-moss-ink);
+	}
+	:root[data-design='zen'] .chip-dueSoon,
+	:root[data-design='zen'] .chip-medium {
+		background: rgb(196 139 40 / 0.14);
+		color: var(--zen-ochre);
+	}
+	/* overdue is the one inked seal */
+	:root[data-design='zen'] .chip-overdue,
+	:root[data-design='zen'] .chip-hard {
+		border-color: var(--zen-red);
+		background: var(--zen-red);
+		color: var(--zen-paper);
+	}
+	:root[data-design='zen'] .chip-onDemand {
+		background: rgb(47 74 107 / 0.09);
+		color: var(--zen-indigo);
+	}
+	:root[data-design='zen'] .chip-skipped {
+		background: rgb(36 33 29 / 0.05);
+		color: var(--color-night-300);
+	}
+	:root[data-design='zen'] .chip-gold {
+		border-color: #8f6f2a;
+		background: linear-gradient(135deg, #e2cb8a, #c4a050 55%, #d9bd73);
+		color: #2a2214;
+	}
+
+	/* HUD counter ------------------------------------------------------ */
+	:root[data-design='zen'] .counter {
+		border-radius: 2px;
+		border: 1px solid var(--zen-line);
+		background: var(--zen-paper);
+		font-family: var(--font-display);
+		font-weight: 700;
+		color: var(--zen-sumi);
+		box-shadow: none;
+	}
+
+	/* Meters: a thin sumi brush line ----------------------------------- */
+	:root[data-design='zen'] .meter {
+		height: 0.5rem;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(36 33 29 / 0.08);
+		box-shadow: none;
+	}
+	:root[data-design='zen'] .meter-fill {
+		--fill: linear-gradient(90deg, rgb(36 33 29 / 0.7), #24211d);
+		box-shadow: none;
+		border-radius: 999px 3px 3px 999px;
+		transition: width 1.2s cubic-bezier(0.3, 0.6, 0.2, 1);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4C1 2 3 1.2 6 1.4L60 1 96 2C99 2.6 100 4 100 5.4 99.6 7.4 98 8.4 95 8.6L52 9 5 8.8C2 8.6 0 7 0 4Z'/%3E%3C/svg%3E")
+			0 0 / 100% 100% no-repeat;
+	}
+	:root[data-design='zen'] .meter-fill::after {
+		display: none;
+	}
+	:root[data-design='zen'] .meter-striped .meter-fill {
+		background:
+			repeating-linear-gradient(90deg, transparent 0 7px, rgb(251 248 241 / 0.35) 7px 8px),
+			var(--fill);
+		animation: none;
+	}
+
+	/* no moving glints in a quiet garden */
+	:root[data-design='zen'] .shine::after {
+		display: none;
+	}
+
+	/* Tab bar: a paper strip with ink rules, active tab sealed in red -- */
+	:root[data-design='zen'] .tabbar {
+		border-radius: 3px;
+		border: 1px solid var(--zen-line);
+		border-top: 1px solid var(--zen-line-strong);
+		background: var(--zen-grain), var(--zen-paper);
+		box-shadow:
+			var(--zen-sheets),
+			0 14px 30px -14px rgb(70 52 28 / 0.45);
+	}
+	:root[data-design='zen'] .tab {
+		border-radius: 2px;
+		color: var(--color-night-300);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+	:root[data-design='zen'] .tab:hover {
+		color: var(--zen-sumi);
+	}
+	:root[data-design='zen'] .tab-icon {
+		border: 0;
+		border-radius: 50%;
+		transition:
+			background 0.3s ease,
+			color 0.3s ease;
+	}
+	:root[data-design='zen'] .tab[aria-current='page'] {
+		color: var(--zen-sumi);
+	}
+	:root[data-design='zen'] .tab[aria-current='page'] .tab-icon {
+		width: 2.15rem;
+		transform: rotate(-4deg);
+		border: 0;
+		border-radius: 50% 46% 52% 47%;
+		background: var(--zen-red);
+		color: var(--zen-paper);
+		box-shadow:
+			inset 0 0 0 2px var(--zen-red),
+			inset 0 0 0 3px rgb(251 248 241 / 0.45);
+	}
+
+	/* Dialogs ----------------------------------------------------------- */
+	:root[data-design='zen'] .overlay {
+		background: rgb(36 33 29 / 0.32);
+		backdrop-filter: blur(2px) saturate(0.8);
+		animation: fade-in 0.4s ease-out both;
+	}
+	:root[data-design='zen'] .sheet {
+		animation: zen-sheet 0.5s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+	}
+	:root[data-design='zen'] .panel.sheet {
+		padding-top: 2rem;
+		box-shadow:
+			var(--zen-sheets),
+			0 24px 60px -20px rgb(50 36 18 / 0.5);
+	}
+}
+
+@keyframes zen-sheet {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes zen-rise {
+	from {
+		opacity: 0;
+		translate: 0 6px;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+@keyframes zen-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes zen-breathe {
+	0%,
+	100% {
+		opacity: 0.35;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+/* ---------------------------------------- utilities used in the markup */
+
+/* calmer type weights: Zen Kaku ships 400 / 700 only */
+:root[data-design='zen'] .font-black,
+:root[data-design='zen'] .font-extrabold {
+	font-weight: 700;
+}
+:root[data-design='zen'] .font-bold {
+	font-weight: 500;
+}
+:root[data-design='zen'] .font-display {
+	font-weight: 700;
+}
+
+/* hairline edges instead of chunky outlines */
+:root[data-design='zen'] .border-\[3px\] {
+	border-width: 1px;
+}
+:root[data-design='zen'] .border-night-950 {
+	border-color: rgb(36 33 29 / 0.3);
+}
+:root[data-design='zen'] .border-night-950\/60 {
+	border-color: var(--zen-line);
+}
+:root[data-design='zen'] .bg-night-950\/50,
+:root[data-design='zen'] .bg-night-950\/60 {
+	background-color: rgb(36 33 29 / 0.06);
+}
+:root[data-design='zen'] .bg-night-950\/70 {
+	background-color: rgb(36 33 29 / 0.18);
+}
+/* the photo upload overlay keeps a dark wash for its white icon */
+:root[data-design='zen'] .bg-night-950\/60.text-white {
+	background-color: rgb(36 33 29 / 0.5);
+}
+
+/* page-title icon (PageHeader / invite): a square vermilion seal */
+:root[data-design='zen'] .bg-gradient-to-b.from-gold-300.to-gold-500 {
+	border: 0;
+	border-radius: 3px;
+	background: var(--zen-red);
+	color: var(--zen-paper);
+	rotate: -3deg;
+	box-shadow:
+		inset 0 0 0 3px var(--zen-red),
+		inset 0 0 0 4px rgb(251 248 241 / 0.55),
+		0 6px 14px -8px rgb(143 36 29 / 0.55);
+}
+
+/* quiet motion: a slow settle instead of bounces and floats */
+:root[data-design='zen'] .animate-rise {
+	animation: zen-rise 0.7s ease-out both;
+}
+:root[data-design='zen'] .animate-pop-in {
+	animation: zen-fade 0.6s ease-out both;
+}
+:root[data-design='zen'] .animate-float,
+:root[data-design='zen'] .animate-bob {
+	animation: none;
+}
+
+/* EmptyState tile */
+:root[data-design='zen'] .size-16.bg-night-700 {
+	border-radius: 50%;
+	background: var(--zen-paper);
+	color: var(--color-night-300);
+}
+
+/* HUD header: a translucent paper strip with a hairline rule */
+:root[data-design='zen'] header.sticky.top-0 {
+	border-bottom: 1px solid var(--zen-line);
+	background: linear-gradient(180deg, rgb(251 248 241 / 0.95), rgb(245 240 230 / 0.9));
+	box-shadow: 0 8px 22px -18px rgb(70 52 28 / 0.6);
+}
+/* bottom fade behind the tab bar: paper, not night */
+:root[data-design='zen'] nav[data-sveltekit-preload-code] {
+	background-image: linear-gradient(0deg, rgb(243 238 227 / 0.96), rgb(243 238 227 / 0.65) 55%, transparent);
+}
+
+/* muted pigments for the coloured category / kind tiles */
+:root[data-design='zen'] .rounded-xl.text-white[style*='background'],
+:root[data-design='zen'] .rounded-md.text-white[style*='background'] {
+	border-radius: 3px;
+	border-color: rgb(36 33 29 / 0.2);
+	filter: saturate(0.5) brightness(0.95);
+	box-shadow: inset 0 0 0 2px rgb(251 248 241 / 0.35);
+}
+
+/* danger zone: vermilion ink instead of neon rose */
+:root[data-design='zen'] .text-rose-300 {
+	color: var(--zen-red-ink);
+}
+:root[data-design='zen'] .border-rose-500\/70,
+:root[data-design='zen'] .border-rose-500\/60 {
+	border-color: rgb(184 50 42 / 0.45);
+}
+:root[data-design='zen'] .text-pink-300 {
+	color: #d9a0a4;
+}
+
+/* ------------------------------------------------ scoped component skins */
+
+/* Avatar: an ink-wash disc, level in a tiny sumi seal */
+:root[data-design='zen'] .avatar.avatar {
+	border-radius: 50%;
+	border: 1px solid rgb(36 33 29 / 0.25);
+	background: radial-gradient(circle at 35% 30%, hsl(var(--hue) 28% 58%), hsl(var(--hue) 30% 36%));
+	color: var(--zen-paper);
+	font-weight: 700;
+	box-shadow:
+		0 0 0 2px var(--zen-paper),
+		0 0 0 3px rgb(36 33 29 / 0.12);
+}
+:root[data-design='zen'] .avatar .avatar-level {
+	border: 1px solid var(--zen-paper);
+	border-radius: 2px;
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+	font-family: var(--font-display);
+	font-weight: 700;
+}
+
+/* Logo: a red square seal and an ink wordmark */
+:root[data-design='zen'] .logo .badge {
+	border: 0;
+	border-radius: 4px;
+	color: var(--zen-paper);
+	rotate: -4deg;
+	box-shadow:
+		inset 0 0 0 5px var(--zen-red),
+		inset 0 0 0 6.5px rgb(251 248 241 / 0.55),
+		0 14px 26px -14px rgb(143 36 29 / 0.6);
+}
+:root[data-design='zen'] .logo .badge .house {
+	filter: none;
+}
+:root[data-design='zen'] .logo .coin {
+	animation: none;
+}
+:root[data-design='zen'] .logo .wordmark {
+	filter: none;
+	font-weight: 700;
+}
+:root[data-design='zen'] .logo .line1 {
+	color: var(--color-night-300);
+	letter-spacing: 0.3em;
+	font-size: 0.95rem;
+	text-transform: uppercase;
+}
+:root[data-design='zen'] .logo .line2 {
+	background: none;
+	color: var(--zen-sumi);
+	letter-spacing: 0.04em;
+}
+:root[data-design='zen'] .logo-sm .line1 {
+	font-size: 0.72rem;
+}
+
+/* Household switcher pills: paper tabs; the active one inked */
+:root[data-design='zen'] .strip .pill.pill {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-paper);
+	color: var(--color-night-200);
+	font-weight: 700;
+	box-shadow: none;
+}
+:root[data-design='zen'] .strip .pill.pill:hover:not(:disabled):not(.pill-active) {
+	background: var(--zen-paper-2);
+}
+:root[data-design='zen'] .strip .pill.pill-active {
+	border-color: var(--zen-sumi);
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+}
+:root[data-design='zen'] .strip .pill.pill-new {
+	border-style: dashed;
+	border-color: var(--color-night-400);
+	background: transparent;
+	color: var(--color-night-300);
+}
+:root[data-design='zen'] .pill .pill-icon {
+	border: 1px solid rgb(251 248 241 / 0.6);
+	filter: saturate(0.55) brightness(0.95);
+}
+
+/* Toggle pills (quest filters, meal filters, library, presets) */
+:root[data-design='zen'] .pill.pill,
+:root[data-design='zen'] .preset.preset {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line-strong);
+	background: var(--zen-paper);
+	color: var(--color-night-200);
+	font-weight: 700;
+	box-shadow: none;
+}
+:root[data-design='zen'] .pill.pill:hover,
+:root[data-design='zen'] .preset.preset:hover:not(:disabled) {
+	background: var(--zen-paper-2);
+	color: var(--zen-sumi);
+}
+:root[data-design='zen'] .pill.pill[aria-pressed='true'],
+:root[data-design='zen'] .preset.preset[aria-pressed='true'] {
+	border-color: var(--zen-sumi);
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+	box-shadow: none;
+}
+:root[data-design='zen'] .pill .pill-dot {
+	border: 0;
+	border-radius: 1px;
+}
+:root[data-design='zen'] .pill-dot.pill-dot-overdue {
+	background: var(--zen-red);
+}
+:root[data-design='zen'] .pill-dot.pill-dot-dueSoon {
+	background: #c48b28;
+}
+:root[data-design='zen'] .pill-dot.pill-dot-ok {
+	background: var(--zen-moss);
+}
+:root[data-design='zen'] .pill-dot.pill-dot-onDemand {
+	background: var(--zen-indigo);
+}
+:root[data-design='zen'] .filter-badge.filter-badge {
+	border: 1px solid var(--zen-paper);
+	border-radius: 2px;
+	background: var(--zen-red);
+	color: var(--zen-paper);
+	font-weight: 700;
+}
+
+/* Segmented toggles (period, timeline length, difficulty) */
+:root[data-design='zen'] .segment.segment {
+	border: 1px solid transparent;
+	border-radius: 2px;
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='zen'] .segment.segment:hover {
+	color: var(--zen-sumi);
+}
+:root[data-design='zen'] .segment.segment[aria-current='page'],
+:root[data-design='zen'] .segment.segment:has(input:checked) {
+	border-color: var(--zen-sumi);
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+	box-shadow: none;
+}
+:root[data-design='zen'] .segment.segment-easy:has(input:checked) {
+	border-color: var(--zen-moss-fill);
+	background: var(--zen-moss-fill);
+}
+:root[data-design='zen'] .segment.segment-medium:has(input:checked) {
+	border-color: #94621a;
+	background: #94621a;
+}
+:root[data-design='zen'] .segment.segment-hard:has(input:checked) {
+	border-color: var(--zen-red);
+	background: var(--zen-red);
+}
+
+/* Quest cards ------------------------------------------------------- */
+:root[data-design='zen'] .quest.quest {
+	border-radius: 3px;
+	border: 1px solid var(--zen-line);
+	background:
+		linear-gradient(90deg, hsl(var(--hue) 40% 40% / 0.85) 0 3px, transparent 3px),
+		linear-gradient(100deg, hsl(var(--hue) 45% 50% / 0.07), transparent 45%),
+		var(--zen-grain),
+		var(--zen-paper);
+	box-shadow: var(--zen-sheets), var(--zen-shadow);
+	transition: background-color 0.3s ease;
+}
+:root[data-design='zen'] .quest.quest:has(.quest-main:active) {
+	transform: none;
+	box-shadow: var(--zen-sheets), 0 1px 0 rgb(36 33 29 / 0.04);
+}
+/* overdue: a vermilion hairline that slowly breathes */
+:root[data-design='zen'] .quest[data-status='overdue']::after {
+	inset: -1px;
+	border-radius: 3px;
+	box-shadow: 0 0 0 1px var(--zen-red);
+	animation: zen-breathe 3.6s ease-in-out infinite;
+}
+:root[data-design='zen'] .quest .quest-main {
+	border-radius: 3px 0 0 3px;
+}
+:root[data-design='zen'] .quest-main:hover .quest-emblem {
+	transform: none;
+}
+:root[data-design='zen'] .quest-main .quest-emblem {
+	border-radius: 3px;
+	border: 1px solid hsl(var(--hue) 30% 40% / 0.35);
+	background: hsl(var(--hue) 30% 93%);
+	color: hsl(var(--hue) 40% 28%);
+	font-weight: 700;
+	box-shadow: inset 0 0 0 3px var(--zen-paper);
+}
+:root[data-design='zen'] .quest-emblem .quest-alert {
+	border: 1px solid var(--zen-paper);
+	border-radius: 2px;
+	background: var(--zen-red);
+	color: var(--zen-paper);
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	animation: none;
+}
+:root[data-design='zen'] .quest .quest-name {
+	color: var(--zen-sumi);
+	font-size: 1.1rem;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+:root[data-design='zen'] .quest .meter-fill {
+	--fill: linear-gradient(90deg, hsl(var(--hue) 35% 38% / 0.7), hsl(var(--hue) 40% 30%));
+}
+:root[data-design='zen'] .quest .quest-tools {
+	border-left: 1px solid var(--zen-line);
+	border-radius: 0 3px 3px 0;
+	background: rgb(36 33 29 / 0.025);
+}
+:root[data-design='zen'] .quest-tools .quest-tool {
+	color: var(--color-night-400);
+}
+:root[data-design='zen'] .quest-tools > * + * {
+	border-top: 1px solid var(--zen-line);
+}
+:root[data-design='zen'] .quest-tools .quest-tool:hover:not(:disabled) {
+	color: var(--zen-sumi);
+	background: rgb(36 33 29 / 0.05);
+}
+
+/* Completion dialog -------------------------------------------------- */
+:root[data-design='zen'] .skip-btn.skip-btn,
+:root[data-design='zen'] .split-reset.split-reset {
+	border-radius: 2px;
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='zen'] .skip-btn.skip-btn:hover:not(:disabled),
+:root[data-design='zen'] .split-reset.split-reset:hover {
+	color: var(--zen-sumi);
+	background: rgb(36 33 29 / 0.05);
+}
+:root[data-design='zen'] .split-row.split-row {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-well);
+}
+:root[data-design='zen'] .split-meter .meter-fill {
+	--fill: linear-gradient(90deg, rgb(184 50 42 / 0.7), var(--zen-red));
+}
+:root[data-design='zen'] .hero.hero {
+	border-radius: 3px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-paper);
+	transition:
+		background 0.3s ease,
+		border-color 0.3s ease;
+}
+:root[data-design='zen'] .hero.hero:hover {
+	background: var(--zen-paper-2);
+}
+:root[data-design='zen'] .hero.hero[data-selected='true'] {
+	transform: none;
+	border-color: var(--zen-moss);
+	background: rgb(111 125 92 / 0.12);
+	box-shadow: inset 0 0 0 1px var(--zen-moss);
+}
+:root[data-design='zen'] .hero .hero-name {
+	font-weight: 700;
+	color: var(--zen-sumi);
+}
+:root[data-design='zen'] .hero .hero-check {
+	border: 2px solid var(--zen-paper);
+	background: var(--zen-moss-fill);
+	color: var(--zen-paper);
+	transition: transform 0.3s ease;
+}
+:root[data-design='zen'] .hero:has(input:focus-visible) {
+	outline: 2px solid var(--zen-red);
+}
+
+/* Timeline strip ------------------------------------------------------ */
+:root[data-design='zen'] .track.track::before {
+	height: 1px;
+	top: calc(1.1rem + var(--events-h) / 2);
+	background: rgb(36 33 29 / 0.35);
+	box-shadow: none;
+}
+:root[data-design='zen'] .day[data-weekend='true'] {
+	background: rgb(36 33 29 / 0.025);
+}
+:root[data-design='zen'] .day[data-selected='true'] {
+	background: rgb(36 33 29 / 0.06);
+}
+:root[data-design='zen'] li.day:not(.animate-rise) {
+	border-radius: 2px;
+}
+:root[data-design='zen'] .day .tick {
+	width: 0.4rem;
+	height: 0.4rem;
+	border: 0;
+	background: rgb(36 33 29 / 0.45);
+}
+:root[data-design='zen'] .day[data-today='true'] .tick {
+	background: var(--zen-red);
+}
+:root[data-design='zen'] .day .day-month,
+:root[data-design='zen'] .day .day-label {
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='zen'] .day[data-today='true'] .day-label {
+	color: var(--zen-red-ink);
+}
+:root[data-design='zen'] .day[data-today='true'] .day-number {
+	border-radius: 2px;
+	background: var(--zen-red);
+	color: var(--zen-paper);
+}
+:root[data-design='zen'] .bubble.bubble {
+	border: 2px solid var(--zen-paper);
+	background: var(--c);
+	box-shadow: 0 0 0 1px rgb(36 33 29 / 0.2);
+	filter: saturate(0.55) brightness(0.95);
+	transition:
+		opacity 0.3s ease,
+		filter 0.3s ease;
+}
+:root[data-design='zen'] .bubble.bubble:hover,
+:root[data-design='zen'] .bubble.bubble[data-active='true'] {
+	transform: none;
+}
+:root[data-design='zen'] .bubble.bubble[data-active='true'] {
+	outline: 1.5px solid var(--zen-sumi);
+	outline-offset: 1px;
+}
+:root[data-design='zen'] .bubble.bubble[data-dim='true'] {
+	filter: grayscale(1);
+}
+:root[data-design='zen'] .bubble.bubble-more {
+	--c: #5a5349;
+}
+:root[data-design='zen'] .bubble .bubble-count {
+	border: 1px solid rgb(36 33 29 / 0.4);
+	background: var(--zen-paper);
+	color: var(--zen-sumi);
+	font-weight: 700;
+}
+:root[data-design='zen'] .detail[data-active='true'] {
+	background: rgb(36 33 29 / 0.05);
+}
+:root[data-design='zen'] .legend.legend {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-paper);
+	color: var(--color-night-200);
+	font-weight: 700;
+}
+:root[data-design='zen'] .legend.legend[aria-pressed='true'] {
+	border-color: var(--zen-line-strong);
+	background: color-mix(in srgb, var(--c) 16%, var(--zen-paper));
+	color: var(--zen-sumi);
+}
+:root[data-design='zen'] .legend .legend-icon,
+:root[data-design='zen'] .cat-icon.cat-icon,
+:root[data-design='zen'] .kind-icon.kind-icon {
+	border: 0;
+	filter: saturate(0.45) brightness(0.95);
+}
+
+/* New-quest kind tabs */
+:root[data-design='zen'] .kind-tab.kind-tab {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-paper);
+	color: var(--color-night-200);
+	font-weight: 700;
+}
+:root[data-design='zen'] .kind-tab.kind-tab:has(:checked) {
+	border-color: var(--zen-sumi);
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+	box-shadow: none;
+}
+:root[data-design='zen'] .kind-tab.kind-tab:has(:focus-visible) {
+	outline: 2px solid var(--zen-red);
+}
+
+/* Meal planner -------------------------------------------------------- */
+:root[data-design='zen'] .day.day.animate-rise {
+	border-radius: 3px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-grain), var(--zen-paper);
+	box-shadow: var(--zen-sheets), var(--zen-shadow);
+}
+:root[data-design='zen'] .day.day.animate-rise[data-today='true'] {
+	border-color: rgb(184 50 42 / 0.55);
+	box-shadow:
+		inset 3px 0 0 var(--zen-red),
+		var(--zen-sheets),
+		var(--zen-shadow);
+}
+:root[data-design='zen'] .slot-row .slot-label {
+	color: var(--color-night-300);
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+:root[data-design='zen'] .planned.planned {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-well);
+}
+:root[data-design='zen'] .planned .planned-main:hover {
+	background: rgb(36 33 29 / 0.04);
+}
+:root[data-design='zen'] .planned .planned-name,
+:root[data-design='zen'] .choice .choice-name,
+:root[data-design='zen'] .card .card-name {
+	color: var(--zen-sumi);
+	font-weight: 700;
+}
+:root[data-design='zen'] .planned .planned-action,
+:root[data-design='zen'] .planned .planned-clear {
+	border-left: 1px solid var(--zen-line);
+	color: var(--color-night-400);
+}
+:root[data-design='zen'] .planned .planned-clear:hover:not(:disabled) {
+	color: var(--zen-red-ink);
+	background: rgb(184 50 42 / 0.08);
+}
+:root[data-design='zen'] .slot-empty.slot-empty {
+	border-radius: 2px;
+	border: 1px dashed var(--color-night-500);
+	color: var(--color-night-300);
+	font-weight: 700;
+}
+:root[data-design='zen'] .slot-empty.slot-empty:hover {
+	border-color: var(--zen-red);
+	color: var(--zen-red-ink);
+	background: rgb(184 50 42 / 0.04);
+}
+
+/* Meal picker choices and library cards */
+:root[data-design='zen'] .choice.choice,
+:root[data-design='zen'] .card.card {
+	border-radius: 3px;
+	border: 1px solid var(--zen-line);
+	background: var(--zen-paper);
+	box-shadow: var(--zen-shadow);
+}
+:root[data-design='zen'] .choice.choice:hover:not(:disabled),
+:root[data-design='zen'] .card.card:hover {
+	filter: none;
+	background: var(--zen-paper-2);
+}
+:root[data-design='zen'] .choice.choice:active:not(:disabled),
+:root[data-design='zen'] .card.card:active {
+	transform: none;
+	box-shadow: none;
+}
+:root[data-design='zen'] .choice.choice[aria-current='true'] {
+	border-color: var(--zen-moss);
+	background: rgb(111 125 92 / 0.12);
+}
+:root[data-design='zen'] .choice .choice-check {
+	border: 0;
+	background: var(--zen-moss-fill);
+	color: var(--zen-paper);
+}
+:root[data-design='zen'] .photo.photo {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: linear-gradient(160deg, hsl(var(--hue) 25% 72%), hsl(var(--hue) 22% 52%));
+	color: rgb(251 248 241 / 0.85);
+	box-shadow: none;
+}
+:root[data-design='zen'] .photo.photo[data-cover='true'] {
+	border-width: 0 0 1px;
+	border-radius: 0;
+}
+:root[data-design='zen'] .photo-frame.photo-frame {
+	border-color: var(--color-night-500);
+}
+:root[data-design='zen'] .toggle.toggle {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line-strong);
+	background: var(--zen-paper);
+	color: var(--color-night-500);
+	box-shadow: none;
+}
+:root[data-design='zen'] .toggle.toggle:has(input:checked) {
+	border-color: var(--zen-sumi);
+	background: var(--zen-sumi);
+	color: var(--zen-paper);
+	box-shadow: none;
+}
+:root[data-design='zen'] .toggle.toggle:active {
+	transform: none;
+}
+
+/* Leaderboard podium: stone, cedar and gold-leaf steps ---------------- */
+:root[data-design='zen'] .slot .crown {
+	color: var(--zen-gold);
+	filter: none;
+	animation: none;
+}
+:root[data-design='zen'] .step.step {
+	--top: #e4ded2;
+	--bottom: #d3cbbd;
+	border-radius: 2px 2px 0 0;
+	border: 1px solid var(--zen-line-strong);
+	border-bottom: 0;
+	background:
+		repeating-linear-gradient(0deg, transparent 0 9px, rgb(36 33 29 / 0.05) 9px 10px),
+		linear-gradient(180deg, var(--top), var(--bottom));
+	color: var(--zen-sumi);
+	font-weight: 700;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+:root[data-design='zen'] .step.rank-1 {
+	--top: #e2cb8a;
+	--bottom: #c09b4c;
+	color: #2a2214;
+}
+:root[data-design='zen'] .step.rank-3 {
+	--top: #cfae8c;
+	--bottom: #a98260;
+}
+:root[data-design='zen'] .rank.rank {
+	color: var(--color-night-400);
+	font-weight: 700;
+}
+
+/* Stats --------------------------------------------------------------- */
+:root[data-design='zen'] .stat .stat-icon {
+	border-radius: 50%;
+	border: 0;
+	color: var(--zen-paper);
+	box-shadow: none;
+	filter: saturate(0.5) brightness(0.92);
+}
+:root[data-design='zen'] .stat .stat-value {
+	color: var(--zen-sumi);
+	font-weight: 700;
+}
+:root[data-design='zen'] .stat .stat-label,
+:root[data-design='zen'] .row-label.row-label {
+	color: var(--color-night-300);
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+:root[data-design='zen'] .mix.mix {
+	height: 0.6rem;
+	border: 0;
+	border-radius: 1px;
+	background: rgb(36 33 29 / 0.08);
+}
+:root[data-design='zen'] .mix > span {
+	background: var(--c);
+	filter: saturate(0.55) brightness(0.95);
+}
+:root[data-design='zen'] .cat-chip.cat-chip {
+	border-radius: 2px;
+	border: 1px solid var(--zen-line);
+	background: color-mix(in srgb, var(--c) 10%, var(--zen-paper));
+	color: var(--zen-sumi);
+	font-weight: 700;
+}
+:root[data-design='zen'] .swatch.swatch:not(:has(*)) {
+	border: 0;
+	border-radius: 1px;
+	filter: saturate(0.55);
+}
+
+/* Reward burst: a calm ensō and a red seal, petals instead of confetti */
+:root[data-design='zen'] .burst.burst {
+	background: radial-gradient(circle, rgb(243 238 227 / 0.92), rgb(243 238 227 / 0) 70%);
+}
+:root[data-design='zen'] .burst .rays {
+	width: 22rem;
+	height: 22rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.9' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3C/filter%3E%3Cg fill='none' stroke='%2324211d' stroke-linecap='round' filter='url(%23b)' opacity='0.8'%3E%3Cpath d='M140 46C118 26 78 24 52 46 26 68 22 112 44 142 66 170 112 176 142 156 168 138 176 104 164 76' stroke-width='9'/%3E%3Cpath d='M164 76C160 66 154 60 150 56' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask-image: none;
+	animation: zen-fade 0.9s ease-out both;
+}
+:root[data-design='zen'] .burst .coin {
+	filter: drop-shadow(0 10px 14px rgb(143 36 29 / 0.3));
+	animation: zen-fade 0.6s ease-out both;
+}
+:root[data-design='zen'] .burst .points {
+	color: var(--zen-red-ink);
+	font-weight: 700;
+	animation: zen-rise 0.8s 0.1s ease-out both;
+}
+:root[data-design='zen'] .burst .label {
+	animation: zen-fade 0.8s 0.3s ease-out both;
+}
+:root[data-design='zen'] .burst .particle {
+	border: 0;
+	border-radius: 60% 0 60% 0;
+	background: #e7b3b5;
+}
+:root[data-design='zen'] .burst .particle-1 {
+	background: #f0cfd0;
+}
+:root[data-design='zen'] .burst .particle-2 {
+	background: var(--zen-moss);
+}
+
+/* ------------------------------------------------- third-party theming */
+
+:root[data-design='zen'] .lc-root-container,
+:root[data-design='zen'] .lc-tooltip-root {
+	--color-surface-content: var(--color-night-300);
+	--color-surface-100: var(--zen-paper);
+	--color-surface-200: #ece5d7;
+	--color-surface-300: rgb(36 33 29 / 0.2);
+	--color-primary: var(--zen-red);
+	font-weight: 500;
+}
+
+:root[data-design='zen'] [data-sonner-toaster] {
+	--normal-bg: var(--zen-paper);
+	--normal-border: var(--zen-line-strong);
+	--normal-text: var(--zen-sumi);
+	--success-bg: #eef0e6;
+	--success-border: var(--zen-moss);
+	--success-text: var(--zen-moss-ink);
+	--error-bg: #f7e6e1;
+	--error-border: var(--zen-red);
+	--error-text: #8a231c;
+	--border-radius: 3px;
+}
+:root[data-design='zen'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 1px;
+	font-weight: 700;
+	box-shadow: var(--zen-sheets), 0 14px 28px -14px rgb(70 52 28 / 0.5);
+}
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='zen'] {
+		--chart-secondary: #2f4a6b;
+	}
+}

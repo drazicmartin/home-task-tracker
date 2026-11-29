@@ -5,7 +5,7 @@
 	import { toast } from 'svelte-sonner';
 	import { ArrowLeftRight, CalendarSync, LoaderCircle, MapPin } from '@lucide/svelte';
 	import { SLOT_ICONS, SLOT_LABELS, dayLabel, weekdayName } from '$lib/mealUi';
-	import { formatDay, type Meal, type MealSlot, type Weekday } from '$lib/meals';
+	import { formatDay, plannedMealLabel, type Meal, type MealSlot, type Weekday } from '$lib/meals';
 	import * as m from '$lib/paraglide/messages.js';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import MealPhoto from '$lib/ui/MealPhoto.svelte';
@@ -19,14 +19,22 @@
 		open = $bindable(false),
 		source,
 		days,
-		planned
+		planned,
+		notes
 	}: {
 		open: boolean;
 		source: { day: string; slot: MealSlot; meal: Meal } | null;
 		days: { day: string; weekday: Weekday; slots: MealSlot[]; isToday: boolean; isPast: boolean }[];
 		/** dish planned on each "day:slot" of the week */
 		planned: Map<string, Meal | undefined>;
+		/** the day's specification of each planned dish, "" for none */
+		notes: Map<string, string>;
 	} = $props();
+
+	const label = (key: string) => {
+		const meal = planned.get(key);
+		return meal ? plannedMealLabel(meal.name, notes.get(key) ?? '') : '';
+	};
 
 	const locale = getLocale();
 
@@ -36,8 +44,8 @@
 
 	const submitMove: SubmitFunction = ({ submitter }) => {
 		const to = submitter instanceof HTMLButtonElement ? submitter.value : '';
-		const moving = source?.meal.name ?? '';
-		const other = planned.get(to)?.name;
+		const moving = source ? label(`${source.day}:${source.slot}`) : '';
+		const other = label(to);
 		const [toDay] = to.split(':');
 		submitting = to;
 		return async ({ result, update }) => {
@@ -69,7 +77,7 @@
 						<CalendarSync class="size-4" strokeWidth={3} />{m.meals_move_title()}
 					</Dialog.Title>
 					<Dialog.Description class="mt-1.5 flex flex-col items-center gap-0.5">
-						<span class="font-display text-lg leading-tight text-white">{source.meal.name}</span>
+						<span class="font-display text-lg leading-tight text-ink">{label(`${source.day}:${source.slot}`)}</span>
 						<span class="flex items-center gap-1 text-sm font-extrabold text-night-300">
 							<SourceIcon class="size-3.5" strokeWidth={3} />
 							{SLOT_LABELS[source.slot]()} · {dayLabel(source.day, locale)}
@@ -86,7 +94,7 @@
 						{#each targetDays as d (d.day)}
 							<li class="target-day" data-today={d.isToday} data-past={d.isPast}>
 								<span class="target-date">
-									<span class="font-display text-base leading-none text-white">{weekdayName(d.weekday, locale, 'short')}</span>
+									<span class="font-display text-base leading-none text-ink">{weekdayName(d.weekday, locale, 'short')}</span>
 									<span class="text-xs font-extrabold text-night-300">{formatDay(d.day, locale, { day: 'numeric' })}</span>
 								</span>
 								<span class="flex min-w-0 flex-1 gap-1.5">
@@ -106,7 +114,7 @@
 											aria-label={isSource
 												? m.meals_move_here()
 												: here
-													? m.meals_move_swap_aria({ name: here.name, slot: SLOT_LABELS[slot](), day: weekdayName(d.weekday, locale) })
+													? m.meals_move_swap_aria({ name: label(key), slot: SLOT_LABELS[slot](), day: weekdayName(d.weekday, locale) })
 													: m.meals_move_to_aria({ slot: SLOT_LABELS[slot](), day: weekdayName(d.weekday, locale) })}
 										>
 											{#if d.slots.length > 1}
@@ -119,7 +127,7 @@
 												{#if d.slots.length === 1}
 													<MealPhoto meal={here} class="size-7 shrink-0" />
 												{/if}
-												<span class="target-name">{here.name}</span>
+												<span class="target-name">{label(key)}</span>
 												{#if submitting === key}
 													<LoaderCircle class="size-4 shrink-0 animate-spin text-gold-300" strokeWidth={3} />
 												{:else}
@@ -213,7 +221,7 @@
 		white-space: nowrap;
 		font-size: 0.85rem;
 		font-weight: 900;
-		color: white;
+		color: var(--color-ink);
 	}
 	.target-free {
 		color: var(--color-night-300);

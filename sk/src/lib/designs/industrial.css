@@ -1,0 +1,1264 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/rye/latin-400.css';
+@import '@fontsource/rye/latin-ext-400.css';
+@import '@fontsource-variable/bitter';
+@import '@fontsource/special-elite/latin-400.css';
+@import '@fontsource/special-elite/latin-ext-400.css';
+
+/*
+ * Design "industrial" — the age of steam, 1850-1900.
+ *
+ * A soot-dark riveted cast-iron backdrop; panels are aged, printed paper
+ * cards framed in iron with brass corner rivets; brass / copper / verdigris
+ * hardware for buttons, gauges and tickets. Rye (Victorian wood type) for
+ * titles, Bitter (slab serif) for text, Special Elite (typewriter) for
+ * labels and tickets.
+ *
+ * Two contexts share one token set:
+ *  - IRON (the default, :root): the backdrop, HUD, tab bar, page headers.
+ *    The night scale is cream-on-iron there.
+ *  - PAPER (.panel, .panel-inset, quest cards, meal days, inputs...): the
+ *    same tokens are re-declared so `text-night-300`, `text-ink`,
+ *    `border-night-950`... become sepia ink on cream inside them.
+ */
+
+/* ================================================================ tokens */
+
+@layer base {
+	:root[data-design='industrial'] {
+		--font-sans: 'Bitter Variable', 'Bitter', Georgia, 'Times New Roman', serif;
+		--font-display: 'Rye', 'Bitter Variable', Georgia, serif;
+		--ind-type: 'Special Elite', 'Courier New', ui-monospace, monospace;
+
+		/* iron context: cream text on dark cast iron */
+		--color-night-50: #f7efdc;
+		--color-night-100: #efe3c5;
+		--color-night-200: #ddcba3;
+		--color-night-300: #c6b08a;
+		--color-night-400: #9a866a;
+		--color-night-500: #6e5f4e;
+		--color-night-600: #51463a;
+		--color-night-700: #3d342b;
+		--color-night-800: #2d2620;
+		--color-night-900: #201b16;
+		--color-night-950: #110d0a;
+
+		--color-gold-200: #f5d995;
+		--color-gold-300: #e8bc62;
+		--color-gold-400: #d09a45;
+		--color-gold-500: #b5813c;
+		--color-gold-600: #8a5c22;
+		--color-gold-900: #24170a;
+
+		--color-ink: #f6ead0;
+
+		/* design-local helpers */
+		--ind-outline: 0 2px 0 #0b0806, 0 0 2px #0b0806;
+		--ind-heading: #e8bc62;
+		--ind-link: #e8bc62;
+		--ind-brass: linear-gradient(180deg, #f6dd9c 0%, #e2b45c 42%, #b5813c 58%, #d6a24a 100%);
+		--ind-rivet: radial-gradient(
+			circle at 38% 34%,
+			#fff1c4 0 0.6px,
+			#d9a24c 1.4px,
+			#8a5c22 2.5px,
+			#2e1d09 3.3px,
+			transparent 3.9px
+		);
+		--ind-rivet-iron: radial-gradient(
+			circle at 38% 34%,
+			#a99a88 0 0.6px,
+			#5d5248 1.5px,
+			#2a231d 2.6px,
+			#000 3.2px,
+			transparent 3.8px
+		);
+		--ind-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+		--ind-paper: linear-gradient(180deg, #efe5cb, #e2d4b2);
+		--ind-foxing: radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgb(122 82 30 / 0.24) 100%);
+
+		/* backdrop: furnace glow over sooty riveted iron plates */
+		--backdrop:
+			radial-gradient(ellipse 130% 45% at 50% -8%, rgb(201 111 46 / 0.3), transparent 62%),
+			radial-gradient(ellipse 90% 35% at 50% 108%, rgb(170 70 25 / 0.28), transparent 62%),
+			linear-gradient(180deg, #3b3129, #2a231d 45%, #1b1612 90%);
+		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cpath d='M0 .75H160M.75 0V120' stroke='%23000' stroke-width='1.5' stroke-opacity='.6'/%3E%3Cpath d='M0 2.25H160M2.25 2V120' stroke='%23fff' stroke-opacity='.07'/%3E%3Cg fill='%23000' fill-opacity='.55'%3E%3Ccircle cx='20' cy='9' r='2.6'/%3E%3Ccircle cx='60' cy='9' r='2.6'/%3E%3Ccircle cx='100' cy='9' r='2.6'/%3E%3Ccircle cx='140' cy='9' r='2.6'/%3E%3Ccircle cx='9' cy='40' r='2.6'/%3E%3Ccircle cx='9' cy='80' r='2.6'/%3E%3C/g%3E%3Cg fill='%23d9b98a' fill-opacity='.2'%3E%3Ccircle cx='19.4' cy='8.3' r='1.8'/%3E%3Ccircle cx='59.4' cy='8.3' r='1.8'/%3E%3Ccircle cx='99.4' cy='8.3' r='1.8'/%3E%3Ccircle cx='139.4' cy='8.3' r='1.8'/%3E%3Ccircle cx='8.4' cy='39.3' r='1.8'/%3E%3Ccircle cx='8.4' cy='79.3' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+		--backdrop-pattern-size: 160px 120px;
+		--backdrop-pattern-opacity: 0.85;
+
+		/* a brass token with cog teeth (teeth: see the Coin override below) */
+		--coin-edge: #3a2a14;
+		--coin-rim: #8a5c22;
+		--coin-face: #d6a24a;
+		--coin-ring: #9c6a26;
+		--coin-star: #f6dfa0;
+		--coin-glint: #fff4cf;
+
+		--logo-badge: linear-gradient(180deg, #5b5148, #2e2620);
+		--logo-badge-edge: #1d1712;
+		--logo-gold-end: #8c4a2f;
+
+		color-scheme: dark;
+		background: #1b1612;
+	}
+
+	:root[data-design='industrial'] body {
+		color: var(--color-night-50);
+		font-optical-sizing: auto;
+	}
+
+	/* PAPER context: the same tokens, re-declared as sepia ink on cream */
+	:root[data-design='industrial'] :is(.panel, .panel-inset, .quest, li.day[id], a.card, .choice, .input),
+	:root[data-design='industrial'] .relative:has(> .input) {
+		--color-night-50: #1c140b;
+		--color-night-100: #261c11;
+		--color-night-200: #3a2c1c;
+		--color-night-300: #5a4430;
+		--color-night-400: #7a6347;
+		--color-night-500: #a08a66;
+		--color-night-600: #c4b28c;
+		--color-night-700: #d6c7a2;
+		--color-night-800: #e6d9bb;
+		--color-night-900: #f5eedb;
+		--color-night-950: #2b2116;
+		--color-gold-200: #6a3f0f;
+		--color-gold-300: #7d4c16;
+		--color-ink: #20170d;
+		--ind-outline: 0 1px 0 rgb(255 248 230 / 0.75);
+		--ind-heading: #7a3a1e;
+		--ind-link: #8c4a2f;
+	}
+
+	:root[data-design='industrial'] ::selection {
+		background: #d09a45;
+		color: #24170a;
+	}
+	:root[data-design='industrial'] :focus-visible {
+		outline: 3px solid var(--color-gold-300);
+		outline-offset: 2px;
+	}
+}
+
+/* ============================================================ components */
+
+@layer components {
+	:root[data-design='industrial'] .text-outline {
+		text-shadow: var(--ind-outline);
+	}
+
+	/* Paper cards ------------------------------------------------------ */
+	:root[data-design='industrial'] .panel {
+		border-radius: 6px;
+		border: 3px solid #1d160f;
+		color: var(--color-night-100);
+		background:
+			var(--ind-rivet) left 3px top 3px / 8px 8px no-repeat,
+			var(--ind-rivet) right 3px top 3px / 8px 8px no-repeat,
+			var(--ind-rivet) left 3px bottom 3px / 8px 8px no-repeat,
+			var(--ind-rivet) right 3px bottom 3px / 8px 8px no-repeat,
+			var(--ind-foxing),
+			var(--ind-grain) 0 0 / 180px 180px,
+			var(--ind-paper);
+		box-shadow:
+			inset 0 0 0 1.5px #a8762f,
+			inset 0 0 0 2.5px rgb(43 33 22 / 0.35),
+			0 3px 0 #0b0806,
+			0 12px 24px -8px rgb(0 0 0 / 0.75);
+	}
+
+	:root[data-design='industrial'] .panel-inset {
+		border-radius: 4px;
+		border: 2px solid #3a2c1c;
+		color: var(--color-night-100);
+		background:
+			var(--ind-grain) 0 0 / 180px 180px,
+			linear-gradient(180deg, #e2d3ae, #ebdfc2);
+		box-shadow:
+			inset 0 2px 3px rgb(60 40 15 / 0.28),
+			0 1px 0 rgb(255 248 230 / 0.35);
+	}
+
+	:root[data-design='industrial'] .panel-heading {
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		letter-spacing: 0.01em;
+		color: var(--ind-heading);
+		text-shadow: 0 1px 0 rgb(255 248 230 / 0.6);
+	}
+
+	/* Cast-iron nameplate */
+	:root[data-design='industrial'] .ribbon {
+		padding: 0.55rem 1.65rem;
+		border-radius: 4px;
+		border: 2px solid #0b0806;
+		background:
+			var(--ind-rivet) left 7px center / 8px 8px no-repeat,
+			var(--ind-rivet) right 7px center / 8px 8px no-repeat,
+			repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+			linear-gradient(180deg, #554a40, #2c251f);
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		letter-spacing: 0.03em;
+		color: #f5d995;
+		text-shadow:
+			0 -1px 0 #000,
+			0 1px 0 rgb(255 230 170 / 0.18);
+		box-shadow:
+			inset 0 0 0 2px #8a5c22,
+			inset 0 0 0 3px rgb(0 0 0 / 0.45),
+			inset 0 2px 0 rgb(255 255 255 / 0.12),
+			0 3px 0 #0b0806,
+			0 8px 16px -6px rgb(0 0 0 / 0.6);
+	}
+
+	/* Buttons: riveted metal plates ----------------------------------- */
+	:root[data-design='industrial'] .btn {
+		--btn-top: #5a4f45;
+		--btn-bottom: #352d26;
+		--btn-edge: #1a1410;
+		--btn-text: #f6ead0;
+		border-radius: 6px;
+		border: 2px solid #0b0806;
+		background:
+			var(--ind-rivet-iron) left 6px center / 7px 7px no-repeat,
+			var(--ind-rivet-iron) right 6px center / 7px 7px no-repeat,
+			repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
+			linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+		padding-inline: 1.4rem;
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 800;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-shadow: 0 -1px 0 rgb(0 0 0 / 0.55);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.22),
+			inset 0 -3px 0 var(--btn-edge),
+			inset 0 0 0 1px rgb(255 255 255 / 0.05),
+			0 3px 0 #0b0806,
+			0 6px 10px -4px rgb(0 0 0 / 0.55);
+	}
+	:root[data-design='industrial'] .btn:hover {
+		filter: brightness(1.1);
+	}
+	:root[data-design='industrial'] .btn:active:not(:disabled) {
+		transform: translateY(2px);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.18),
+			inset 0 -1px 0 var(--btn-edge),
+			0 1px 0 #0b0806;
+	}
+	:root[data-design='industrial'] .btn:disabled,
+	:root[data-design='industrial'] .btn[aria-disabled='true'] {
+		filter: grayscale(0.7) brightness(0.72);
+	}
+	/* polished brass, engraved text */
+	:root[data-design='industrial'] .btn-gold {
+		--btn-edge: #6b4512;
+		--btn-text: #24170a;
+		background:
+			var(--ind-rivet) left 6px center / 7px 7px no-repeat,
+			var(--ind-rivet) right 6px center / 7px 7px no-repeat,
+			var(--ind-brass);
+		text-shadow: 0 1px 0 rgb(255 243 210 / 0.7);
+		box-shadow:
+			inset 0 1px 0 rgb(255 250 225 / 0.8),
+			inset 0 -3px 0 var(--btn-edge),
+			inset 0 0 0 1px rgb(110 70 20 / 0.35),
+			0 3px 0 #0b0806,
+			0 6px 12px -4px rgb(0 0 0 / 0.55);
+	}
+	/* verdigris copper */
+	:root[data-design='industrial'] .btn-green {
+		--btn-top: #4b8572;
+		--btn-bottom: #255646;
+		--btn-edge: #143429;
+	}
+	/* blued steel */
+	:root[data-design='industrial'] .btn-blue {
+		--btn-top: #4b6582;
+		--btn-bottom: #253950;
+		--btn-edge: #15212f;
+	}
+	/* red enamel / firebox */
+	:root[data-design='industrial'] .btn-red {
+		--btn-top: #a83a2c;
+		--btn-bottom: #6c1c13;
+		--btn-edge: #3f0e08;
+	}
+	@media (max-width: 359px) {
+		:root[data-design='industrial'] .btn:not(.btn-icon) {
+			padding-inline: 1rem;
+			letter-spacing: 0.03em;
+		}
+	}
+	:root[data-design='industrial'] .btn-sm {
+		padding-inline: 1.1rem;
+		border-radius: 5px;
+		font-size: 0.82rem;
+	}
+	/* square push-buttons: four small corner rivets instead of two side ones */
+	:root[data-design='industrial'] .btn-icon {
+		padding: 0;
+		border-radius: 6px;
+		background:
+			var(--ind-rivet-iron) left 2px top 2px / 6px 6px no-repeat,
+			var(--ind-rivet-iron) right 2px top 2px / 6px 6px no-repeat,
+			var(--ind-rivet-iron) left 2px bottom 3px / 6px 6px no-repeat,
+			var(--ind-rivet-iron) right 2px bottom 3px / 6px 6px no-repeat,
+			linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+	}
+	:root[data-design='industrial'] .btn-icon.btn-gold {
+		background:
+			var(--ind-rivet) left 2px top 2px / 6px 6px no-repeat,
+			var(--ind-rivet) right 2px top 2px / 6px 6px no-repeat,
+			var(--ind-rivet) left 2px bottom 3px / 6px 6px no-repeat,
+			var(--ind-rivet) right 2px bottom 3px / 6px 6px no-repeat,
+			var(--ind-brass);
+	}
+
+	:root[data-design='industrial'] .link {
+		font-weight: 800;
+		color: var(--ind-link);
+		text-decoration-thickness: 1.5px;
+	}
+	:root[data-design='industrial'] .link:hover {
+		color: var(--ind-link);
+		filter: brightness(1.2);
+	}
+
+	/* Forms: ledger slips --------------------------------------------- */
+	:root[data-design='industrial'] .field-label {
+		font-family: var(--ind-type);
+		font-size: 0.8rem;
+		font-weight: 400;
+		letter-spacing: 0.1em;
+		color: var(--color-night-300);
+	}
+	:root[data-design='industrial'] .input {
+		border-radius: 3px;
+		border: 2px solid #3a2c1c;
+		border-bottom-width: 3px;
+		background-color: #f6efdc;
+		background-image: linear-gradient(180deg, rgb(120 90 40 / 0.1), transparent 40%);
+		color: #20170d;
+		font-weight: 600;
+		box-shadow:
+			inset 0 2px 3px rgb(60 40 15 / 0.22),
+			0 1px 0 rgb(255 248 230 / 0.2);
+	}
+	:root[data-design='industrial'] .input::placeholder {
+		color: #7a6347;
+		font-weight: 500;
+		font-style: italic;
+	}
+	:root[data-design='industrial'] .input:focus {
+		border-color: #8c4a2f;
+		box-shadow:
+			inset 0 2px 3px rgb(60 40 15 / 0.22),
+			0 0 0 3px rgb(208 154 69 / 0.55);
+	}
+	:root[data-design='industrial'] .input:disabled {
+		color: #6b5a45;
+		background-color: #e3d8bf;
+	}
+	:root[data-design='industrial'] select.input {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c4a2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	:root[data-design='industrial'] select.input option {
+		background: #f5eedb;
+		color: #20170d;
+	}
+	:root[data-design='industrial'] input[type='file'].input::file-selector-button {
+		border-radius: 4px;
+		border: 2px solid #2b2116;
+		background: var(--ind-brass);
+		color: #24170a;
+		font-family: var(--font-sans);
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		font-size: 0.8rem;
+	}
+
+	:root[data-design='industrial'] .alert-error {
+		border-radius: 4px;
+		border: 2px solid #8a2a1c;
+		background: #f4d9cc;
+		color: #6e1a10;
+	}
+
+	/* Chips: stamped tin railway tickets with punched ends -------------- */
+	:root[data-design='industrial'] .chip {
+		padding: 0.22rem 0.7rem 0.18rem;
+		border-radius: 2px;
+		border: 1.5px solid rgb(20 14 8 / 0.55);
+		font-family: var(--ind-type);
+		font-size: 0.74rem;
+		font-weight: 400;
+		letter-spacing: 0.07em;
+		background: #cdbb93;
+		color: #261c11;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.25),
+			0 1px 0 rgb(0 0 0 / 0.35);
+		-webkit-mask:
+			radial-gradient(circle at left center, transparent 3.5px, #000 4px) left / 51% 100% no-repeat,
+			radial-gradient(circle at right center, transparent 3.5px, #000 4px) right / 51% 100% no-repeat;
+		mask:
+			radial-gradient(circle at left center, transparent 3.5px, #000 4px) left / 51% 100% no-repeat,
+			radial-gradient(circle at right center, transparent 3.5px, #000 4px) right / 51% 100% no-repeat;
+	}
+	:root[data-design='industrial'] :is(.chip-ok, .chip-easy) {
+		background: #2c6252;
+		color: #eaf5ec;
+	}
+	:root[data-design='industrial'] :is(.chip-dueSoon, .chip-medium) {
+		background: #8e4f16;
+		color: #fff1d6;
+	}
+	:root[data-design='industrial'] :is(.chip-overdue, .chip-hard) {
+		background: #962515;
+		color: #ffe7dc;
+	}
+	:root[data-design='industrial'] .chip-onDemand {
+		background: #4b3c6b;
+		color: #efe8ff;
+	}
+	:root[data-design='industrial'] .chip-skipped {
+		background: #675e54;
+		color: #f3ede2;
+	}
+	:root[data-design='industrial'] .chip-gold {
+		background: var(--ind-brass);
+		color: #24170a;
+	}
+
+	/* Coin counter: a brass-bezelled gauge dial ------------------------ */
+	:root[data-design='industrial'] .counter {
+		border: 2px solid #b5813c;
+		background: radial-gradient(circle at 50% 30%, #3a3029, #15100c);
+		font-family: var(--font-display);
+		color: #f5d995;
+		box-shadow:
+			0 0 0 1.5px #0b0806,
+			inset 0 2px 4px rgb(0 0 0 / 0.7),
+			0 3px 0 #0b0806;
+	}
+
+	/* Meters: boiler level tubes (glass tube, copper liquid) ---------- */
+	:root[data-design='industrial'] .meter {
+		border: 2px solid #4a3110;
+		border-radius: 999px;
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%, rgb(0 0 0 / 0.35)),
+			#1d1814;
+		box-shadow:
+			0 0 0 1.5px #b5813c,
+			0 0 0 2.5px rgb(0 0 0 / 0.55),
+			inset 0 2px 3px rgb(0 0 0 / 0.65);
+	}
+	:root[data-design='industrial'] .meter-fill {
+		--fill: linear-gradient(180deg, #e0894a, #b8582c 55%, #7c3416);
+		box-shadow:
+			inset 0 -2px 0 rgb(0 0 0 / 0.25),
+			2px 0 0 rgb(255 220 170 / 0.45);
+	}
+	:root[data-design='industrial'] .meter-fill::after {
+		top: 1px;
+		height: 30%;
+		background: rgb(255 240 220 / 0.55);
+	}
+	:root[data-design='industrial'] .meter-striped .meter-fill {
+		background:
+			linear-gradient(
+					-45deg,
+					rgb(255 210 120 / 0.28) 25%,
+					transparent 25% 50%,
+					rgb(255 210 120 / 0.28) 50% 75%,
+					transparent 75%
+				)
+				0 0 / 18px 18px,
+			var(--fill);
+	}
+
+	:root[data-design='industrial'] .shine::after {
+		background: linear-gradient(90deg, transparent, rgb(255 246 220 / 0.6), transparent);
+	}
+
+	/* Tab bar: a brass control panel ---------------------------------- */
+	:root[data-design='industrial'] .tabbar {
+		border-radius: 10px;
+		border: 3px solid #1d160f;
+		background:
+			var(--ind-rivet-iron) left 4px top 4px / 7px 7px no-repeat,
+			var(--ind-rivet-iron) right 4px top 4px / 7px 7px no-repeat,
+			var(--ind-rivet-iron) left 4px bottom 4px / 7px 7px no-repeat,
+			var(--ind-rivet-iron) right 4px bottom 4px / 7px 7px no-repeat,
+			repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+			linear-gradient(180deg, #e7c174, #c4914a 45%, #a87430 100%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 245 210 / 0.7),
+			inset 0 -2px 0 rgb(80 50 15 / 0.6),
+			inset 0 0 0 1px rgb(90 55 15 / 0.35),
+			0 4px 0 #0b0806,
+			0 16px 30px -6px rgb(0 0 0 / 0.85);
+	}
+	:root[data-design='industrial'] .tab {
+		border-radius: 6px;
+		color: #3d2810;
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		text-shadow: 0 1px 0 rgb(255 236 190 / 0.55);
+	}
+	:root[data-design='industrial'] .tab:hover {
+		color: #1d1208;
+	}
+	/* engraved socket */
+	:root[data-design='industrial'] .tab-icon {
+		border-radius: 999px;
+		border: 2px solid rgb(70 45 15 / 0.45);
+		background: rgb(80 50 15 / 0.12);
+		box-shadow:
+			inset 0 2px 3px rgb(60 35 10 / 0.45),
+			0 1px 0 rgb(255 240 200 / 0.5);
+	}
+	:root[data-design='industrial'] .tab[aria-current='page'] {
+		color: #1d1208;
+	}
+	/* active: an iron push-button lit from inside, in a brass bezel */
+	:root[data-design='industrial'] .tab[aria-current='page'] .tab-icon {
+		border-color: #1d160f;
+		background: radial-gradient(circle at 50% 35%, #51463c, #1d1712 75%);
+		color: #ffd57a;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.18),
+			0 0 0 2px #f0cd85,
+			0 0 0 3px #5a3a10,
+			0 3px 0 3px #0b0806,
+			0 0 14px 4px rgb(255 160 60 / 0.45);
+	}
+	:root[data-design='industrial'] .tab[aria-current='page'] .tab-icon svg {
+		filter: drop-shadow(0 0 3px rgb(255 190 90 / 0.8));
+	}
+
+	/* Dialogs -------------------------------------------------------- */
+	:root[data-design='industrial'] .overlay {
+		background:
+			radial-gradient(ellipse at 50% 100%, rgb(120 50 15 / 0.25), transparent 60%),
+			rgb(12 9 6 / 0.8);
+		backdrop-filter: blur(2px);
+	}
+}
+
+/* ====================================================== app chrome (HUD) */
+
+/* the HUD: a riveted iron bar with a brass trim */
+:root[data-design='industrial'] header.sticky {
+	border-bottom: 3px solid #0b0806;
+	background:
+		radial-gradient(circle at 50% 50%, #8e8070 0 0.7px, #4a4038 1.6px, #120e0b 2.6px, transparent 3.1px) 12px 3px / 26px 7px
+			repeat-x,
+		repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+		linear-gradient(180deg, #4b4139, #2f2822 70%, #261f1a);
+	backdrop-filter: none;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.08),
+		inset 0 -2px 0 #9c6a26,
+		inset 0 -3px 0 rgb(0 0 0 / 0.5),
+		0 8px 20px -8px rgb(0 0 0 / 0.9);
+}
+/* page titles sit on the backdrop: poster type */
+:root[data-design='industrial'] main header h1.font-display {
+	font-size: 1.5rem;
+	letter-spacing: 0.01em;
+	color: #f6ead0;
+	text-shadow:
+		0 2px 0 #0b0806,
+		0 0 2px #0b0806,
+		0 0 18px rgb(232 160 80 / 0.18);
+}
+@media (min-width: 640px) {
+	:root[data-design='industrial'] main header h1.font-display {
+		font-size: 2.1rem;
+	}
+}
+:root[data-design='industrial'] header p.uppercase {
+	font-family: var(--ind-type);
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	color: #c6b08a;
+}
+/* the page header's brass badge: square, riveted */
+:root[data-design='industrial'] main header span.size-12.rounded-2xl {
+	border-radius: 6px;
+	border-width: 2px;
+	border-color: #0b0806;
+	background:
+		var(--ind-rivet) left 2px top 2px / 6px 6px no-repeat,
+		var(--ind-rivet) right 2px top 2px / 6px 6px no-repeat,
+		var(--ind-rivet) left 2px bottom 2px / 6px 6px no-repeat,
+		var(--ind-rivet) right 2px bottom 2px / 6px 6px no-repeat,
+		var(--ind-brass);
+	box-shadow:
+		inset 0 1px 0 rgb(255 250 225 / 0.8),
+		inset 0 -3px 0 #6b4512,
+		0 3px 0 #0b0806;
+}
+
+/* well utilities that hold text, inside paper: tint, not a dark hole */
+:root[data-design='industrial'] :is(code, p).bg-night-950\/60,
+:root[data-design='industrial'] :is(code, p).bg-night-950\/50 {
+	background-color: rgb(90 60 20 / 0.13);
+	box-shadow: inset 0 1px 2px rgb(60 40 15 / 0.25);
+}
+
+/* danger zone (settings, edit pages): rose utilities -> oxide red on paper */
+:root[data-design='industrial'] .panel .text-rose-300 {
+	color: #962515;
+}
+:root[data-design='industrial'] .panel.border-rose-500\/70 {
+	border-color: #7a1f14;
+	box-shadow:
+		inset 0 0 0 1.5px #b5402c,
+		0 3px 0 #0b0806,
+		0 0 18px -2px rgb(200 60 30 / 0.35);
+}
+:root[data-design='industrial'] .panel-inset.border-rose-500\/60 {
+	border-color: #a8402e;
+}
+/* Rye is wide: list titles on paper a size down so names fit */
+:root[data-design='industrial'] :is(.panel, .panel-inset) .truncate.font-display.text-lg {
+	font-size: 1.02rem;
+}
+
+/* ============================================== shared component pieces */
+
+/* Coin: cog teeth from a dashed stroke around the edge (16 teeth) */
+:root[data-design='industrial'] .coin-icon > circle:first-of-type {
+	stroke: var(--coin-edge);
+	stroke-width: 2.2;
+	stroke-dasharray: 2.2 1.923;
+}
+:root[data-design='industrial'] .coin-icon .coin-glint {
+	opacity: 0.55;
+}
+
+/* Avatar: a tintype portrait in a brass bezel */
+:root[data-design='industrial'] .avatar {
+	border-radius: 24%;
+	border: 2px solid #1d160f;
+	background:
+		radial-gradient(circle at 50% 30%, rgb(255 240 210 / 0.25), transparent 60%),
+		linear-gradient(180deg, hsl(var(--hue) 38% 46%), hsl(var(--hue) 42% 26%));
+	color: #f8ecd0;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+	box-shadow:
+		inset 0 0 0 2px #c9953f,
+		inset 0 0 0 3px rgb(0 0 0 / 0.45),
+		0 2px 0 #0b0806;
+}
+/* level badge: a little brass cog */
+:root[data-design='industrial'] .avatar-level {
+	border: 2px solid #2e1d09;
+	background: radial-gradient(circle at 40% 35%, #f6dd9c, #c9953f 60%, #8a5c22);
+	color: #24170a;
+	outline: 2.5px dotted #5a3a10;
+	outline-offset: -0.5px;
+	text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
+}
+
+/* Logo (login): an iron plate with a brass house */
+:root[data-design='industrial'] .logo .badge {
+	border-radius: 10px;
+	border-color: #0b0806;
+	color: #f0cd85;
+	background:
+		var(--ind-rivet) left 5px top 5px / 9px 9px no-repeat,
+		var(--ind-rivet) right 5px top 5px / 9px 9px no-repeat,
+		var(--ind-rivet) left 5px bottom 5px / 9px 9px no-repeat,
+		var(--ind-rivet) right 5px bottom 5px / 9px 9px no-repeat,
+		var(--logo-badge);
+	box-shadow:
+		inset 0 0 0 2px #9c6a26,
+		inset 0 2px 0 rgb(255 255 255 / 0.15),
+		0 5px 0 #0b0806,
+		0 18px 36px -10px rgb(232 130 50 / 0.45);
+}
+:root[data-design='industrial'] .logo .line1 {
+	color: #f6ead0;
+	letter-spacing: 0.1em;
+}
+
+/* Household switcher (in the HUD): iron plates, the current one brass */
+:root[data-design='industrial'] nav .strip .pill {
+	border-radius: 5px;
+	border: 2px solid #0b0806;
+	background: linear-gradient(180deg, #51463c, #332b24);
+	color: #efe3c5;
+	font-weight: 700;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.12),
+		0 2px 0 #0b0806;
+}
+:root[data-design='industrial'] nav .strip .pill:hover:not(:disabled):not(.pill-active) {
+	background: linear-gradient(180deg, #5d5146, #3a3129);
+}
+:root[data-design='industrial'] nav .strip .pill-active {
+	background: var(--ind-brass);
+	color: #24170a;
+	font-weight: 800;
+	box-shadow:
+		inset 0 1px 0 rgb(255 250 225 / 0.8),
+		0 2px 0 #0b0806;
+}
+:root[data-design='industrial'] nav .strip .pill-new {
+	border-style: dashed;
+	border-color: #9a866a;
+	background: transparent;
+	color: #ddcba3;
+	box-shadow: none;
+}
+
+/* Generic toggle pills / presets / segments on paper ------------------ */
+:root[data-design='industrial'] :is(.pill, .preset):not(.strip .pill) {
+	border-radius: 4px;
+	border: 2px solid #3a2c1c;
+	background: linear-gradient(180deg, #ddcfac, #cdbb93);
+	color: #261c11;
+	box-shadow:
+		inset 0 1px 0 rgb(255 250 235 / 0.5),
+		0 1px 0 rgb(0 0 0 / 0.25);
+}
+:root[data-design='industrial'] :is(.pill, .preset):not(.strip .pill):hover:not(:disabled, [aria-pressed='true']) {
+	background: linear-gradient(180deg, #e6d9b8, #d4c39c);
+	color: #1c140b;
+}
+:root[data-design='industrial'] :is(.pill, .preset):not(.strip .pill)[aria-pressed='true'],
+:root[data-design='industrial'] .toggle:has(input:checked),
+:root[data-design='industrial'] .kind-tab:has(:checked) {
+	border-color: #2b2116;
+	background: var(--ind-brass);
+	color: #24170a;
+	box-shadow:
+		inset 0 1px 0 rgb(255 250 225 / 0.8),
+		inset 0 -2px 0 #6b4512;
+}
+:root[data-design='industrial'] .toggle {
+	border-radius: 5px;
+	border: 2px solid #3a2c1c;
+	background: #d6c7a2;
+	color: #8a7556;
+	box-shadow: inset 0 2px 3px rgb(60 40 15 / 0.3);
+}
+:root[data-design='industrial'] .kind-tab {
+	border-radius: 5px;
+	border: 2px solid #3a2c1c;
+	background: linear-gradient(180deg, #ddcfac, #cdbb93);
+	color: #261c11;
+}
+:root[data-design='industrial'] .kind-icon {
+	border-radius: 4px;
+	border-color: #2b2116;
+}
+
+/* period / length / difficulty segments (WindowToggle, settings, meals) */
+:root[data-design='industrial'] .segment {
+	border-radius: 4px;
+	color: var(--color-night-200);
+}
+:root[data-design='industrial'] .segment:hover {
+	color: var(--color-ink);
+}
+:root[data-design='industrial'] .segment[aria-current='page'],
+:root[data-design='industrial'] .segment:has(input:checked) {
+	border-color: #2b2116;
+	border-width: 2px;
+	background: var(--ind-brass);
+	color: #24170a;
+	box-shadow:
+		inset 0 1px 0 rgb(255 250 225 / 0.8),
+		inset 0 -3px 0 #6b4512,
+		0 2px 0 rgb(0 0 0 / 0.3);
+}
+:root[data-design='industrial'] .segment-easy:has(input:checked) {
+	background: linear-gradient(180deg, #4b8572, #255646);
+	color: #eaf5ec;
+}
+:root[data-design='industrial'] .segment-medium:has(input:checked) {
+	background: linear-gradient(180deg, #b06a26, #7c4312);
+	color: #fff1d6;
+}
+:root[data-design='industrial'] .segment-hard:has(input:checked) {
+	background: linear-gradient(180deg, #b53d2c, #7a1f14);
+	color: #ffe7dc;
+}
+
+/* ============================================================ board */
+
+/* Quest card: a printed ticket with a perforated stub */
+:root[data-design='industrial'] .quest {
+	border-radius: 5px;
+	border: 2.5px solid #1d160f;
+	background:
+		var(--ind-rivet) left 3px top 3px / 7px 7px no-repeat,
+		var(--ind-rivet) left 3px bottom 3px / 7px 7px no-repeat,
+		linear-gradient(100deg, hsl(var(--hue) 55% 38% / 0.2), transparent 45%),
+		var(--ind-foxing),
+		var(--ind-grain) 0 0 / 180px 180px,
+		var(--ind-paper);
+	color: var(--color-night-100);
+	box-shadow:
+		inset 4px 0 0 hsl(var(--hue) 55% 34%),
+		inset 0 0 0 1.5px rgb(168 118 47 / 0.6),
+		0 3px 0 #0b0806,
+		0 10px 18px -8px rgb(0 0 0 / 0.7);
+}
+:root[data-design='industrial'] .quest:has(.quest-main:active) {
+	box-shadow:
+		inset 4px 0 0 hsl(var(--hue) 55% 34%),
+		inset 0 0 0 1.5px rgb(168 118 47 / 0.6),
+		0 1px 0 #0b0806;
+}
+/* overdue: the ticket glows red-hot */
+:root[data-design='industrial'] .quest[data-status='overdue']::after {
+	animation: ind-heat 1.8s ease-in-out infinite;
+}
+@keyframes ind-heat {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgb(255 90 30 / 0), 0 0 10px 0 rgb(255 90 30 / 0.25);
+	}
+	50% {
+		box-shadow: 0 0 0 2px rgb(255 110 40 / 0.55), 0 0 18px 2px rgb(255 80 20 / 0.45);
+	}
+}
+:root[data-design='industrial'] .quest-main {
+	border-radius: 4px 0 0 4px;
+}
+/* enamelled letter plate */
+:root[data-design='industrial'] .quest-emblem {
+	border-radius: 6px;
+	border: 2px solid #1d160f;
+	background:
+		radial-gradient(circle at 50% 25%, rgb(255 240 210 / 0.28), transparent 60%),
+		linear-gradient(180deg, hsl(var(--hue) 48% 40%), hsl(var(--hue) 52% 24%));
+	color: #f8ecd0;
+	font-size: 1.45rem;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+	box-shadow:
+		inset 0 0 0 2px rgb(232 188 98 / 0.75),
+		inset 0 0 0 3px rgb(0 0 0 / 0.35),
+		0 2px 0 #0b0806;
+}
+:root[data-design='industrial'] .quest-alert {
+	border: 2px solid #2e0a04;
+	background: radial-gradient(circle at 40% 35%, #ffd08a, #f06a28 55%, #a3240f);
+	color: #2e0a04;
+	font-family: var(--font-display);
+	box-shadow: 0 0 8px rgb(255 110 40 / 0.7);
+}
+:root[data-design='industrial'] .quest-name {
+	font-size: 1.08rem;
+	line-height: 1.2;
+	color: var(--color-ink);
+	text-shadow: 0 1px 0 rgb(255 248 230 / 0.6);
+}
+:root[data-design='industrial'] .quest .quest-main .meter-fill {
+	--fill: linear-gradient(180deg, hsl(var(--hue) 70% 58%), hsl(var(--hue) 70% 40%) 55%, hsl(var(--hue) 70% 28%));
+}
+:root[data-design='industrial'] .quest[data-status='overdue'] .meter-fill {
+	--fill: linear-gradient(180deg, #ffb35c, #f0521e 50%, #a3200c);
+	box-shadow: 0 0 6px rgb(255 120 40 / 0.9);
+}
+/* the stub: perforated, a shade darker */
+:root[data-design='industrial'] .quest-tools {
+	border-left: 2px dashed rgb(43 33 22 / 0.55);
+	border-radius: 0 3px 3px 0;
+	background: linear-gradient(180deg, rgb(120 85 35 / 0.14), rgb(120 85 35 / 0.22));
+}
+:root[data-design='industrial'] .quest-tools > * + * {
+	border-top: 2px dashed rgb(43 33 22 / 0.4);
+}
+:root[data-design='industrial'] .quest-tool {
+	color: #5a4430;
+}
+:root[data-design='industrial'] .quest-tool:hover:not(:disabled) {
+	color: #20170d;
+	background: rgb(120 85 35 / 0.2);
+}
+
+/* completion dialog */
+:root[data-design='industrial'] .hero {
+	border-radius: 5px;
+	border: 2px solid #3a2c1c;
+	background: rgb(120 85 35 / 0.1);
+}
+:root[data-design='industrial'] .hero:hover {
+	background: rgb(120 85 35 / 0.18);
+}
+:root[data-design='industrial'] .hero[data-selected='true'] {
+	border-color: #255646;
+	background: linear-gradient(180deg, rgb(75 133 114 / 0.28), rgb(37 86 70 / 0.22));
+	box-shadow:
+		inset 0 0 0 1.5px rgb(75 133 114 / 0.6),
+		0 3px 0 #2b2116;
+}
+:root[data-design='industrial'] .hero-name {
+	color: #20170d;
+	font-weight: 800;
+}
+:root[data-design='industrial'] .hero-check {
+	border: 2px solid #143429;
+	background: #4b8572;
+	color: #f2f8f0;
+}
+:root[data-design='industrial'] .split-row {
+	border-radius: 5px;
+	border: 2px solid #3a2c1c;
+	background: rgb(120 85 35 / 0.1);
+}
+:root[data-design='industrial'] .split-meter .meter-fill {
+	--fill: linear-gradient(180deg, #f2d48a, #c9953f 55%, #8a5c22);
+}
+:root[data-design='industrial'] :is(.skip-btn, .split-reset) {
+	border-radius: 4px;
+	color: #3a2c1c;
+}
+:root[data-design='industrial'] :is(.skip-btn, .split-reset):hover:not(:disabled) {
+	color: #20170d;
+	background: rgb(120 85 35 / 0.16);
+}
+
+/* Filter bar: badge */
+:root[data-design='industrial'] .filter-badge {
+	border: 2px solid #2b2116;
+	background: radial-gradient(circle at 40% 35%, #f6dd9c, #c9953f 60%, #8a5c22);
+	color: #24170a;
+}
+
+/* Timeline: a railway line with sleepers --------------------------- */
+:root[data-design='industrial'] .track::before {
+	top: calc(1.1rem + var(--events-h) / 2 - 4px);
+	height: 8px;
+	border-radius: 0;
+	background:
+		linear-gradient(#3a2c1c, #3a2c1c) top / 100% 2px no-repeat,
+		linear-gradient(#3a2c1c, #3a2c1c) bottom / 100% 2px no-repeat,
+		repeating-linear-gradient(90deg, #8a6f4c 0 3px, transparent 3px 9px);
+	box-shadow: none;
+}
+:root[data-design='industrial'] .day[data-weekend='true']:not([id]) {
+	background: rgb(120 85 35 / 0.07);
+}
+:root[data-design='industrial'] .day[data-selected='true']:not([id]) {
+	background: rgb(120 85 35 / 0.16);
+}
+:root[data-design='industrial'] .day-month {
+	font-family: var(--ind-type);
+	font-weight: 400;
+}
+:root[data-design='industrial'] .tick {
+	border-radius: 2px;
+	background: #c4b28c;
+}
+:root[data-design='industrial'] .day[data-today='true'] .day-label {
+	color: #8c4a2f;
+}
+:root[data-design='industrial'] .day[data-today='true'] .day-number {
+	border-radius: 3px;
+	background: var(--ind-brass);
+	color: #24170a;
+}
+:root[data-design='industrial'] .bubble {
+	border: 2px solid #1d160f;
+	box-shadow:
+		inset 0 0 0 1.5px rgb(255 230 170 / 0.45),
+		inset 0 -2px 0 color-mix(in srgb, var(--c) 55%, black),
+		0 2px 0 #1d160f;
+}
+:root[data-design='industrial'] .bubble[data-active='true'] {
+	outline-color: #20170d;
+}
+:root[data-design='industrial'] .bubble-more {
+	--c: #6e5f4e;
+}
+:root[data-design='industrial'] .detail[data-active='true'] {
+	background: rgb(120 85 35 / 0.14);
+}
+:root[data-design='industrial'] .legend {
+	border-radius: 4px;
+	border: 1.5px solid #3a2c1c;
+	background: rgb(120 85 35 / 0.1);
+	color: #261c11;
+	font-weight: 800;
+}
+:root[data-design='industrial'] .legend[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--c) 30%, #efe4c8);
+	color: #1c140b;
+}
+:root[data-design='industrial'] .legend-icon {
+	border-color: #1d160f;
+}
+
+/* ============================================================ meals */
+
+:root[data-design='industrial'] li.day[id] {
+	border-radius: 6px;
+	border: 3px solid #1d160f;
+	color: var(--color-night-100);
+	background:
+		var(--ind-rivet) left 3px top 3px / 8px 8px no-repeat,
+		var(--ind-rivet) right 3px top 3px / 8px 8px no-repeat,
+		var(--ind-rivet) left 3px bottom 3px / 8px 8px no-repeat,
+		var(--ind-rivet) right 3px bottom 3px / 8px 8px no-repeat,
+		var(--ind-foxing),
+		var(--ind-grain) 0 0 / 180px 180px,
+		var(--ind-paper);
+	box-shadow:
+		inset 0 0 0 1.5px #a8762f,
+		0 3px 0 #0b0806,
+		0 10px 20px -8px rgb(0 0 0 / 0.7);
+}
+:root[data-design='industrial'] li.day[id][data-today='true'] {
+	border-color: #1d160f;
+	box-shadow:
+		inset 0 0 0 2.5px #d09a45,
+		0 3px 0 #0b0806,
+		0 0 0 3px #d09a45,
+		0 0 22px 2px rgb(232 160 70 / 0.4);
+}
+:root[data-design='industrial'] .slot-label {
+	font-family: var(--ind-type);
+	font-weight: 400;
+	color: var(--color-night-300);
+}
+:root[data-design='industrial'] .planned {
+	border-radius: 4px;
+	border: 2px solid #3a2c1c;
+	background: rgb(120 85 35 / 0.12);
+}
+:root[data-design='industrial'] .planned-main:hover {
+	background: rgb(120 85 35 / 0.12);
+}
+:root[data-design='industrial'] :is(.planned-name, .choice-name, .card-name) {
+	color: var(--color-ink);
+	font-size: 1rem;
+}
+:root[data-design='industrial'] .planned-action,
+:root[data-design='industrial'] .planned-clear {
+	border-left: 2px dashed rgb(43 33 22 / 0.5);
+	color: #5a4430;
+}
+:root[data-design='industrial'] .planned-clear:hover:not(:disabled) {
+	color: #fff1e8;
+	background: #962515;
+}
+:root[data-design='industrial'] .slot-empty {
+	border-radius: 4px;
+	border: 2px dashed #8a7556;
+	color: #5a4430;
+	font-size: 0.95rem;
+}
+:root[data-design='industrial'] .slot-empty:hover {
+	color: #20170d;
+	border-color: #8c4a2f;
+	background: rgb(181 129 60 / 0.12);
+}
+:root[data-design='industrial'] .choice {
+	border-radius: 5px;
+	border: 2px solid #2b2116;
+	background:
+		var(--ind-grain) 0 0 / 180px 180px,
+		linear-gradient(180deg, #efe5cb, #e2d4b2);
+	box-shadow:
+		inset 0 0 0 1px rgb(168 118 47 / 0.5),
+		0 2px 0 #2b2116;
+}
+:root[data-design='industrial'] .choice[aria-current='true'] {
+	border-color: #255646;
+	background: linear-gradient(180deg, #d4e0cc, #bcd0bd);
+}
+:root[data-design='industrial'] .choice-check {
+	border: 2px solid #143429;
+	background: #4b8572;
+	color: #f2f8f0;
+}
+:root[data-design='industrial'] a.card {
+	border-radius: 5px;
+	border: 2.5px solid #1d160f;
+	color: var(--color-night-100);
+	background:
+		var(--ind-foxing),
+		var(--ind-grain) 0 0 / 180px 180px,
+		var(--ind-paper);
+	box-shadow:
+		inset 0 0 0 1.5px rgb(168 118 47 / 0.6),
+		0 3px 0 #0b0806;
+}
+:root[data-design='industrial'] .photo {
+	border-radius: 4px;
+	border: 2px solid #1d160f;
+	background: linear-gradient(180deg, hsl(var(--hue) 40% 46%), hsl(var(--hue) 45% 28%));
+	color: rgb(255 244 220 / 0.9);
+	box-shadow:
+		inset 0 0 0 2px rgb(232 188 98 / 0.55),
+		0 2px 0 #0b0806;
+}
+:root[data-design='industrial'] .photo[data-cover='true'] {
+	border-width: 0 0 2px;
+	box-shadow: none;
+}
+
+/* ============================================================ leaderboard */
+
+/* podium: brass, steel and copper plinths with riveted faces */
+:root[data-design='industrial'] .step {
+	--top: #d9dcd6;
+	--bottom: #8d928d;
+	--edge: #4f544f;
+	border-radius: 5px 5px 2px 2px;
+	border: 2.5px solid #0b0806;
+	background:
+		var(--ind-rivet-iron) left 5px top 5px / 7px 7px no-repeat,
+		var(--ind-rivet-iron) right 5px top 5px / 7px 7px no-repeat,
+		repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+		linear-gradient(180deg, var(--top), var(--bottom));
+	color: #1d1f1e;
+	box-shadow:
+		inset 0 2px 0 rgb(255 255 255 / 0.55),
+		inset 0 -5px 0 var(--edge),
+		0 3px 0 #0b0806,
+		0 12px 20px -8px rgb(0 0 0 / 0.7);
+}
+:root[data-design='industrial'] .step .text-outline {
+	text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+:root[data-design='industrial'] .rank-1 {
+	--top: #f6dd9c;
+	--bottom: #b5813c;
+	--edge: #6b4512;
+	color: #24170a;
+}
+:root[data-design='industrial'] .rank-3 {
+	--top: #d99062;
+	--bottom: #8c4a2f;
+	--edge: #552613;
+	color: #fff1e2;
+}
+:root[data-design='industrial'] .rank-3 .text-outline {
+	text-shadow: 0 -1px 0 rgb(0 0 0 / 0.5);
+}
+:root[data-design='industrial'] .slot .crown {
+	color: #e8bc62;
+	filter: drop-shadow(0 2px 0 #0b0806) drop-shadow(0 0 6px rgb(255 180 80 / 0.5));
+}
+:root[data-design='industrial'] .rank {
+	color: #7a3a1e;
+}
+
+/* ============================================================ stats */
+
+:root[data-design='industrial'] .stat-value {
+	color: var(--color-ink);
+}
+:root[data-design='industrial'] .stat-label {
+	font-family: var(--ind-type);
+	font-weight: 400;
+	font-size: 0.68rem;
+	color: var(--color-night-300);
+}
+:root[data-design='industrial'] .stat-icon {
+	border-radius: 5px;
+	border: 2px solid #1d160f;
+	filter: saturate(0.55) sepia(0.25);
+	box-shadow:
+		inset 0 0 0 1.5px rgb(255 230 170 / 0.5),
+		0 2px 0 #1d160f;
+}
+:root[data-design='industrial'] .mix {
+	border-radius: 2px;
+	border: 2px solid #2b2116;
+	background: #2b2116;
+}
+:root[data-design='industrial'] .cat-chip {
+	border-radius: 3px;
+	border: 1.5px solid #3a2c1c;
+	background: color-mix(in srgb, var(--c) 28%, #efe4c8);
+	color: #1c140b;
+}
+:root[data-design='industrial'] .row-label {
+	font-family: var(--ind-type);
+	font-weight: 400;
+}
+
+/* ============================================================ reward burst */
+
+:root[data-design='industrial'] .burst {
+	background: radial-gradient(circle, rgb(20 12 6 / 0.65), rgb(20 12 6 / 0) 70%);
+}
+:root[data-design='industrial'] .burst .rays {
+	background: repeating-conic-gradient(rgb(255 190 100 / 0.28) 0deg 10deg, transparent 10deg 30deg);
+}
+:root[data-design='industrial'] .burst .points {
+	color: #f5d995;
+	text-shadow:
+		0 3px 0 #0b0806,
+		0 0 3px #0b0806,
+		0 0 24px rgb(255 160 60 / 0.6);
+}
+:root[data-design='industrial'] .burst .particle {
+	border: 1.5px solid #1d160f;
+	background: #d6a24a;
+}
+:root[data-design='industrial'] .burst .particle-1 {
+	background: #c8693a;
+}
+:root[data-design='industrial'] .burst .particle-2 {
+	background: #4b8572;
+}
+
+/* ====================================================== third-party */
+
+:root[data-design='industrial'] :is(.lc-root-container, .lc-tooltip-root) {
+	--color-primary: #b5813c;
+	font-family: var(--font-sans);
+}
+:root[data-design='industrial'] .lc-tooltip-root {
+	--color-surface-content: #261c11;
+	--color-surface-100: #f3ebd6;
+	--color-surface-200: #e2d4b2;
+	--color-surface-300: #2b2116;
+}
+
+:root[data-design='industrial'] [data-sonner-toaster] {
+	--normal-bg: #eee3c8;
+	--normal-border: #1d160f;
+	--normal-text: #20170d;
+	--success-bg: #d4e3d2;
+	--success-border: #143429;
+	--success-text: #143429;
+	--error-bg: #f4d9cc;
+	--error-border: #6e1a10;
+	--error-text: #6e1a10;
+	--border-radius: 5px;
+	font-family: var(--font-sans);
+}
+:root[data-design='industrial'] [data-sonner-toaster] [data-sonner-toast] {
+	border-width: 2.5px;
+	box-shadow:
+		inset 0 0 0 1.5px rgb(168 118 47 / 0.6),
+		0 3px 0 #0b0806,
+		0 14px 28px -8px rgb(0 0 0 / 0.7);
+}
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='industrial'] {
+		--chart-secondary: #2c6252;
+	}
+}

@@ -8,7 +8,7 @@
 	import MealPicker from '$lib/MealPicker.svelte';
 	import MealSlotSettings from '$lib/MealSlotSettings.svelte';
 	import { SLOT_ICONS, SLOT_LABELS, weekdayName } from '$lib/mealUi';
-	import { addDays, formatDay, weekDays, weekStart, type Meal, type MealSlot } from '$lib/meals';
+	import { addDays, formatDay, plannedMealLabel, weekDays, weekStart, type Meal, type MealSlot } from '$lib/meals';
 	import * as m from '$lib/paraglide/messages.js';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import MealBadges from '$lib/ui/MealBadges.svelte';
@@ -29,6 +29,8 @@
 
 	const mealsById = $derived(new Map(data.meals.map((meal) => [meal.id, meal])));
 	const planned = $derived(new Map(data.plan.map((p) => [`${p.day}:${p.slot}`, mealsById.get(p.meal)])));
+	/** The day's specification of each planned dish ("tomatoes" for a "Tarte"), "" for none. */
+	const notes = $derived(new Map(data.plan.map((p) => [`${p.day}:${p.slot}`, p.note])));
 	const days = $derived(
 		weekDays(data.week).map(({ day, weekday }) => ({
 			day,
@@ -50,6 +52,7 @@
 		})
 	);
 	const currentMealId = $derived(target ? planned.get(`${target.day}:${target.slot}`)?.id : undefined);
+	const currentNote = $derived(target ? (notes.get(`${target.day}:${target.slot}`) ?? '') : '');
 
 	function openPicker(day: string, slot: MealSlot) {
 		target = { day, slot };
@@ -100,7 +103,7 @@
 			<ChevronLeft class="size-5" strokeWidth={3.5} />
 		</a>
 		<div class="flex min-w-0 flex-1 flex-col items-center text-center">
-			<span class="truncate font-display text-lg leading-tight text-white">{weekRange}</span>
+			<span class="truncate font-display text-lg leading-tight text-ink">{weekRange}</span>
 			{#if isCurrentWeek}
 				<span class="text-xs font-black tracking-wider text-gold-300 uppercase">{m.meals_week_current()}</span>
 			{:else}
@@ -139,7 +142,7 @@
 			>
 				<header class="flex items-baseline justify-between gap-2">
 					<h2 class="flex items-baseline gap-2">
-						<span class="text-outline font-display text-xl text-white">{weekdayName(d.weekday, locale)}</span>
+						<span class="text-outline font-display text-xl text-ink">{weekdayName(d.weekday, locale)}</span>
 						<span class="text-sm font-extrabold text-night-300">{formatDay(d.day, locale, { day: 'numeric', month: 'short' })}</span>
 					</h2>
 					{#if d.isToday}
@@ -155,6 +158,7 @@
 							{@const meal = planned.get(`${d.day}:${slot}`)}
 							{@const SlotIcon = SLOT_ICONS[slot]}
 							{@const key = `${d.day}:${slot}`}
+							{@const note = notes.get(key) ?? ''}
 							<div class="slot-row">
 								<span class="slot-label">
 									<SlotIcon class="size-4" strokeWidth={3} />
@@ -165,12 +169,14 @@
 										<button
 											type="button"
 											class="planned-main"
-											aria-label={m.meals_change_aria({ slot: SLOT_LABELS[slot](), day: weekdayName(d.weekday, locale), name: meal.name })}
+											aria-label={m.meals_change_aria({ slot: SLOT_LABELS[slot](), day: weekdayName(d.weekday, locale), name: plannedMealLabel(meal.name, note) })}
 											onclick={() => openPicker(d.day, slot)}
 										>
 											<MealPhoto {meal} class="size-12" />
 											<span class="flex min-w-0 flex-1 flex-col gap-1 text-left">
-												<span class="planned-name">{meal.name}</span>
+												<span class="planned-name"
+													>{meal.name}{#if note}<span class="planned-note">{` · ${note}`}</span>{/if}</span
+												>
 												<MealBadges {meal} compact />
 											</span>
 										</button>
@@ -178,7 +184,7 @@
 											type="button"
 											class="planned-action"
 											aria-haspopup="dialog"
-											aria-label={m.meals_move_aria({ name: meal.name, day: weekdayName(d.weekday, locale) })}
+											aria-label={m.meals_move_aria({ name: plannedMealLabel(meal.name, note), day: weekdayName(d.weekday, locale) })}
 											title={m.meals_move_title()}
 											onclick={() => openMove(d.day, slot, meal)}
 										>
@@ -190,7 +196,7 @@
 											use:enhance={() => {
 												clearing = key;
 												// read now: once the plan reloads, this slot has no dish any more
-												const name = meal.name;
+												const name = plannedMealLabel(meal.name, note);
 												return async ({ result, update }) => {
 													await update();
 													clearing = null;
@@ -206,7 +212,7 @@
 												type="submit"
 												class="planned-clear"
 												disabled={clearing === key}
-												aria-label={m.meals_clear_aria({ name: meal.name, day: weekdayName(d.weekday, locale) })}
+												aria-label={m.meals_clear_aria({ name: plannedMealLabel(meal.name, note), day: weekdayName(d.weekday, locale) })}
 											>
 												<X class="size-4" strokeWidth={3.5} />
 											</button>
@@ -232,9 +238,9 @@
 	{/if}
 </div>
 
-<MealPicker bind:open={pickerOpen} {target} meals={data.meals} {currentMealId} />
-<MealMoveSheet bind:open={moveOpen} source={moveSource} {days} {planned} />
-<MealSlotSettings bind:open={settingsOpen} slots={data.slots} isOwner={data.isOwner} />
+<MealPicker bind:open={pickerOpen} {target} meals={data.meals} {currentMealId} {currentNote} />
+<MealMoveSheet bind:open={moveOpen} source={moveSource} {days} {planned} {notes} />
+<MealSlotSettings bind:open={settingsOpen} slots={data.slots} canEdit={data.canManage} />
 
 <style>
 	.day {
@@ -337,6 +343,11 @@
 		color: white;
 		overflow-wrap: break-word;
 	}
+	/* inside .planned-name, so it takes each design's colour and font */
+	.planned-note {
+		font-size: 0.85em;
+		opacity: 0.75;
+	}
 	.planned-action,
 	.planned-clear {
 		display: grid;
@@ -350,7 +361,7 @@
 			background 0.15s;
 	}
 	.planned-action:hover {
-		color: white;
+		color: var(--color-ink);
 		background: rgb(255 205 56 / 0.25);
 	}
 	.planned-clear:hover:not(:disabled) {
