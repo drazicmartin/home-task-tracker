@@ -578,10 +578,10 @@
 	font-weight: 700;
 	letter-spacing: -0.01em;
 }
-/* Cinzel Decorative's default TH / OO ligatures read as typos in UI text */
+/* Cinzel Decorative kerns "TH" / "OO" into overlapping monograms, which
+ * read as typos in UI text: no kerning anywhere (Alegreya barely needs it) */
 :root[data-design='enchanted'] body {
-	font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
-	font-feature-settings: 'liga' 0, 'dlig' 0;
+	font-kerning: none;
 }
 :root[data-design='enchanted'] h1.font-display {
 	letter-spacing: 0;

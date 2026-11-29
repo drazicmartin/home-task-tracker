@@ -393,7 +393,8 @@
 		color: var(--color-night-400);
 		border-style: dashed;
 	}
-	/* search boxes bring their own magnifier icon: no prompt */
+	/* search boxes and inputs with a leading icon (padding utility): no prompt */
+	:root[data-design='terminal'] input.input[class*='pl-'],
 	:root[data-design='terminal'] input[type='search'].input,
 	:root[data-design='terminal'] input[type='file'].input {
 		background-image: none;

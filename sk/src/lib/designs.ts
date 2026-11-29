@@ -186,8 +186,8 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 			background: 'linear-gradient(180deg, #ffe4f1, #e0f4ff)',
 			surface: '#ffffff',
 			ink: '#6b3a5b',
-			accent: '#ff7eb6',
-			onAccent: '#ffffff',
+			accent: '#ff8cc2',
+			onAccent: '#5a1840',
 			accent2: '#7dd3c0',
 			font: "'Fredoka Variable', sans-serif",
 			radius: '999px'
