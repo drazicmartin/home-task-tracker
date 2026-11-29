@@ -116,8 +116,23 @@ export function toMeal(record: Record<string, unknown>): Meal {
 	};
 }
 
-/** One filled slot of the plan: `meal` is the dish's id. */
-export type PlannedMeal = { id: string; day: string; slot: MealSlot; meal: string };
+/**
+ * One filled slot of the plan: `meal` is the dish's id, `note` an optional
+ * specification for that day only (the base dish "Tarte", the note "tomatoes").
+ */
+export type PlannedMeal = { id: string; day: string; slot: MealSlot; meal: string; note: string };
+
+export const MAX_MEAL_NOTE_LENGTH = 150;
+
+/** A planned dish's specification as typed: trimmed, spaces collapsed, at most 150 characters. */
+export function cleanMealNote(value: unknown): string {
+	return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, MAX_MEAL_NOTE_LENGTH) : '';
+}
+
+/** "Tarte · tomatoes", or just "Tarte" without a specification: for toasts and screen readers. */
+export function plannedMealLabel(name: string, note: string): string {
+	return note ? `${name} · ${note}` : name;
+}
 
 export type MealPhotoSize = 'thumb' | 'card' | 'full';
 const PHOTO_THUMBS: Record<MealPhotoSize, string | null> = { thumb: '160x160', card: '640x480', full: null };

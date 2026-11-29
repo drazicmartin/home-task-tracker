@@ -3,9 +3,18 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { Dialog } from 'bits-ui';
 	import { toast } from 'svelte-sonner';
-	import { Check, ChefHat, Clock, LoaderCircle, Plus, Search, SearchX, UtensilsCrossed, X } from '@lucide/svelte';
+	import { Check, ChefHat, Clock, LoaderCircle, NotebookPen, Plus, Search, SearchX, UtensilsCrossed, X } from '@lucide/svelte';
 	import { DIFFICULTY_LABELS, SLOT_ICONS, SLOT_LABELS, dayLabel } from '$lib/mealUi';
-	import { MEAL_DIFFICULTIES, PREP_TIME_PRESETS, type Meal, type MealDifficulty, type MealSlot } from '$lib/meals';
+	import {
+		cleanMealNote,
+		MAX_MEAL_NOTE_LENGTH,
+		MEAL_DIFFICULTIES,
+		plannedMealLabel,
+		PREP_TIME_PRESETS,
+		type Meal,
+		type MealDifficulty,
+		type MealSlot
+	} from '$lib/meals';
 	import * as m from '$lib/paraglide/messages.js';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { matchesWords, searchWords } from '$lib/search';
@@ -17,18 +26,24 @@
 	 * Bottom sheet to choose the dish for one day's lunch or dinner: a text
 	 * search over the household's dishes, difficulty / max time filters, and
 	 * a shortcut to create the dish that was searched for when it's missing.
+	 * An optional specification for that day ("note": the base dish is
+	 * "Tarte", the note "tomatoes") is typed once and goes with whichever dish
+	 * is chosen; it starts from the slot's current one, so changing only the
+	 * specification is choosing the same dish again.
 	 * Choosing posts the page's ?/assign action.
 	 */
 	let {
 		open = $bindable(false),
 		target,
 		meals,
-		currentMealId
+		currentMealId,
+		currentNote = ''
 	}: {
 		open: boolean;
 		target: { day: string; slot: MealSlot } | null;
 		meals: Meal[];
 		currentMealId?: string;
+		currentNote?: string;
 	} = $props();
 
 	const locale = getLocale();
@@ -37,14 +52,16 @@
 	let query = $state('');
 	let difficulties = $state<MealDifficulty[]>([]);
 	let maxMinutes = $state<number | null>(null);
+	let note = $state('');
 	let submitting = $state<string | null>(null);
 
-	// every opening starts from a clean search
+	// every opening starts from a clean search, and the slot's current specification
 	$effect.pre(() => {
 		if (open) {
 			query = '';
 			difficulties = [];
 			maxMinutes = null;
+			note = currentNote;
 		}
 	});
 
@@ -65,6 +82,7 @@
 			params.set('slot', target.slot);
 		}
 		if (query.trim()) params.set('name', query.trim());
+		if (cleanMealNote(note)) params.set('note', cleanMealNote(note));
 		return `/meals/new?${params}`;
 	});
 	const SlotIcon = $derived(target ? SLOT_ICONS[target.slot] : UtensilsCrossed);
@@ -77,7 +95,7 @@
 
 	const submitAssign: SubmitFunction = ({ submitter }) => {
 		const mealId = submitter instanceof HTMLButtonElement ? submitter.value : '';
-		const name = meals.find((meal) => meal.id === mealId)?.name ?? '';
+		const name = plannedMealLabel(meals.find((meal) => meal.id === mealId)?.name ?? '', cleanMealNote(note));
 		submitting = mealId;
 		return async ({ result, update }) => {
 			if (result.type === 'success') open = false;
@@ -175,7 +193,7 @@
 							{/if}
 						</EmptyState>
 					{:else}
-						<form method="post" action="?/assign" use:enhance={submitAssign}>
+						<form id="meal-assign" method="post" action="?/assign" use:enhance={submitAssign}>
 							<input type="hidden" name="day" value={target.day} />
 							<input type="hidden" name="slot" value={target.slot} />
 							<ul class="flex flex-col gap-2">
@@ -208,14 +226,50 @@
 					{/if}
 				</div>
 
-				<div class="grid grid-cols-[auto_1fr] gap-2 border-t-2 border-night-950/60 pt-3">
-					<Dialog.Close type="button" class="btn">{m.board_cancel()}</Dialog.Close>
-					<a href={createHref} class="btn btn-green min-w-0">
-						<Plus class="size-5 shrink-0" strokeWidth={3.5} />
-						<span class="truncate">
-							{query.trim() && visible.length === 0 ? m.meals_picker_create({ name: query.trim() }) : m.meals_new()}
+				<div class="flex flex-col gap-3 border-t-2 border-night-950/60 pt-3">
+					<label class="flex flex-col gap-1">
+						<span class="text-xs font-black tracking-wider text-night-200 uppercase">{m.meals_picker_note_label()}</span>
+						<span class="relative">
+							<NotebookPen class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-night-300" strokeWidth={3} />
+							<input
+								bind:value={note}
+								form="meal-assign"
+								name="note"
+								type="text"
+								maxlength={MAX_MEAL_NOTE_LENGTH}
+								placeholder={m.meals_picker_note_placeholder()}
+								enterkeyhint="done"
+								autocomplete="off"
+								class="input pr-10 pl-10"
+								onkeydown={(event) => {
+									// Enter would submit the form with its first dish: just close the keyboard
+									if (event.key === 'Enter') {
+										event.preventDefault();
+										event.currentTarget.blur();
+									}
+								}}
+							/>
+							{#if note}
+								<button
+									type="button"
+									onclick={() => (note = '')}
+									class="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-night-300 hover:text-ink"
+									aria-label={m.meals_picker_note_clear()}
+								>
+									<X class="size-4" strokeWidth={3.5} />
+								</button>
+							{/if}
 						</span>
-					</a>
+					</label>
+					<div class="grid grid-cols-[auto_1fr] gap-2">
+						<Dialog.Close type="button" class="btn">{m.board_cancel()}</Dialog.Close>
+						<a href={createHref} class="btn btn-green min-w-0">
+							<Plus class="size-5 shrink-0" strokeWidth={3.5} />
+							<span class="truncate">
+								{query.trim() && visible.length === 0 ? m.meals_picker_create({ name: query.trim() }) : m.meals_new()}
+							</span>
+						</a>
+					</div>
 				</div>
 			{/if}
 		</Dialog.Content>
