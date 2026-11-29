@@ -373,5 +373,15 @@
 	"meals_error_save": "Impossible d'enregistrer le plat, réessayez.",
 	"meals_error_delete": "Impossible de supprimer le plat.",
 	"meals_error_assign": "Impossible de modifier le menu, réessayez.",
-	"meals_error_settings": "Seul le propriétaire du foyer peut modifier les réglages des repas."
+	"meals_error_settings": "Seul le propriétaire du foyer peut modifier les réglages des repas.",
+	"board_split_title": "Répartition",
+	"board_split_even": "Répartir équitablement",
+	"board_split_more": "Donner plus à {name}",
+	"board_split_less": "Donner moins à {name}",
+	"board_split_hint": "Chaque + est pris aux autres, la récompense reste la même.",
+	"board_done_toast": "Récompense : {details}",
+	"board_error_no_household": "Aucun foyer actif.",
+	"board_error_no_member": "Sélectionnez au moins une personne.",
+	"board_error_split": "La répartition ne correspond pas à la récompense, réessayez.",
+	"board_error_save": "Impossible d'enregistrer, réessayez."
 }
