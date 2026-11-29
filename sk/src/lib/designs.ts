@@ -102,8 +102,8 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 			background: 'linear-gradient(180deg, #1a1712, #0c0b09)',
 			surface: '#17140f',
 			ink: '#f3ead7',
-			accent: '#c9a45c',
-			onAccent: '#17140f',
+			accent: '#d8b873',
+			onAccent: '#1e1608',
 			accent2: '#8a7444',
 			font: "'Cormorant Garamond Variable', serif",
 			radius: '0'
@@ -144,9 +144,9 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 			background: '#050a05',
 			surface: '#081208',
 			ink: '#7dff8a',
-			accent: '#33ff66',
-			onAccent: '#031003',
-			accent2: '#ffb000',
+			accent: '#ffb000',
+			onAccent: '#140b00',
+			accent2: '#33ff66',
 			font: "'VT323', monospace",
 			radius: '0'
 		}

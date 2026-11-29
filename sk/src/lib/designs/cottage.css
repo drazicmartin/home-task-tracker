@@ -207,10 +207,6 @@
 			0 1px 0 var(--btn-edge),
 			0 3px 6px -4px var(--ct-shadow);
 	}
-	:root[data-design='cottage'] .btn:disabled,
-	:root[data-design='cottage'] .btn[aria-disabled='true'] {
-		filter: saturate(0.35) opacity(0.62);
-	}
 	:root[data-design='cottage'] .btn-gold {
 		--btn-top: #cf7146;
 		--btn-bottom: #b2552f;
@@ -240,8 +236,13 @@
 		text-shadow: 0 1px 0 rgb(70 15 25 / 0.35);
 	}
 	:root[data-design='cottage'] .btn-sm {
+		padding-inline: 0.6rem;
 		border-radius: 0.9rem;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
+		letter-spacing: -0.01em;
+	}
+	:root[data-design='cottage'] .btn > svg {
+		flex-shrink: 0;
 	}
 	/* disabled: unglazed, bisque-fired clay */
 	:root[data-design='cottage'] .btn:disabled,
