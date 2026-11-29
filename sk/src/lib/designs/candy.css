@@ -1076,3 +1076,11 @@
 		0 4px 0 #f7cfe3,
 		0 14px 26px -10px rgb(214 84 154 / 0.5);
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='candy'] {
+		--chart-secondary: #3fb8a0;
+	}
+}

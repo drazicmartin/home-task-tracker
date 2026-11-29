@@ -1140,3 +1140,11 @@
 	font-weight: 700;
 	box-shadow: 5px 5px 0 #111111;
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='comic'] {
+		--chart-secondary: #1d64d8;
+	}
+}

@@ -176,6 +176,10 @@
 		--backdrop-pattern-size: 180px 180px;
 		--backdrop-pattern-opacity: 0.55;
 
+		/* stats charts (bars: scores, line: completions trend) */
+		--chart-primary: var(--color-gold-400);
+		--chart-secondary: #38bdf8;
+
 		/* the points coin (src/lib/ui/Coin.svelte) */
 		--coin-edge: var(--color-night-950);
 		--coin-rim: #c97a00;

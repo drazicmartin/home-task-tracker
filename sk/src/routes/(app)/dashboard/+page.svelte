@@ -63,7 +63,7 @@
 			<p class="py-8 text-center font-bold text-night-300">{m.dashboard_empty()}</p>
 		{:else}
 			<div class="h-56">
-				<BarChart data={scoreData} x="name" y="total" series={[{ key: 'total', color: '#ffcd38' }]} height={224} />
+				<BarChart data={scoreData} x="name" y="total" series={[{ key: 'total', color: 'var(--chart-primary)' }]} height={224} />
 			</div>
 		{/if}
 	</section>
@@ -78,7 +78,7 @@
 					data={trendData}
 					x="date"
 					y="count"
-					series={[{ key: 'count', color: '#38bdf8', label: m.dashboard_trend_completions() }]}
+					series={[{ key: 'count', color: 'var(--chart-secondary)', label: m.dashboard_trend_completions() }]}
 					height={224}
 				/>
 			</div>

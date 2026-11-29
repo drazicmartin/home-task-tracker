@@ -1318,3 +1318,11 @@
 		0 1px 2px rgb(24 24 27 / 0.05),
 		0 10px 24px -8px rgb(24 24 27 / 0.15);
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='minimal'] {
+		--chart-secondary: #2563eb;
+	}
+}

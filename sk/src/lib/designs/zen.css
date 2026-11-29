@@ -1242,3 +1242,11 @@
 	font-weight: 700;
 	box-shadow: var(--zen-sheets), 0 14px 28px -14px rgb(70 52 28 / 0.5);
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='zen'] {
+		--chart-secondary: #2f4a6b;
+	}
+}

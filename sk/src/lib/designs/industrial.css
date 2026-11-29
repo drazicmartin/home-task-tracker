@@ -1244,3 +1244,11 @@
 		0 3px 0 #0b0806,
 		0 14px 28px -8px rgb(0 0 0 / 0.7);
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='industrial'] {
+		--chart-secondary: #2c6252;
+	}
+}

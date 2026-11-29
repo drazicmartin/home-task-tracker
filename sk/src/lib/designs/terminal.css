@@ -1257,3 +1257,11 @@
 	font-size-adjust: none;
 	text-shadow: none;
 }
+
+/* Stats charts: the bars follow the accent (--color-gold-400), the
+ * completion-trend line takes this design's secondary colour. */
+@layer base {
+	:root[data-design='terminal'] {
+		--chart-secondary: #33ff66;
+	}
+}

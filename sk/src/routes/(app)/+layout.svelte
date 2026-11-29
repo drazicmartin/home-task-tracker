@@ -147,11 +147,11 @@
 							</span>
 						</div>
 						<div class="grid grid-cols-2 gap-2">
-							<a href="/households/{data.activeHousehold.id}/settings" class="btn btn-sm">
+							<a href="/households/{data.activeHousehold.id}/settings" class="btn btn-sm text-center leading-tight whitespace-normal">
 								<Settings class="size-4" strokeWidth={3} />
 								{m.nav_settings()}
 							</a>
-							<a href="/households/new" class="btn btn-sm btn-green">
+							<a href="/households/new" class="btn btn-sm btn-green text-center leading-tight whitespace-normal">
 								<Plus class="size-4" strokeWidth={3.5} />
 								{m.menu_new_household()}
 							</a>
