@@ -373,5 +373,15 @@
 	"meals_error_save": "Couldn't save the dish, try again.",
 	"meals_error_delete": "Couldn't delete the dish.",
 	"meals_error_assign": "Couldn't update the menu, try again.",
-	"meals_error_settings": "Only the household owner can change the meal settings."
+	"meals_error_settings": "Only the household owner can change the meal settings.",
+	"board_split_title": "Split",
+	"board_split_even": "Split evenly",
+	"board_split_more": "Give {name} more",
+	"board_split_less": "Give {name} less",
+	"board_split_hint": "Each + takes from the others, the reward stays the same.",
+	"board_done_toast": "Reward claimed: {details}",
+	"board_error_no_household": "No active household.",
+	"board_error_no_member": "Pick at least one person.",
+	"board_error_split": "The split doesn't add up to the reward, try again.",
+	"board_error_save": "Couldn't save, try again."
 }

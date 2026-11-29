@@ -18,7 +18,9 @@ Stack:
   earned, nothing extra is stored), a bottom tab bar for one-handed use, and
   a podium leaderboard
 - Task board with a recurrence-based "how overdue is this" visual, and a
-  completion dialog that splits points across whoever did it together
+  completion dialog that splits points across whoever did it together —
+  evenly by default, or adjusted per person with +/- (each + takes from the
+  others, so the reward's total never changes; `sk/src/lib/split.ts`)
 - "Skip this round" in the completion dialog for a recurring quest that
   isn't needed this time (everyone ate out, nothing to take out...): no
   points and no history entry, it just restarts the quest's timer

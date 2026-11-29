@@ -1,5 +1,8 @@
 import { fail } from '@sveltejs/kit';
+import { formatPoints } from '$lib/game';
+import * as m from '$lib/paraglide/messages.js';
 import { getOrderedTasksWithScores } from '$lib/scoring';
+import { equalSplit, fromCents, parseSplit, toCents } from '$lib/split';
 import { householdKind } from '$lib/householdKinds';
 import { buildTimelineEvents, getTimelineRecords, householdTimelineDays, type TimelineRecord } from '$lib/timeline';
 import type { Actions, PageServerLoad } from './$types';
@@ -40,35 +43,47 @@ export const actions: Actions = {
 		const score = parseFloat(String(form.get('score') ?? '0'));
 		const userIds = form.getAll('user_ids').map(String);
 		const memberNames = form.getAll('user_names').map(String);
+		// each member's part of the reward, in the same order as user_ids
+		const userScores = form.getAll('user_scores').map(String);
 
 		if (!householdId) {
-			return fail(400, { success: false, message: 'Aucun foyer actif.' });
+			return fail(400, { success: false, message: m.board_error_no_household() });
 		}
 		if (userIds.length === 0) {
-			return fail(400, { success: false, message: 'Sélectionnez au moins une personne.' });
+			return fail(400, { success: false, message: m.board_error_no_member() });
+		}
+		if (!Number.isFinite(score) || score < 0 || new Set(userIds).size !== userIds.length) {
+			return fail(400, { success: false, message: m.board_error_split() });
 		}
 
-		const splitScore = Math.round((score / userIds.length) * 100) / 100;
+		// no split sent (older page still open): even split, as before
+		const scores =
+			userScores.length > 0
+				? parseSplit(userScores, userIds.length, score)
+				: equalSplit(toCents(score), userIds.length).map(fromCents);
+		if (!scores) {
+			return fail(400, { success: false, message: m.board_error_split() });
+		}
 
 		try {
 			await Promise.all(
-				userIds.map((userId) =>
+				userIds.map((userId, i) =>
 					locals.pb.collection('records').create({
 						task: taskId,
 						user: userId,
 						household: householdId,
-						score: splitScore
+						score: scores[i]
 					})
 				)
 			);
 		} catch {
-			return fail(400, { success: false, message: "Impossible d'enregistrer, réessayez." });
+			return fail(400, { success: false, message: m.board_error_save() });
 		}
 
-		return {
-			success: true,
-			message: `${memberNames.join(', ')} gagne ${splitScore} point${splitScore > 1 ? 's' : ''} !`
-		};
+		const details = userIds
+			.map((_, i) => `${memberNames[i] ?? ''} +${formatPoints(scores[i])}`.trim())
+			.join(', ');
+		return { success: true, message: m.board_done_toast({ details }) };
 	},
 
 	// "Skip this round": restarts the quest's timer without awarding points.
