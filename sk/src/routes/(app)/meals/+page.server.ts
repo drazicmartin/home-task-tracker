@@ -3,6 +3,7 @@ import { getLocale } from '$lib/paraglide/runtime';
 import * as m from '$lib/paraglide/messages.js';
 import {
 	addDays,
+	cleanMealNote,
 	householdMealSlots,
 	isDayString,
 	isMealSlot,
@@ -40,14 +41,17 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 				from: week,
 				to: addDays(week, 6)
 			}),
-			fields: 'id,day,slot,meal'
+			fields: 'id,day,slot,meal,note'
 		})
 	]);
 
 	const locale = getLocale();
 	return {
 		meals: meals.map(toMeal).sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' })),
-		plan: plan.map((p) => ({ id: p.id, day: String(p.day), slot: p.slot as MealSlot, meal: String(p.meal) })),
+		plan: plan.map((p) => ({
+			id: p.id, day: String(p.day), slot: p.slot as MealSlot, meal: String(p.meal),
+			note: cleanMealNote(p.note)
+		})),
 		week,
 		today: todayDay,
 		slots,
@@ -56,13 +60,17 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 };
 
 export const actions: Actions = {
-	/** Puts a dish on the menu for one day's lunch or dinner (replacing the previous one). */
+	/**
+	 * Puts a dish on the menu for one day's lunch or dinner (replacing the
+	 * previous one), with an optional specification ("note") for that day.
+	 */
 	assign: async ({ request, locals, cookies }) => {
 		const householdId = cookies.get('active_household');
 		const form = await request.formData();
 		const day = form.get('day');
 		const slot = form.get('slot');
 		const mealId = String(form.get('meal') ?? '');
+		const note = cleanMealNote(form.get('note'));
 
 		if (!householdId) return fail(400, { message: m.meals_error_no_household() });
 		if (!isDayString(day) || !isMealSlot(slot) || !mealId) {
@@ -70,11 +78,11 @@ export const actions: Actions = {
 		}
 
 		try {
-			await setPlannedMeal(locals.pb, householdId, day, slot, mealId);
+			await setPlannedMeal(locals.pb, householdId, day, slot, mealId, note);
 		} catch {
 			return fail(400, { message: m.meals_error_assign() });
 		}
-		return { assigned: { day, slot, meal: mealId } };
+		return { assigned: { day, slot, meal: mealId, note } };
 	},
 
 	/** Empties one day's lunch or dinner. */

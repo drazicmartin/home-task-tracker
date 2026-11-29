@@ -12,7 +12,9 @@
 
 	const locale = getLocale();
 	const backHref = $derived(data.planFor ? `/meals?week=${weekStart(data.planFor.day)}` : '/meals/library');
-	const hidden = $derived<Record<string, string>>(data.planFor ? { day: data.planFor.day, slot: data.planFor.slot } : {});
+	const hidden = $derived<Record<string, string>>(
+		data.planFor ? { day: data.planFor.day, slot: data.planFor.slot, ...(data.planFor.note ? { note: data.planFor.note } : {}) } : {}
+	);
 </script>
 
 <div class="mx-auto flex max-w-md flex-col gap-4">
