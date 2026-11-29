@@ -393,6 +393,7 @@
 	"board_error_no_member": "Sélectionnez au moins une personne.",
 	"board_error_split": "La répartition ne correspond pas à la récompense, réessayez.",
 	"board_error_save": "Impossible d'enregistrer, réessayez.",
+	"board_show_more": "Afficher plus ({shown} sur {total})",
 	"design_label": "Design",
 	"settings_design_hint": "L'apparence de toute l'appli pour tout le foyer. Touchez un design pour l'essayer, puis enregistrez.",
 	"settings_design_save": "Enregistrer le design",

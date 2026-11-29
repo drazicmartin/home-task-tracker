@@ -393,6 +393,7 @@
 	"board_error_no_member": "Pick at least one person.",
 	"board_error_split": "The split doesn't add up to the reward, try again.",
 	"board_error_save": "Couldn't save, try again.",
+	"board_show_more": "Show more ({shown} of {total})",
 	"design_label": "Design",
 	"settings_design_hint": "The look of the whole app for everyone in this household. Tap a design to try it, then save.",
 	"settings_design_save": "Save design",

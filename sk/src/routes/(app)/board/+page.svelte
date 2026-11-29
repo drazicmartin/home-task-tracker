@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { deserialize, enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
+	import { navigating } from '$app/state';
 	import type { SubmitFunction } from '@sveltejs/kit';
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import { Dialog } from 'bits-ui';
 	import { toast } from 'svelte-sonner';
 	import { Check, Flame, Hand, Minus, Pencil, Plus, Scale, SearchX, SkipForward, Sparkles, Swords } from '@lucide/svelte';
@@ -76,6 +79,69 @@
 		}
 	});
 	const visibleTasks = $derived(filterQuests(data.tasks, filters));
+
+	// Only the first quest cards are put on the page; more are added as the
+	// end of the list scrolls into view. A household with hundreds of quests
+	// otherwise builds every card (forms, icons, animations) up front.
+	// Search and filters still run over every quest. The count belongs to the
+	// filters it was reached with, so changing them starts again from the top.
+	const PAGE_SIZE = 20;
+	const RENDER_KEY = 'board-render-limit';
+	const filterKey = $derived(JSON.stringify(filters));
+	let rendered = $state({ key: '', count: PAGE_SIZE });
+	const renderLimit = $derived(rendered.key === filterKey ? rendered.count : PAGE_SIZE);
+	const renderedTasks = $derived(visibleTasks.slice(0, renderLimit));
+	const hasMore = $derived(renderLimit < visibleTasks.length);
+
+	function showMore() {
+		rendered = { key: filterKey, count: renderLimit + PAGE_SIZE };
+		try {
+			sessionStorage.setItem(RENDER_KEY, JSON.stringify(rendered));
+		} catch {
+			// ignore
+		}
+	}
+
+	// Coming back with the browser's back button: put back as many cards as
+	// were shown, so the restored scroll position lands on the same quest.
+	$effect(() => {
+		if (untrack(() => navigating.type) !== 'popstate') return;
+		try {
+			const saved = JSON.parse(sessionStorage.getItem(RENDER_KEY) ?? 'null');
+			if (saved && typeof saved.key === 'string' && Number.isFinite(saved.count)) {
+				rendered = { key: saved.key, count: Math.max(PAGE_SIZE, saved.count) };
+			}
+		} catch {
+			// ignore unreadable / unavailable storage
+		}
+	});
+	// Any change of search/filters/sort forgets the count, so going back to
+	// earlier filters also starts from the first cards. Declared after the
+	// restore above, which it must not undo.
+	$effect(() => {
+		const key = filterKey;
+		untrack(() => {
+			if (rendered.key && rendered.key !== key) rendered = { key: '', count: PAGE_SIZE };
+		});
+	});
+
+	// Watches an element at the end of the list; re-created after every batch
+	// (see the {#key} below) so a screen tall enough to show it again right
+	// away keeps loading until the page can scroll.
+	const loadMoreWhenVisible: Attachment<HTMLElement> = (node) => {
+		if (typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer.disconnect();
+					showMore();
+				}
+			},
+			{ rootMargin: '0px 0px 600px 0px' }
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	};
 
 	// neutral violet tint for on-demand quests, outside the green -> red urgency scale
 	const ON_DEMAND_HUE = 265;
@@ -236,12 +302,12 @@
 
 		<!-- one column on phones; cards need ~340px, so two columns only from md -->
 		<ul class="grid grid-cols-1 gap-3 md:grid-cols-2">
-			{#each visibleTasks as task, i (task.id)}
+			{#each renderedTasks as task, i (task.id)}
 				{@const status = questStatus(task.todoPercentage)}
 				<li
 					class="quest animate-rise"
 					data-status={task.onDemand ? 'onDemand' : status}
-					style="--hue: {task.onDemand ? ON_DEMAND_HUE : urgencyHue(task.todoPercentage)}; animation-delay: {Math.min(i, 12) * 35}ms"
+					style="--hue: {task.onDemand ? ON_DEMAND_HUE : urgencyHue(task.todoPercentage)}; animation-delay: {Math.min(i % PAGE_SIZE, 12) * 35}ms"
 				>
 					<button type="button" class="quest-main" onclick={() => openTask(task)}>
 						<span class="quest-emblem text-outline font-display" aria-hidden="true">
@@ -304,6 +370,16 @@
 				</li>
 			{/each}
 		</ul>
+
+		{#if hasMore}
+			{#key renderLimit}
+				<div class="flex justify-center" {@attach loadMoreWhenVisible}>
+					<button type="button" class="btn btn-sm" onclick={showMore}>
+						{m.board_show_more({ shown: renderLimit, total: visibleTasks.length })}
+					</button>
+				</div>
+			{/key}
+		{/if}
 	{/if}
 </div>
 
