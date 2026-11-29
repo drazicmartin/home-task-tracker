@@ -215,7 +215,7 @@
 </div>
 
 <MealPicker bind:open={pickerOpen} {target} meals={data.meals} {currentMealId} />
-<MealSlotSettings bind:open={settingsOpen} slots={data.slots} isOwner={data.isOwner} />
+<MealSlotSettings bind:open={settingsOpen} slots={data.slots} canEdit={data.canManage} />
 
 <style>
 	.day {
