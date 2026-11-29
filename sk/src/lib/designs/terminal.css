@@ -162,11 +162,15 @@
 	border-color: var(--t-line);
 }
 
-/* A blinking block cursor after every page title. */
+/* Page titles: a touch smaller (long titles share the row with actions),
+ * and a blinking block cursor after them. */
+:root[data-design='terminal'] h1.font-display {
+	font-size-adjust: ex-height 0.5;
+}
 :root[data-design='terminal'] h1.font-display::after {
 	content: '█';
-	margin-left: 0.15em;
-	font-size: 0.8em;
+	margin-left: 0.1em;
+	font-size: 0.7em;
 	animation: term-blink 1.06s steps(1) infinite;
 }
 

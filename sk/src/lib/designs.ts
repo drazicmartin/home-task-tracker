@@ -197,12 +197,12 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 		scheme: 'light',
 		themeColor: '#ffe14d',
 		preview: {
-			background: '#ffe14d',
+			background: 'radial-gradient(circle, rgb(232 32 42 / 0.22) 1.6px, transparent 2px) 0 0 / 10px 10px, #ffe14d',
 			surface: '#ffffff',
 			ink: '#111111',
-			accent: '#e8202a',
-			onAccent: '#ffffff',
-			accent2: '#1d64d8',
+			accent: '#ffe14d',
+			onAccent: '#111111',
+			accent2: '#e8202a',
 			font: "'Bangers', sans-serif",
 			radius: '0.3rem'
 		}
