@@ -2,6 +2,7 @@ import { error, fail, redirect, type Cookies } from '@sveltejs/kit';
 import { nanoid } from 'nanoid';
 import { isDesign } from '$lib/designs';
 import { isHouseholdKind } from '$lib/householdKinds';
+import { canManageHousehold, householdAdmins, isHouseholdOwner, type HouseholdLike } from '$lib/householdRoles';
 import { getAdminClient } from '$lib/server/pbAdmin';
 import { isTimelineDays } from '$lib/timeline';
 import type { Actions, PageServerLoad } from './$types';
@@ -14,6 +15,30 @@ function exitHousehold(cookies: Cookies, householdId: string): never {
 		cookies.delete(ACTIVE_HOUSEHOLD_COOKIE, { path: '/' });
 	}
 	redirect(303, '/board');
+}
+
+/**
+ * Who inherits the household when its owner leaves: the longest-standing
+ * admin, or else the longest-standing other member. `members` must be sorted
+ * by join date. Mirrored in the settings page's leave hint.
+ */
+function pickSuccessor<T extends { user?: unknown; [field: string]: unknown }>(household: HouseholdLike, members: T[], ownerId: string): T | undefined {
+	const admins = householdAdmins(household);
+	const others = members.filter((m) => m.user !== ownerId);
+	return others.find((m) => admins.includes(String(m.user))) ?? others[0];
+}
+
+/** Revokes a (former) member's admin rights. Best effort: a stale grant only matters if they rejoin. */
+async function dropAdmin(householdId: string, userId: string): Promise<void> {
+	try {
+		const admin = await getAdminClient();
+		const household = await admin.collection('households').getOne(householdId, { fields: 'admins' });
+		if (householdAdmins(household).includes(userId)) {
+			await admin.collection('households').update(householdId, { 'admins-': userId });
+		}
+	} catch {
+		// ignore
+	}
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -37,7 +62,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 	return {
 		household,
-		isOwner: household.owner === locals.user!.id,
+		userId: locals.user!.id,
+		isOwner: isHouseholdOwner(household, locals.user!.id),
+		canManage: canManageHousehold(household, locals.user!.id),
+		admins: householdAdmins(household),
 		members: members
 			.map((m) => ({ membershipId: m.id, user: m.expand?.user }))
 			.filter((m): m is { membershipId: string; user: NonNullable<typeof m.user> } => Boolean(m.user)),
@@ -127,6 +155,39 @@ export const actions: Actions = {
 		}
 	},
 
+	/**
+	 * Grant or revoke admin rights. Owner only: the households update rule
+	 * refuses any change to `admins` from anyone else.
+	 */
+	setAdmin: async ({ request, params, locals }) => {
+		const form = await request.formData();
+		const userId = String(form.get('userId') ?? '');
+		const admin = form.get('admin') === 'true';
+
+		let household;
+		try {
+			household = await locals.pb.collection('households').getOne(params.id);
+			// only members can be made admin
+			await locals.pb
+				.collection('household_members')
+				.getFirstListItem(locals.pb.filter('household = {:h} && user = {:u}', { h: params.id, u: userId }));
+		} catch {
+			return fail(404, { action: 'setAdmin', message: 'Membre introuvable.' });
+		}
+		if (!isHouseholdOwner(household, locals.user!.id)) {
+			return fail(403, { action: 'setAdmin', message: 'Seul le propriétaire peut gérer les administrateurs.' });
+		}
+		if (userId === household.owner) {
+			return fail(400, { action: 'setAdmin', message: 'Le propriétaire a déjà tous les droits.' });
+		}
+
+		try {
+			await locals.pb.collection('households').update(params.id, { [admin ? 'admins+' : 'admins-']: userId });
+		} catch {
+			return fail(403, { action: 'setAdmin', message: 'Impossible de modifier les droits de ce membre.' });
+		}
+	},
+
 	removeMember: async ({ request, params, locals, cookies }) => {
 		const form = await request.formData();
 		const membershipId = String(form.get('membershipId') ?? '');
@@ -139,16 +200,21 @@ export const actions: Actions = {
 			return fail(400, { action: 'removeMember', message: 'Impossible de retirer ce membre.' });
 		}
 
+		// a removed admin loses their rights, so they don't get them back if
+		// they rejoin later (superuser: admins can't edit `admins` themselves)
+		await dropAdmin(params.id, membership.user);
+
 		// removing yourself = leaving: this settings page is no longer viewable
 		if (membership.user === locals.user!.id) exitHousehold(cookies, params.id);
 	},
 
 	/**
 	 * Leave the household. A regular member just drops their membership; the
-	 * owner hands ownership over to the longest-standing other member first
-	 * (done with the superuser client, since nobody may set households.owner
-	 * to someone else through the API rules). An owner who is alone has to
-	 * delete the household instead.
+	 * owner hands ownership over first — to the longest-standing admin, or
+	 * failing that the longest-standing other member (done with the superuser
+	 * client, since nobody may set households.owner to someone else through
+	 * the API rules). An owner who is alone has to delete the household
+	 * instead. An admin who leaves loses their admin rights.
 	 */
 	leave: async ({ params, locals, cookies }) => {
 		const userId = locals.user!.id;
@@ -170,7 +236,7 @@ export const actions: Actions = {
 
 		try {
 			if (household.owner === userId) {
-				const successor = members.find((m) => m.user !== userId);
+				const successor = pickSuccessor(household, members, userId);
 				if (!successor) {
 					return fail(400, {
 						action: 'leave',
@@ -178,10 +244,12 @@ export const actions: Actions = {
 					});
 				}
 				const admin = await getAdminClient();
-				await admin.collection('households').update(params.id, { owner: successor.user });
+				// the new owner no longer needs an explicit admin grant
+				await admin.collection('households').update(params.id, { owner: successor.user, 'admins-': successor.user });
 				await admin.collection('household_members').delete(mine.id);
 			} else {
 				await locals.pb.collection('household_members').delete(mine.id);
+				await dropAdmin(params.id, userId);
 			}
 		} catch {
 			return fail(400, { action: 'leave', message: 'Impossible de quitter le foyer, réessayez.' });

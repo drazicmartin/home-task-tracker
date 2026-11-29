@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import { CalendarDays, ChevronLeft, Copy, Crown, DoorOpen, Eye, Link, Paintbrush, Plus, Settings, Skull, Trash, TriangleAlert, Users, X } from '@lucide/svelte';
+	import { CalendarDays, ChevronLeft, Copy, Crown, DoorOpen, Eye, Link, Paintbrush, Plus, Settings, ShieldCheck, ShieldOff, Skull, Trash, TriangleAlert, Users, X } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import DesignPicker from '$lib/DesignPicker.svelte';
 	import { designPreview } from '$lib/designPreview.svelte';
@@ -55,8 +55,12 @@
 		timelineDays = savedTimelineDays;
 	});
 
-	// who inherits the household if the owner leaves (oldest other member)
-	const successor = $derived(data.members.find((member) => member.user.id !== data.household.owner)?.user);
+	// who inherits the household if the owner leaves: oldest admin, else oldest
+	// other member (same choice as the server's leave action)
+	const successor = $derived.by(() => {
+		const others = data.members.filter((member) => member.user.id !== data.household.owner);
+		return (others.find((member) => data.admins.includes(member.user.id)) ?? others[0])?.user;
+	});
 	const canLeave = $derived(!data.isOwner || Boolean(successor));
 </script>
 
@@ -75,11 +79,11 @@
 			<input
 				name="name"
 				value={data.household.name}
-				disabled={!data.isOwner}
+				disabled={!data.canManage}
 				aria-label={m.settings_household_name()}
 				class="input min-w-0 flex-1"
 			/>
-			{#if data.isOwner}
+			{#if data.canManage}
 				<button type="submit" class="btn btn-gold">{m.settings_rename()}</button>
 			{/if}
 		</form>
@@ -92,8 +96,8 @@
 			<p class="alert-error mt-3" role="alert"><TriangleAlert class="size-4 shrink-0" strokeWidth={3} />{form.message}</p>
 		{/if}
 		<form method="post" action="?/changeKind" use:enhance class="mt-3 flex flex-col gap-3">
-			<KindPicker bind:value={kind} disabled={!data.isOwner} />
-			{#if data.isOwner}
+			<KindPicker bind:value={kind} disabled={!data.canManage} />
+			{#if data.canManage}
 				<button type="submit" class="btn btn-gold btn-block" disabled={kind === savedKind}>{m.settings_kind_save()}</button>
 			{/if}
 		</form>
@@ -115,8 +119,8 @@
 				}}
 			class="mt-3 flex flex-col gap-3"
 		>
-			<DesignPicker bind:value={design} disabled={!data.isOwner} />
-			{#if data.isOwner}
+			<DesignPicker bind:value={design} disabled={!data.canManage} />
+			{#if data.canManage}
 				<div class="sticky bottom-[calc(6.5rem_+_env(safe-area-inset-bottom))] z-10 flex flex-col gap-2">
 					{#if design !== savedDesign}
 						<p class="chip chip-gold self-center"><Eye class="size-3" strokeWidth={3} />{m.settings_design_previewing()}</p>
@@ -134,7 +138,7 @@
 			<p class="alert-error mt-3" role="alert"><TriangleAlert class="size-4 shrink-0" strokeWidth={3} />{form.message}</p>
 		{/if}
 		<form method="post" action="?/changeTimelineDays" use:enhance class="mt-3 flex flex-col gap-3">
-			<fieldset class="panel-inset grid grid-cols-5 gap-1 p-1" disabled={!data.isOwner}>
+			<fieldset class="panel-inset grid grid-cols-5 gap-1 p-1" disabled={!data.canManage}>
 				<legend class="sr-only">{m.settings_timeline_heading()}</legend>
 				{#each TIMELINE_DAY_OPTIONS as days (days)}
 					<label class="segment">
@@ -143,7 +147,7 @@
 					</label>
 				{/each}
 			</fieldset>
-			{#if data.isOwner}
+			{#if data.canManage}
 				<button type="submit" class="btn btn-gold btn-block" disabled={timelineDays === savedTimelineDays}>
 					{m.settings_timeline_save()}
 				</button>
@@ -153,10 +157,15 @@
 
 	<section class="panel p-4 sm:p-5">
 		<h2 class="panel-heading"><Users class="size-5" strokeWidth={3} />{m.settings_members()}</h2>
+		{#if data.isOwner}
+			<p class="mt-1.5 text-sm font-bold text-night-200">{m.settings_admin_hint()}</p>
+		{/if}
 		<ul class="mt-3 flex flex-col gap-2">
 			{#each data.members as member (member.membershipId)}
 				{@const isOwner = member.user.id === data.household.owner}
-				<li class="panel-inset flex items-center gap-3 py-2 pr-2 pl-2.5">
+				{@const isAdmin = !isOwner && data.admins.includes(member.user.id)}
+				{@const isMe = member.user.id === data.userId}
+				<li class="panel-inset flex flex-wrap items-center gap-x-3 gap-y-2 py-2 pr-2 pl-2.5">
 					<Avatar name={member.user.name || member.user.email} seed={member.user.id} class="size-10 text-base" />
 					<span class="min-w-0 flex-1">
 						<span class="block truncate font-display text-lg leading-tight text-ink">
@@ -166,24 +175,59 @@
 							<span class="chip chip-gold mt-0.5">
 								<Crown class="size-3" strokeWidth={3} fill="currentColor" />{m.settings_owner_tag()}
 							</span>
+						{:else if isAdmin}
+							<span class="chip mt-0.5">
+								<ShieldCheck class="size-3" strokeWidth={3} />{m.settings_admin_tag()}
+							</span>
 						{/if}
 					</span>
-					{#if !isOwner && data.isOwner}
-						<form
-							method="post"
-							action="?/removeMember"
-							use:enhance={({ cancel }) => {
-								if (!confirm(m.settings_remove_confirm({ name: member.user.name || member.user.email }))) cancel();
-							}}
-						>
-							<input type="hidden" name="membershipId" value={member.membershipId} />
-							<button type="submit" class="btn btn-sm btn-red">{m.settings_remove()}</button>
-						</form>
+					<!-- owner: admin toggle + remove; admin: remove (not the owner, not themself).
+					     Wraps below the name on narrow screens. -->
+					{#if !isOwner && !isMe && data.canManage}
+						<div class="ml-auto flex gap-2">
+							{#if data.isOwner}
+								<form
+									method="post"
+									action="?/setAdmin"
+									use:enhance={() => {
+										// read before update() refreshes `isAdmin`
+										const wasAdmin = isAdmin;
+										const name = member.user.name || member.user.email;
+										return async ({ result, update }) => {
+											await update();
+											if (result.type === 'success') {
+												toast.success(wasAdmin ? m.settings_admin_revoked({ name }) : m.settings_admin_granted({ name }));
+											}
+										};
+									}}
+								>
+									<input type="hidden" name="userId" value={member.user.id} />
+									<input type="hidden" name="admin" value={isAdmin ? 'false' : 'true'} />
+									<button type="submit" class="btn btn-sm {isAdmin ? '' : 'btn-blue'}">
+										{#if isAdmin}
+											<ShieldOff class="size-4" strokeWidth={3} />{m.settings_revoke_admin()}
+										{:else}
+											<ShieldCheck class="size-4" strokeWidth={3} />{m.settings_make_admin()}
+										{/if}
+									</button>
+								</form>
+							{/if}
+							<form
+								method="post"
+								action="?/removeMember"
+								use:enhance={({ cancel }) => {
+									if (!confirm(m.settings_remove_confirm({ name: member.user.name || member.user.email }))) cancel();
+								}}
+							>
+								<input type="hidden" name="membershipId" value={member.membershipId} />
+								<button type="submit" class="btn btn-sm btn-red">{m.settings_remove()}</button>
+							</form>
+						</div>
 					{/if}
 				</li>
 			{/each}
 		</ul>
-		{#if form?.action === 'removeMember' && form?.message}
+		{#if (form?.action === 'removeMember' || form?.action === 'setAdmin') && form?.message}
 			<p class="alert-error mt-3" role="alert"><TriangleAlert class="size-4 shrink-0" strokeWidth={3} />{form.message}</p>
 		{/if}
 	</section>
