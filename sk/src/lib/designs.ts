@@ -1,6 +1,6 @@
 /**
  * Household designs: the visual theme the whole app wears while a household
- * is the active one. Picked by the owner in the household settings and
+ * is the active one. Picked by the owner (or an admin) in the household settings and
  * stored on households.design (pb/pb_migrations/0019_alter_households_add_design.js);
  * an empty / unknown value means "arcade", the original mobile-game look.
  *

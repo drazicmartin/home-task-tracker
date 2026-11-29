@@ -65,8 +65,16 @@ Stack:
   PocketBase, streamed through the app's `/meal-photos` route to members
   of the dish's household only (`sk/src/lib/meals.ts`,
   `pb/pb_migrations/0018_create_meals_and_meal_plan.js`)
-- Leave a household (the owner hands ownership to the next member) or
-  delete it entirely, from the household settings
+- Household admins: the owner can make any member an admin from the
+  household settings. Admins can do what the owner does there — rename the
+  household, change its type, design, timeline length and meal slots, and
+  remove members — but only the owner can name or revoke admins and delete
+  the household. Enforced by the PocketBase API rules
+  (`pb/pb_migrations/0020_alter_households_add_admins.js`,
+  `sk/src/lib/householdRoles.ts`)
+- Leave a household (the owner hands ownership to the longest-standing
+  admin, or else the next member) or delete it entirely, from the household
+  settings
 - "Message the developer" inbox: users send bug reports / ideas from the
   pause menu; accounts listed in `DEVELOPER_EMAILS` see all of them and can
   copy the open ones as a ready-to-paste Claude Code prompt

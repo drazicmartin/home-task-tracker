@@ -12,13 +12,13 @@
 	/**
 	 * Which meals the planner shows on each weekday — a 7 × 2 grid of toggles
 	 * (lunch / dinner), with a few one-tap presets. Stored on the household,
-	 * so only its owner can change it (everyone else sees it read-only).
+	 * so only its owner and admins can change it (everyone else sees it read-only).
 	 */
 	let {
 		open = $bindable(false),
 		slots,
-		isOwner
-	}: { open: boolean; slots: MealSlotSettings; isOwner: boolean } = $props();
+		canEdit
+	}: { open: boolean; slots: MealSlotSettings; canEdit: boolean } = $props();
 
 	const locale = getLocale();
 
@@ -48,7 +48,7 @@
 				<Dialog.Description class="text-sm font-bold text-night-200">{m.meals_settings_hint()}</Dialog.Description>
 			</div>
 
-			{#if !isOwner}
+			{#if !canEdit}
 				<p class="mb-3 flex items-center gap-2 rounded-xl bg-night-950/50 px-3 py-2 text-sm font-bold text-night-200">
 					<Lock class="size-4 shrink-0" strokeWidth={3} />{m.meals_settings_owner_only()}
 				</p>
@@ -74,7 +74,7 @@
 				}}
 				class="flex flex-col gap-4"
 			>
-				<fieldset disabled={!isOwner} class="flex flex-col gap-4">
+				<fieldset disabled={!canEdit} class="flex flex-col gap-4">
 					<div class="flex flex-col gap-1.5">
 						<span class="field-label">{m.meals_settings_presets()}</span>
 						<div class="flex flex-col gap-1.5">
@@ -135,8 +135,8 @@
 				</fieldset>
 
 				<div class="grid grid-cols-[auto_1fr] gap-3">
-					<Dialog.Close type="button" class="btn">{isOwner ? m.board_cancel() : m.close()}</Dialog.Close>
-					{#if isOwner}
+					<Dialog.Close type="button" class="btn">{canEdit ? m.board_cancel() : m.close()}</Dialog.Close>
+					{#if canEdit}
 						<button type="submit" class="btn btn-gold" disabled={!changed || saving}>
 							{#if saving}<LoaderCircle class="size-5 animate-spin" strokeWidth={3} />{:else}<Check
 									class="size-5"

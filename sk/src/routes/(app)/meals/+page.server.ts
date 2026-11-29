@@ -15,6 +15,7 @@ import {
 	type MealSlot,
 	type PlannedMeal
 } from '$lib/meals';
+import { canManageHousehold } from '$lib/householdRoles';
 import { setPlannedMeal } from '$lib/server/mealPlan';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -26,7 +27,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const slots = householdMealSlots(activeHousehold);
 
 	if (!activeHousehold) {
-		return { meals: [], plan: [] as PlannedMeal[], week, today: todayDay, slots, isOwner: false };
+		return { meals: [], plan: [] as PlannedMeal[], week, today: todayDay, slots, canManage: false };
 	}
 
 	const [meals, plan] = await Promise.all([
@@ -54,7 +55,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 		week,
 		today: todayDay,
 		slots,
-		isOwner: activeHousehold.owner === locals.user!.id
+		canManage: canManageHousehold(activeHousehold, locals.user!.id)
 	};
 };
 
@@ -106,7 +107,7 @@ export const actions: Actions = {
 		return { cleared: { day, slot } };
 	},
 
-	/** Which meals are planned on each weekday. Owner only (households update rule). */
+	/** Which meals are planned on each weekday. Owner or admins only (households update rule). */
 	saveSlots: async ({ request, locals, cookies }) => {
 		const householdId = cookies.get('active_household');
 		if (!householdId) return fail(400, { message: m.meals_error_no_household() });
