@@ -425,6 +425,7 @@
 	}
 	:root[data-design='terminal'] input[type='file'].input::file-selector-button {
 		border: 1px solid var(--t-bright);
+		border-radius: 0;
 		background: #000;
 		color: var(--t-bright);
 		font-size: 1.1rem;

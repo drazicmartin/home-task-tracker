@@ -227,7 +227,8 @@
 	}
 	:root[data-design='luxury'] .btn:disabled,
 	:root[data-design='luxury'] .btn[aria-disabled='true'] {
-		filter: saturate(0.35) brightness(0.62);
+		opacity: 0.45;
+		filter: saturate(0.6);
 	}
 	:root[data-design='luxury'] .btn-gold {
 		--btn-edge: #7a5a24;
@@ -264,7 +265,7 @@
 	:root[data-design='luxury'] .btn-sm {
 		border-radius: 1px;
 		font-size: 0.7rem;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.11em;
 	}
 	:root[data-design='luxury'] .btn-icon {
 		border-radius: 1px;
@@ -568,6 +569,11 @@
 		inset 0 0 0 4px rgb(201 164 92 / 0.4),
 		var(--tw-shadow);
 }
+/* kind / category badges coloured inline: muted to jewel tones */
+:root[data-design='luxury'] .text-white[style*='background'] {
+	filter: saturate(0.7) brightness(0.8);
+}
+
 /* The HUD header: gold hairline at its foot */
 :root[data-design='luxury'] body > div header.sticky,
 :root[data-design='luxury'] header.sticky {
@@ -638,10 +644,8 @@
 	filter: none;
 }
 :root[data-design='luxury'] .logo .badge .coin.coin {
-	right: 50%;
-	bottom: -1rem;
-	margin-right: -1.2rem;
 	rotate: -45deg;
+	filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.7));
 }
 :root[data-design='luxury'] .logo .wordmark.wordmark {
 	filter: none;
@@ -868,7 +872,7 @@
 }
 :root[data-design='luxury'] .bubble {
 	border: 1px solid rgb(226 197 132 / 0.75);
-	background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #f3ead7), color-mix(in srgb, var(--c) 70%, #0c0b09));
+	background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 62%, #d8c8a6), color-mix(in srgb, var(--c) 58%, #0c0b09));
 	color: #fffaf0;
 	box-shadow:
 		inset 0 0 0 2px rgb(0 0 0 / 0.25),
@@ -909,7 +913,7 @@
 }
 :root[data-design='luxury'] :is(.legend-icon, .cat-icon, .pill-icon) {
 	border: 1px solid rgb(226 197 132 / 0.6);
-	background: color-mix(in srgb, var(--c) 75%, #0c0b09);
+	background: color-mix(in srgb, var(--c) 62%, #0c0b09);
 	color: #fffaf0;
 }
 
@@ -977,7 +981,7 @@
 :root[data-design='luxury'] .kind-tab .kind-icon {
 	border-radius: 0;
 	border: 1px solid rgb(226 197 132 / 0.6);
-	background: color-mix(in srgb, var(--c) 75%, #0c0b09);
+	background: color-mix(in srgb, var(--c) 62%, #0c0b09);
 }
 
 /* segmented toggles (stats / leaderboard period, settings, meal difficulty) */

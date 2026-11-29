@@ -70,7 +70,7 @@
 			linear-gradient(180deg, #f7efe1, #f0e4cd);
 		--backdrop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg transform='translate(18 18)'%3E%3Cpath d='M-1 3c-3 2-5 5-5 8M1 3c3 1 4 3 5 5' stroke='%238aa37b' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='-5' cy='8' rx='2.4' ry='1.2' transform='rotate(-35 -5 8)' fill='%238aa37b'/%3E%3Cg fill='%23d4949a'%3E%3Ccircle cx='0' cy='-3' r='2.3'/%3E%3Ccircle cx='2.9' cy='-0.9' r='2.3'/%3E%3Ccircle cx='1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-2.9' cy='-0.9' r='2.3'/%3E%3C/g%3E%3Ccircle r='1.5' fill='%23d9a441'/%3E%3C/g%3E%3Cg transform='translate(54 52) scale(.75)'%3E%3Cg fill='%23e0b25a'%3E%3Ccircle cx='0' cy='-3' r='2.3'/%3E%3Ccircle cx='2.9' cy='-0.9' r='2.3'/%3E%3Ccircle cx='1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-1.8' cy='2.4' r='2.3'/%3E%3Ccircle cx='-2.9' cy='-0.9' r='2.3'/%3E%3C/g%3E%3Ccircle r='1.4' fill='%23c8693f'/%3E%3C/g%3E%3Cg fill='%238aa37b'%3E%3Ccircle cx='52' cy='16' r='1.2'/%3E%3Ccircle cx='56' cy='19' r='0.9'/%3E%3Ccircle cx='14' cy='52' r='1.1'/%3E%3C/g%3E%3Ccircle cx='34' cy='36' r='0.9' fill='%23d4949a'/%3E%3C/svg%3E");
 		--backdrop-pattern-size: 72px 72px;
-		--backdrop-pattern-opacity: 0.4;
+		--backdrop-pattern-opacity: 0.5;
 
 		/* Copper rim, honey face: a little farm-shop token. */
 		--coin-edge: #6e3f22;
@@ -243,6 +243,16 @@
 		border-radius: 0.9rem;
 		font-size: 0.95rem;
 	}
+	/* disabled: unglazed, bisque-fired clay */
+	:root[data-design='cottage'] .btn:disabled,
+	:root[data-design='cottage'] .btn[aria-disabled='true'] {
+		--btn-top: #f1e8d8;
+		--btn-bottom: #e7dbc5;
+		--btn-edge: #d2bf9f;
+		--btn-text: #8a745d;
+		filter: none;
+		text-shadow: none;
+	}
 	:root[data-design='cottage'] .btn-icon {
 		border-radius: 0.95rem;
 	}
@@ -409,7 +419,7 @@
 	}
 
 	:root[data-design='cottage'] .shine::after {
-		background: linear-gradient(90deg, transparent, rgb(255 248 230 / 0.45), transparent);
+		background: linear-gradient(90deg, transparent, rgb(255 248 230 / 0.3), transparent);
 	}
 
 	/* Tab bar: a wooden kitchen shelf -------------------------------- */
@@ -521,6 +531,16 @@
 :root[data-design='cottage'] .mix > span,
 :root[data-design='cottage'] .swatch:empty {
 	filter: saturate(0.7) brightness(0.96);
+}
+
+/* inline kind-colour tiles (pause menu, kind picker) */
+:root[data-design='cottage'] .text-white[style*='background'] {
+	filter: saturate(0.72) brightness(0.96);
+}
+
+/* "Danger zone" heading uses a pale rose meant for dark panels */
+:root[data-design='cottage'] .panel-heading.text-rose-300 {
+	color: #a4424f;
 }
 
 /* Logo (login) --------------------------------------------------------- */
@@ -671,7 +691,7 @@
 	border: 1.5px solid hsl(var(--hue) 35% 32%);
 	background:
 		radial-gradient(ellipse 80% 50% at 50% 10%, rgb(255 255 255 / 0.35), transparent 70%),
-		linear-gradient(180deg, hsl(var(--hue) 42% 56%), hsl(var(--hue) 40% 42%));
+		linear-gradient(180deg, hsl(var(--hue) 36% 56%), hsl(var(--hue) 34% 42%));
 	color: #fffdf6;
 	font-weight: 700;
 	text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);

@@ -65,7 +65,7 @@
 		--backdrop:
 			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.9' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3C/filter%3E%3Cg fill='none' stroke='%2324211d' stroke-linecap='round' filter='url(%23b)' opacity='0.075'%3E%3Cpath d='M140 46C118 26 78 24 52 46 26 68 22 112 44 142 66 170 112 176 142 156 168 138 176 104 164 76' stroke-width='15'/%3E%3Cpath d='M164 76C160 66 154 60 150 56' stroke-width='7'/%3E%3C/g%3E%3C/svg%3E")
 				right -70px bottom 90px / 360px 360px no-repeat,
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%2324211d' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cellipse cx='200' cy='200' rx='46' ry='34'/%3E%3Cellipse cx='200' cy='200' rx='70' ry='56'/%3E%3Cellipse cx='200' cy='200' rx='96' ry='80'/%3E%3Cellipse cx='200' cy='200' rx='124' ry='106'/%3E%3Cellipse cx='200' cy='200' rx='154' ry='134'/%3E%3Cellipse cx='200' cy='200' rx='186' ry='164'/%3E%3C/g%3E%3Cellipse cx='200' cy='202' rx='28' ry='19' fill='%236f7d5c' fill-opacity='0.16'/%3E%3Cellipse cx='194' cy='196' rx='18' ry='10' fill='%23fbf8f1' fill-opacity='0.35'/%3E%3C/svg%3E")
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%2324211d' stroke-opacity='0.06' stroke-width='1.1'%3E%3Cellipse cx='200' cy='200' rx='46' ry='34'/%3E%3Cellipse cx='200' cy='200' rx='70' ry='56'/%3E%3Cellipse cx='200' cy='200' rx='96' ry='80'/%3E%3Cellipse cx='200' cy='200' rx='124' ry='106'/%3E%3Cellipse cx='200' cy='200' rx='154' ry='134'/%3E%3Cellipse cx='200' cy='200' rx='186' ry='164'/%3E%3C/g%3E%3Cellipse cx='200' cy='202' rx='28' ry='19' fill='%236f7d5c' fill-opacity='0.16'/%3E%3Cellipse cx='194' cy='196' rx='18' ry='10' fill='%23fbf8f1' fill-opacity='0.35'/%3E%3C/svg%3E")
 				left -230px top 30% / 460px 460px no-repeat,
 			radial-gradient(ellipse 90% 50% at 50% 0%, #f8f4eb, transparent 70%),
 			linear-gradient(180deg, #f4efe4, #efe9dc);
@@ -171,8 +171,8 @@
 		width: 2.2rem;
 		height: 0.75rem;
 		background:
-			linear-gradient(to top right, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) left / 50% 100% no-repeat,
-			linear-gradient(to top left, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) right / 50% 100% no-repeat;
+			linear-gradient(to top left, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) left / 50% 100% no-repeat,
+			linear-gradient(to top right, transparent calc(50% - 0.6px), rgb(36 33 29 / 0.5) 50%, transparent calc(50% + 0.6px)) right / 50% 100% no-repeat;
 	}
 	:root[data-design='zen'] .ribbon::after {
 		left: calc(50% - 2.5px);
@@ -811,8 +811,9 @@
 }
 :root[data-design='zen'] .quest .quest-name {
 	color: var(--zen-sumi);
+	font-size: 1.1rem;
 	font-weight: 700;
-	letter-spacing: 0.01em;
+	letter-spacing: 0;
 }
 :root[data-design='zen'] .quest .meter-fill {
 	--fill: linear-gradient(90deg, hsl(var(--hue) 35% 38% / 0.7), hsl(var(--hue) 40% 30%));
