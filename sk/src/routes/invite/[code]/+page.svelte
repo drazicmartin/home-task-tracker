@@ -27,14 +27,14 @@
 		{/if}
 
 		{#if !data.invite}
-			<h1 class="text-outline font-display text-2xl text-white">{m.invite_not_found_title()}</h1>
+			<h1 class="text-outline font-display text-2xl text-ink">{m.invite_not_found_title()}</h1>
 			<p class="font-bold text-night-200">{m.invite_not_found_body()}</p>
 			<a href="/" class="btn btn-blue">{m.invite_back_home()}</a>
 		{:else if data.invite.expired}
-			<h1 class="text-outline font-display text-2xl text-white">{m.invite_expired_title()}</h1>
+			<h1 class="text-outline font-display text-2xl text-ink">{m.invite_expired_title()}</h1>
 			<p class="font-bold text-night-200">{m.invite_expired_body({ household: data.invite.householdName })}</p>
 		{:else if data.invite.exhausted}
-			<h1 class="text-outline font-display text-2xl text-white">{m.invite_exhausted_title()}</h1>
+			<h1 class="text-outline font-display text-2xl text-ink">{m.invite_exhausted_title()}</h1>
 			<p class="font-bold text-night-200">{m.invite_exhausted_body()}</p>
 		{:else}
 			<span
@@ -42,7 +42,7 @@
 			>
 				<Castle class="size-10" strokeWidth={2.5} />
 			</span>
-			<h1 class="text-outline font-display text-2xl leading-tight text-white">
+			<h1 class="text-outline font-display text-2xl leading-tight text-ink">
 				{m.invite_join_title({ household: data.invite.householdName })}
 			</h1>
 

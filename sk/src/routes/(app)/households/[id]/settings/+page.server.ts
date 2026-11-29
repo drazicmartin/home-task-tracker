@@ -1,5 +1,6 @@
 import { error, fail, redirect, type Cookies } from '@sveltejs/kit';
 import { nanoid } from 'nanoid';
+import { isDesign } from '$lib/designs';
 import { isHouseholdKind } from '$lib/householdKinds';
 import { getAdminClient } from '$lib/server/pbAdmin';
 import { isTimelineDays } from '$lib/timeline';
@@ -71,6 +72,20 @@ export const actions: Actions = {
 			await locals.pb.collection('households').update(params.id, { kind });
 		} catch {
 			return fail(403, { action: 'changeKind', message: 'Impossible de changer le type du foyer.' });
+		}
+	},
+
+	changeDesign: async ({ request, params, locals }) => {
+		const design = (await request.formData()).get('design');
+
+		if (!isDesign(design)) {
+			return fail(400, { action: 'changeDesign', message: 'Design inconnu.' });
+		}
+
+		try {
+			await locals.pb.collection('households').update(params.id, { design });
+		} catch {
+			return fail(403, { action: 'changeDesign', message: 'Impossible de changer le design du foyer.' });
 		}
 	},
 

@@ -153,10 +153,10 @@
 		{:else if selected}
 			<div class="panel-inset mt-2 flex flex-col gap-2 p-3">
 				<div class="flex items-center justify-between gap-2">
-					<span class="font-display text-white first-letter:uppercase">{fmtLong.format(selected.date)}</span>
+					<span class="font-display text-ink first-letter:uppercase">{fmtLong.format(selected.date)}</span>
 					<button
 						type="button"
-						class="grid size-7 place-items-center rounded-full text-night-300 hover:text-white"
+						class="grid size-7 place-items-center rounded-full text-night-300 hover:text-ink"
 						onclick={() => (selectedDay = selectedEvent = null)}
 						aria-label={m.timeline_close()}
 					>
@@ -171,7 +171,7 @@
 								<Icon class="size-4" strokeWidth={2.75} />
 							</span>
 							<span class="flex min-w-0 flex-1 flex-col">
-								<span class="truncate font-extrabold text-white {event.taskName ? '' : 'italic'}">{eventName(event)}</span>
+								<span class="truncate font-extrabold text-ink {event.taskName ? '' : 'italic'}">{eventName(event)}</span>
 								<span class="truncate text-xs font-bold text-night-300">
 									{fmtTime.format(new Date(event.at))} · {event.users.join(', ')}
 								</span>

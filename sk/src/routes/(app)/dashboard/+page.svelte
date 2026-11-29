@@ -99,7 +99,7 @@
 						<div class="flex items-center gap-3">
 							<Avatar name={member.name} seed={member.id} class="size-10 text-base" />
 							<span class="min-w-0 flex-1">
-								<span class="block truncate font-display text-lg leading-tight text-white">{member.name}</span>
+								<span class="block truncate font-display text-lg leading-tight text-ink">{member.name}</span>
 								<span class="text-xs font-extrabold text-night-300">{m.dashboard_categories_quests({ count: member.total })}</span>
 							</span>
 						</div>
@@ -147,7 +147,7 @@
 			</ul>
 
 			{#if compare}
-				<h3 class="mt-4 mb-2 font-display text-white">{m.dashboard_categories_by_type()}</h3>
+				<h3 class="mt-4 mb-2 font-display text-ink">{m.dashboard_categories_by_type()}</h3>
 				<ul class="flex flex-col gap-2.5">
 					{#each data.categories.categories as cat (cat.category)}
 						{@const Icon = CATEGORY_ICONS[cat.category]}
@@ -157,7 +157,7 @@
 								<span class="cat-icon cat-icon-lg" style="--c: {CATEGORY_COLORS[cat.category]}" aria-hidden="true">
 									<Icon class="size-3.5" strokeWidth={3} />
 								</span>
-								<span class="min-w-0 flex-1 truncate font-extrabold text-white">{CATEGORY_LABELS[cat.category]()}</span>
+								<span class="min-w-0 flex-1 truncate font-extrabold text-ink">{CATEGORY_LABELS[cat.category]()}</span>
 								<span class="shrink-0 text-xs font-extrabold text-night-200">
 									{#if leader}
 										<Crown class="inline size-3.5 text-gold-300" strokeWidth={3} />

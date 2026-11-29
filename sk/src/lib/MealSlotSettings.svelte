@@ -108,7 +108,7 @@
 						<tbody>
 							{#each WEEKDAYS as day (day)}
 								<tr>
-									<th scope="row" class="pr-2 text-left font-display text-[1.05rem] font-normal text-white">
+									<th scope="row" class="pr-2 text-left font-display text-[1.05rem] font-normal text-ink">
 										{weekdayName(day, locale)}
 									</th>
 									{#each MEAL_SLOTS as slot (slot)}

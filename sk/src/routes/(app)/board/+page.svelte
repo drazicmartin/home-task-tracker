@@ -320,7 +320,7 @@
 			{#if selectedTask}
 				<div class="flex flex-col items-center gap-3 text-center">
 					<span class="ribbon"><Sparkles class="size-4" strokeWidth={3} />{m.board_dialog_ribbon()}</span>
-					<Dialog.Title class="text-outline font-display text-2xl leading-tight break-words text-white">
+					<Dialog.Title class="text-outline font-display text-2xl leading-tight break-words text-ink">
 						{selectedTask.name}
 					</Dialog.Title>
 				</div>

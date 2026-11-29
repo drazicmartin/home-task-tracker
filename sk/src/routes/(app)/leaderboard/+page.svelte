@@ -38,7 +38,7 @@
 						<Avatar name={entry.name} seed={entry.id} class={i === 0 ? 'size-16 text-2xl' : 'size-13 text-xl'} />
 					</div>
 					<span class="mt-2 flex max-w-full flex-col items-center">
-						<span class="text-outline w-full truncate text-center font-display text-base leading-tight text-white">
+						<span class="text-outline w-full truncate text-center font-display text-base leading-tight text-ink">
 							{entry.name}
 						</span>
 						{#if entry.id === data.user?.id}
@@ -64,7 +64,7 @@
 						<Avatar name={entry.name} seed={entry.id} class="size-10 text-base" />
 						<div class="min-w-0 flex-1">
 							<p class="flex items-center gap-2">
-								<span class="truncate font-display text-lg leading-tight text-white">{entry.name}</span>
+								<span class="truncate font-display text-lg leading-tight text-ink">{entry.name}</span>
 								{#if entry.id === data.user?.id}
 									<span class="chip chip-gold">{m.leaderboard_you()}</span>
 								{/if}

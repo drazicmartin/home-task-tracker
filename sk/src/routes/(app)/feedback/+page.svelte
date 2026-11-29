@@ -99,7 +99,7 @@
 				{#each ['bug', 'idea', 'other'] as const as kind (kind)}
 					{@const Icon = kindIcons[kind]}
 					<label
-						class="panel-inset flex cursor-pointer flex-col items-center gap-1 p-2.5 text-center font-display text-white has-checked:border-gold-400 has-checked:bg-gold-500/15"
+						class="panel-inset flex cursor-pointer flex-col items-center gap-1 p-2.5 text-center font-display text-ink has-checked:border-gold-400 has-checked:bg-gold-500/15"
 					>
 						<input
 							type="radio"

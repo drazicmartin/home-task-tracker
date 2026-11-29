@@ -44,7 +44,7 @@
 			</span>
 			<span class="flex min-w-0 flex-1 flex-col gap-1">
 				<span class="flex items-start justify-between gap-2">
-					<span class="font-display text-[1.05rem] leading-tight text-white">{KIND_LABELS[kind]()}</span>
+					<span class="font-display text-[1.05rem] leading-tight text-ink">{KIND_LABELS[kind]()}</span>
 					{#if value === kind}
 						<span class="grid size-5 shrink-0 place-items-center rounded-md bg-gold-400 text-gold-900" aria-hidden="true">
 							<Check class="size-3.5" strokeWidth={4} />

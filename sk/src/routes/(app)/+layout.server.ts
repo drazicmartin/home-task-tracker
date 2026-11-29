@@ -1,4 +1,6 @@
 import { redirect } from '@sveltejs/kit';
+import { householdDesign } from '$lib/designs';
+import { rememberDesign } from '$lib/server/design';
 import type { LayoutServerLoad } from './$types';
 
 const ACTIVE_HOUSEHOLD_COOKIE = 'active_household';
@@ -30,7 +32,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, url }) => {
 		if (url.pathname !== '/households/new') {
 			redirect(303, '/households/new');
 		}
-		return { households: [], activeHousehold: null, playerPoints: 0 };
+		return { households: [], activeHousehold: null, playerPoints: 0, design: locals.design };
 	}
 
 	const activeHousehold = households.find((h) => h.id === cookieId) ?? households[0];
@@ -41,7 +43,11 @@ export const load: LayoutServerLoad = async ({ locals, cookies, url }) => {
 
 	const playerPoints = activeHousehold.id === cookieId ? cookiePoints : await getPlayerPoints(locals, activeHousehold.id);
 
-	return { households, activeHousehold, playerPoints };
+	const design = locals.designOverride ?? householdDesign(activeHousehold);
+	locals.design = design;
+	rememberDesign(cookies, householdDesign(activeHousehold));
+
+	return { households, activeHousehold, playerPoints, design };
 };
 
 /**

@@ -53,7 +53,7 @@
 					class="size-11 text-lg"
 				/>
 				<span class="flex min-w-0 flex-1 flex-col">
-					<span class="text-outline truncate font-display text-[1.05rem] leading-tight text-white">{playerName}</span>
+					<span class="text-outline truncate font-display text-[1.05rem] leading-tight text-ink">{playerName}</span>
 					{#if data.activeHousehold}
 						<XpBar points={data.playerPoints} class="mt-1 max-w-56" />
 					{/if}
@@ -142,7 +142,7 @@
 								<ActiveKindIcon class="size-5" strokeWidth={2.75} />
 							</span>
 							<span class="min-w-0 flex-1">
-								<span class="block truncate font-display text-xl leading-tight text-white">{data.activeHousehold.name}</span>
+								<span class="block truncate font-display text-xl leading-tight text-ink">{data.activeHousehold.name}</span>
 								<span class="field-label">{KIND_LABELS[activeKind]()}</span>
 							</span>
 						</div>

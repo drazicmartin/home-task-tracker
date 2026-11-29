@@ -2,8 +2,11 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
-	import { CalendarDays, ChevronLeft, Copy, Crown, DoorOpen, Link, Plus, Settings, Skull, Trash, TriangleAlert, Users, X } from '@lucide/svelte';
+	import { CalendarDays, ChevronLeft, Copy, Crown, DoorOpen, Eye, Link, Paintbrush, Plus, Settings, Skull, Trash, TriangleAlert, Users, X } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import DesignPicker from '$lib/DesignPicker.svelte';
+	import { designPreview } from '$lib/designPreview.svelte';
+	import { householdDesign, type Design } from '$lib/designs';
 	import KindPicker from '$lib/KindPicker.svelte';
 	import { householdKind, type HouseholdKind } from '$lib/householdKinds';
 	import { KIND_ICONS } from '$lib/kindUi';
@@ -32,6 +35,19 @@
 		kind = savedKind;
 	});
 	const KindIcon = $derived(KIND_ICONS[kind]);
+
+	const savedDesign = $derived(householdDesign(data.household));
+	let design = $state<Design>('arcade');
+	$effect.pre(() => {
+		design = savedDesign;
+	});
+	// try the picked design on the whole app until it's saved (or the page is left)
+	$effect(() => {
+		designPreview.design = design === savedDesign ? null : design;
+	});
+	$effect(() => () => {
+		designPreview.design = null;
+	});
 
 	const savedTimelineDays = $derived(householdTimelineDays(data.household));
 	let timelineDays = $state(30);
@@ -84,6 +100,34 @@
 	</section>
 
 	<section class="panel p-4 sm:p-5">
+		<h2 class="panel-heading"><Paintbrush class="size-5" strokeWidth={3} />{m.design_label()}</h2>
+		<p class="mt-1.5 text-sm font-bold text-night-200">{m.settings_design_hint()}</p>
+		{#if form?.action === 'changeDesign' && form?.message}
+			<p class="alert-error mt-3" role="alert"><TriangleAlert class="size-4 shrink-0" strokeWidth={3} />{form.message}</p>
+		{/if}
+		<form
+			method="post"
+			action="?/changeDesign"
+			use:enhance={() =>
+				async ({ result, update }) => {
+					await update({ reset: false });
+					if (result.type === 'success') toast.success(m.settings_design_saved());
+				}}
+			class="mt-3 flex flex-col gap-3"
+		>
+			<DesignPicker bind:value={design} disabled={!data.isOwner} />
+			{#if data.isOwner}
+				<div class="sticky bottom-[calc(6.5rem_+_env(safe-area-inset-bottom))] z-10 flex flex-col gap-2">
+					{#if design !== savedDesign}
+						<p class="chip chip-gold self-center"><Eye class="size-3" strokeWidth={3} />{m.settings_design_previewing()}</p>
+					{/if}
+					<button type="submit" class="btn btn-gold btn-block" disabled={design === savedDesign}>{m.settings_design_save()}</button>
+				</div>
+			{/if}
+		</form>
+	</section>
+
+	<section class="panel p-4 sm:p-5">
 		<h2 class="panel-heading"><CalendarDays class="size-5" strokeWidth={3} />{m.settings_timeline_heading()}</h2>
 		<p class="mt-1.5 text-sm font-bold text-night-200">{m.settings_timeline_hint()}</p>
 		{#if form?.action === 'changeTimelineDays' && form?.message}
@@ -115,7 +159,7 @@
 				<li class="panel-inset flex items-center gap-3 py-2 pr-2 pl-2.5">
 					<Avatar name={member.user.name || member.user.email} seed={member.user.id} class="size-10 text-base" />
 					<span class="min-w-0 flex-1">
-						<span class="block truncate font-display text-lg leading-tight text-white">
+						<span class="block truncate font-display text-lg leading-tight text-ink">
 							{member.user.name || member.user.email}
 						</span>
 						{#if isOwner}
@@ -190,7 +234,7 @@
 		{/if}
 
 		<div class="panel-inset mt-3 flex flex-col gap-2 p-3">
-			<p class="font-display text-lg text-white">{m.settings_leave_heading()}</p>
+			<p class="font-display text-lg text-ink">{m.settings_leave_heading()}</p>
 			<p class="text-sm font-bold text-night-200">
 				{#if !data.isOwner}
 					{m.settings_leave_hint()}
@@ -222,7 +266,7 @@
 				}}
 				class="panel-inset mt-3 flex flex-col gap-2 border-dashed border-rose-500/60 p-3"
 			>
-				<p class="font-display text-lg text-white">{m.settings_delete_heading()}</p>
+				<p class="font-display text-lg text-ink">{m.settings_delete_heading()}</p>
 				<p class="text-sm font-bold text-night-200">{m.settings_delete_hint()}</p>
 				<label class="field">
 					<span class="field-label">{m.settings_delete_type_name({ household: data.household.name })}</span>

@@ -1,0 +1,12 @@
+/* One stylesheet per alternative design, see src/lib/designs.ts. The
+ * default "arcade" design is the base styling in src/routes/layout.css. */
+@import './minimal.css';
+@import './luxury.css';
+@import './industrial.css';
+@import './enchanted.css';
+@import './terminal.css';
+@import './cottage.css';
+@import './starship.css';
+@import './candy.css';
+@import './comic.css';
+@import './zen.css';
