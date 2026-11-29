@@ -1047,6 +1047,7 @@
 	background: var(--ench-well);
 	box-shadow: inset 0 0 14px rgb(0 0 0 / 0.35);
 }
+:root[data-design='enchanted'] .planned .planned-action,
 :root[data-design='enchanted'] .planned .planned-clear {
 	border-left: 1px solid var(--ench-hair);
 }

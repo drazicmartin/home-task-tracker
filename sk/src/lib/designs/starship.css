@@ -1108,6 +1108,7 @@
 	color: var(--color-ink);
 	font-weight: 700;
 }
+:root[data-design='starship'] .planned-action,
 :root[data-design='starship'] .planned-clear {
 	border-left: 1px solid rgb(34 211 238 / 0.22);
 }

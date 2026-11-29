@@ -1028,6 +1028,7 @@
 :root[data-design='cottage'] .planned .planned-main:hover {
 	background: rgb(200 105 63 / 0.07);
 }
+:root[data-design='cottage'] .planned .planned-action,
 :root[data-design='cottage'] .planned .planned-clear {
 	border-left: 1.5px dashed var(--ct-tan);
 	color: var(--color-night-300);

@@ -915,6 +915,7 @@
 	font-size: 1.2rem;
 	letter-spacing: 0.035em;
 }
+:root[data-design='comic'] .planned-action,
 :root[data-design='comic'] .planned-clear {
 	border-left: 2.5px solid var(--comic-ink);
 	color: var(--comic-ink);

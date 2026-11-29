@@ -879,6 +879,7 @@
 	font-weight: 700;
 	color: var(--color-ink);
 }
+:root[data-design='candy'] .planned-action,
 :root[data-design='candy'] .planned-clear {
 	border-left: 2px dashed #f3c6dd;
 	color: #b07a9c;

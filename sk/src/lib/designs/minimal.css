@@ -1094,6 +1094,7 @@
 	line-height: 1.3;
 	color: #09090b;
 }
+:root[data-design='minimal'] .slot-row .planned-action,
 :root[data-design='minimal'] .slot-row .planned-clear {
 	border-left: 1px solid var(--mn-line);
 	color: #a1a1aa;

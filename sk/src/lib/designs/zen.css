@@ -1037,6 +1037,7 @@
 	color: var(--zen-sumi);
 	font-weight: 700;
 }
+:root[data-design='zen'] .planned .planned-action,
 :root[data-design='zen'] .planned .planned-clear {
 	border-left: 1px solid var(--zen-line);
 	color: var(--color-night-400);
