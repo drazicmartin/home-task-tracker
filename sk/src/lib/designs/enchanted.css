@@ -586,6 +586,32 @@
 :root[data-design='enchanted'] h1.font-display {
 	letter-spacing: 0;
 }
+/* Cinzel is wide: screen titles and truncated list titles a size down */
+:root[data-design='enchanted'] h1.font-display.truncate {
+	font-size: 1.5rem;
+}
+@media (min-width: 640px) {
+	:root[data-design='enchanted'] h1.font-display.truncate {
+		font-size: 2rem;
+	}
+}
+:root[data-design='enchanted'] .font-display.truncate.text-lg {
+	font-size: 1rem;
+}
+/* Numbers (points, coins, ranks) in Alegreya: Cinzel's "1" reads as an "I" */
+:root[data-design='enchanted'] .font-display.text-gold-200,
+:root[data-design='enchanted'] .counter,
+:root[data-design='enchanted'] .stat .stat-value,
+:root[data-design='enchanted'] .slot .step,
+:root[data-design='enchanted'] .slot .step .font-display,
+:root[data-design='enchanted'] .rank.font-display,
+:root[data-design='enchanted'] .avatar .avatar-level,
+:root[data-design='enchanted'] .burst .points {
+	font-family: var(--font-sans);
+	font-weight: 800;
+	font-variant-numeric: lining-nums tabular-nums;
+	letter-spacing: 0;
+}
 
 /* HUD header: a night sky ledge with a gilded rim */
 :root[data-design='enchanted'] header.sticky {

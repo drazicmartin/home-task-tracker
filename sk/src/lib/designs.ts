@@ -171,12 +171,12 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 		preview: {
 			background: 'linear-gradient(180deg, #0a1630, #03070f)',
 			surface: '#0b1a33',
-			ink: '#d8f3ff',
+			ink: '#e8f8ff',
 			accent: '#22d3ee',
 			onAccent: '#031321',
 			accent2: '#f472b6',
 			font: "'Orbitron Variable', sans-serif",
-			radius: '0.2rem'
+			radius: '0.15rem'
 		}
 	},
 	candy: {
