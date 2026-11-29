@@ -2,6 +2,8 @@
 	import { Check } from '@lucide/svelte';
 	import { DESIGN_META, DESIGNS, type Design } from '$lib/designs';
 	import { DESIGN_DESCRIPTIONS, DESIGN_LABELS } from '$lib/designUi';
+	import '$lib/designs/pickerFonts';
+	import { DESIGN_STYLESHEETS } from '$lib/designs/stylesheets';
 
 	/**
 	 * Radio cards to pick a household design. Each card is a small swatch of
@@ -17,6 +19,13 @@
 		disabled = false
 	}: { value?: Design; name?: string; disabled?: boolean } = $props();
 </script>
+
+<!-- fetch every design's stylesheet in the background, so trying one on is instant -->
+<svelte:head>
+	{#each DESIGNS as design (design)}
+		{#if DESIGN_STYLESHEETS[design]}<link rel="prefetch" as="style" href={DESIGN_STYLESHEETS[design]} />{/if}
+	{/each}
+</svelte:head>
 
 <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup">
 	{#each DESIGNS as design (design)}

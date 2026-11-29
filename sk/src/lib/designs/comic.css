@@ -1,3 +1,11 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/bangers/latin-400.css';
+@import '@fontsource/bangers/latin-ext-400.css';
+@import '@fontsource/comic-neue/latin-400.css';
+@import '@fontsource/comic-neue/latin-700.css';
+
 /*
  * Design "comic" — a Silver Age / Pop-Art comic book page.
  *

@@ -1,3 +1,9 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource-variable/orbitron';
+@import '@fontsource-variable/exo-2';
+
 /*
  * Design "starship": the bridge of a starship. A holographic HUD over deep
  * space: blueprint grid backdrop, translucent glass consoles with chamfered

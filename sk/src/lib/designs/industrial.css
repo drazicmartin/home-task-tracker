@@ -1,3 +1,12 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/rye/latin-400.css';
+@import '@fontsource/rye/latin-ext-400.css';
+@import '@fontsource-variable/bitter';
+@import '@fontsource/special-elite/latin-400.css';
+@import '@fontsource/special-elite/latin-ext-400.css';
+
 /*
  * Design "industrial" — the age of steam, 1850-1900.
  *

@@ -1,3 +1,10 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource/vt323/latin-400.css';
+@import '@fontsource/vt323/latin-ext-400.css';
+@import '@fontsource-variable/jetbrains-mono';
+
 /*
  * Design "terminal" — a 1980s green-phosphor CRT terminal (see src/lib/designs.ts).
  *

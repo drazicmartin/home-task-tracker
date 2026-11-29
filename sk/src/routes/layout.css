@@ -1,9 +1,4 @@
 @import 'tailwindcss';
-/* Alternative household designs, each scoped to <html data-design="...">
- * (src/lib/designs.ts) — every selector in them is prefixed with
- * [data-design='<id>'], so they win over the defaults below by specificity,
- * not by source order. */
-@import '../lib/designs/index.css';
 
 /*
  * HTT game theme.

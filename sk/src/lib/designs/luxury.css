@@ -1,3 +1,9 @@
+/* Loaded on its own, only while this design is active (src/lib/designs/stylesheets.ts):
+ * same cascade layer order as the main stylesheet, then the design's fonts. */
+@layer theme, base, components, utilities;
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/montserrat';
+
 /*
  * Design "luxury" — Luxe. A grand-hotel / haute-maison look: black lacquer
  * and espresso surfaces, brushed champagne-gold hairlines and double-rule

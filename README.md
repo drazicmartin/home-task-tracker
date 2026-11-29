@@ -41,10 +41,10 @@ Stack:
   household in its settings — the original "Arcade" mobile-game look, or
   Minimal, Luxe, Industrial (age of steam), Enchanted, Terminal (green CRT),
   Cottage, Starship, Candy, Comic and Zen. Tapping a design previews it live
-  on the whole app before saving. Each design is one stylesheet in
-  `sk/src/lib/designs/` that re-skins the shared tokens and component
-  classes under `<html data-design="...">`, rendered server-side so there's
-  no flash (`sk/src/lib/designs.ts`,
+  on the whole app before saving. Each design is one stylesheet (with its
+  own fonts) in `sk/src/lib/designs/` that re-skins the shared tokens and
+  component classes under `<html data-design="...">`; only the active
+  design's stylesheet is loaded, linked server-side so there's no flash (`sk/src/lib/designs.ts`,
   `pb/pb_migrations/0019_alter_households_add_design.js`). The login screen
   remembers the last design used on the device
 - Built-in quest catalogues (dishes, vacuuming, cat litter... / water, sleep,
