@@ -111,16 +111,16 @@ export const DESIGN_META: Record<Design, DesignMeta> = {
 	},
 	industrial: {
 		scheme: 'dark',
-		themeColor: '#2a2219',
+		themeColor: '#2f2822',
 		preview: {
-			background: 'linear-gradient(180deg, #3b3025, #1d1712)',
+			background: 'linear-gradient(180deg, #3b3129, #1b1612)',
 			surface: '#e8dcc0',
-			ink: '#2b2116',
-			accent: '#b5813c',
-			onAccent: '#1d1712',
+			ink: '#20170d',
+			accent: '#d6a24a',
+			onAccent: '#24170a',
 			accent2: '#8c4a2f',
 			font: "'Rye', serif",
-			radius: '0.25rem'
+			radius: '6px'
 		}
 	},
 	enchanted: {
