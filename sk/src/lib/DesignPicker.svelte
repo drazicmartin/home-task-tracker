@@ -109,7 +109,8 @@
 		background: var(--accent);
 		color: var(--on-accent);
 		font-family: var(--font);
-		font-size: 0.85rem;
+		/* some display fonts are very wide (Cinzel, Orbitron) */
+		font-size: 0.72rem;
 		line-height: 1.1;
 		text-align: center;
 		text-overflow: ellipsis;

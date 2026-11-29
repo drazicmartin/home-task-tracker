@@ -241,8 +241,10 @@
 		font-size: 0.9rem;
 		letter-spacing: -0.01em;
 	}
-	:root[data-design='cottage'] .btn > svg {
-		flex-shrink: 0;
+	@media (min-width: 360px) {
+		:root[data-design='cottage'] .btn > svg {
+			flex-shrink: 0;
+		}
 	}
 	/* disabled: unglazed, bisque-fired clay */
 	:root[data-design='cottage'] .btn:disabled,
