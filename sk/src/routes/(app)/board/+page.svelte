@@ -8,6 +8,7 @@
 	import { Dialog } from 'bits-ui';
 	import { toast } from 'svelte-sonner';
 	import { Check, Flame, Hand, Minus, Pencil, Plus, Scale, SearchX, SkipForward, Sparkles, Swords } from '@lucide/svelte';
+	import DailyGoal from '$lib/DailyGoal.svelte';
 	import QuestFilterBar from '$lib/QuestFilterBar.svelte';
 	import QuestTimeline from '$lib/QuestTimeline.svelte';
 	import { emptyFilters, filterQuests, isFiltering, type QuestFilters } from '$lib/questFilters';
@@ -269,6 +270,16 @@
 			</a>
 		{/snippet}
 	</PageHeader>
+
+	{#if data.goal}
+		<DailyGoal
+			goal={data.goal}
+			members={data.members}
+			cyclePoints={data.cyclePoints}
+			recentPoints={data.recentPoints}
+			userId={data.user?.id}
+		/>
+	{/if}
 
 	{#if data.tasks.length > 0 || data.timeline.length > 0}
 		<QuestTimeline events={data.timeline} days={data.timelineDays} />

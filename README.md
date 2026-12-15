@@ -21,6 +21,14 @@ Stack:
   completion dialog that splits points across whoever did it together —
   evenly by default, or adjusted per person with +/- (each + takes from the
   others, so the reward's total never changes; `sk/src/lib/split.ts`)
+- Daily goal on the quest board: how many points each member should earn
+  per day so that, over one cycle, every recurring quest gets done as often
+  as planned. Each quest adds score × frequency ÷ its period (in days) to the
+  household's daily load, which is split evenly between members; the cycle
+  is the board's longest recurrence (a week, a month...), so its total is
+  what "everything planned, done" adds up to. Each member's points today and
+  over the last cycle are shown against it; on-demand quests aren't part of
+  the plan (`sk/src/lib/dailyGoal.ts`)
 - "Skip this round" in the completion dialog for a recurring quest that
   isn't needed this time (everyone ate out, nothing to take out...): no
   points and no history entry, it just restarts the quest's timer

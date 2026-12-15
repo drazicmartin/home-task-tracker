@@ -4,25 +4,51 @@ import * as m from '$lib/paraglide/messages.js';
 import { getOrderedTasksWithScores } from '$lib/scoring';
 import { equalSplit, fromCents, parseSplit, toCents } from '$lib/split';
 import { householdKind } from '$lib/householdKinds';
+import { cycleStartDay, dailyGoal } from '$lib/dailyGoal';
 import { buildTimelineEvents, getTimelineRecords, householdTimelineDays, type TimelineRecord } from '$lib/timeline';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
 	const { activeHousehold } = await parent();
 	if (!activeHousehold) {
-		return { tasks: [], members: [], timeline: [], timelineDays: householdTimelineDays(null) };
+		return {
+			tasks: [],
+			members: [],
+			timeline: [],
+			timelineDays: householdTimelineDays(null),
+			goal: null,
+			cyclePoints: {},
+			recentPoints: []
+		};
 	}
 
 	const timelineDays = householdTimelineDays(activeHousehold);
-	const [tasks, memberships, timelineRecords] = await Promise.all([
-		getOrderedTasksWithScores(locals.pb, activeHousehold.id),
+	const tasksPromise = getOrderedTasksWithScores(locals.pb, activeHousehold.id);
+	const [tasks, memberships, timelineRecords, cycleRows] = await Promise.all([
+		tasksPromise,
 		locals.pb.collection('household_members').getFullList({
 			filter: locals.pb.filter('household = {:h}', { h: activeHousehold.id }),
 			expand: 'user',
 			sort: 'created'
 		}),
 		// the timeline is a nice-to-have: never let it break the board
-		getTimelineRecords(locals.pb, activeHousehold.id, timelineDays).catch((): TimelineRecord[] => [])
+		getTimelineRecords(locals.pb, activeHousehold.id, timelineDays).catch((): TimelineRecord[] => []),
+		// points per member per day over the daily goal's cycle, which depends
+		// on the quests: chained on them, alongside the other requests
+		tasksPromise
+			.then((tasks) => {
+				const cycleDays = dailyGoal(tasks, 1)?.cycleDays;
+				if (!cycleDays) return [];
+				return locals.pb.collection('daily_points').getFullList({
+					filter: locals.pb.filter('household = {:h} && day >= {:since}', {
+						h: activeHousehold.id,
+						since: cycleStartDay(cycleDays)
+					}),
+					fields: 'user,points'
+				});
+			})
+			// a nice-to-have too: the goal still shows without the progress
+			.catch(() => [])
 	]);
 
 	const members = memberships
@@ -32,7 +58,19 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 	const userNames = new Map(members.map((u) => [u.id, u.name || u.email]));
 	const timeline = buildTimelineEvents(timelineRecords, tasks, userNames, householdKind(activeHousehold));
 
-	return { tasks, members, timeline, timelineDays };
+	const goal = dailyGoal(tasks, members.length);
+	const cyclePoints: Record<string, number> = {};
+	for (const row of cycleRows) {
+		cyclePoints[row.user] = Math.round(((cyclePoints[row.user] ?? 0) + (Number(row.points) || 0)) * 100) / 100;
+	}
+	// "today" is the viewer's local day, which only the browser knows: send
+	// the last two days of completions and let the page add up today's
+	const recentSince = Date.now() - 2 * 24 * 60 * 60 * 1000;
+	const recentPoints = timelineRecords
+		.filter((r) => Date.parse(r.created) >= recentSince)
+		.map((r) => ({ user: r.user, score: r.score, at: r.created }));
+
+	return { tasks, members, timeline, timelineDays, goal, cyclePoints, recentPoints };
 };
 
 export const actions: Actions = {

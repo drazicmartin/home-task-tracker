@@ -429,5 +429,15 @@
 	"design_comic": "Comic",
 	"design_comic_desc": "POW! Bold ink outlines, halftone dots and speech-bubble panels.",
 	"design_zen": "Zen",
-	"design_zen_desc": "Rice paper, ink brush and a red seal. Calm, balanced, unhurried."
+	"design_zen_desc": "Rice paper, ink brush and a red seal. Calm, balanced, unhurried.",
+	"goal_heading": "Daily goal",
+	"goal_per_day": "{points} pts per day each",
+	"goal_explain": "To get every planned quest done as often as planned: {total} pts per household every {days} days, {each} pts each.",
+	"goal_explain_daily": "To get every planned quest done as often as planned: {total} pts per household per day.",
+	"goal_today": "Today",
+	"goal_cycle": "Last {days} days",
+	"goal_progress": "{done} / {goal}",
+	"goal_reached": "Goal reached",
+	"goal_today_aria": "{name}: {done} of {goal} points today",
+	"goal_cycle_aria": "{name}: {done} of {goal} points over the last {days} days"
 }
