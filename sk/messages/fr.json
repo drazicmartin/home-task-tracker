@@ -429,5 +429,15 @@
 	"design_comic": "BD",
 	"design_comic_desc": "BAM ! Contours encrés, trame de points et cases en bulles.",
 	"design_zen": "Zen",
-	"design_zen_desc": "Papier de riz, pinceau à l'encre et sceau rouge. Calme, équilibré, sans hâte."
+	"design_zen_desc": "Papier de riz, pinceau à l'encre et sceau rouge. Calme, équilibré, sans hâte.",
+	"goal_heading": "Objectif du jour",
+	"goal_per_day": "{points} pts par jour chacun",
+	"goal_explain": "Pour faire chaque quête prévue aussi souvent que planifié : {total} pts pour le foyer tous les {days} jours, soit {each} pts chacun.",
+	"goal_explain_daily": "Pour faire chaque quête prévue aussi souvent que planifié : {total} pts pour le foyer par jour.",
+	"goal_today": "Aujourd'hui",
+	"goal_cycle": "{days} derniers jours",
+	"goal_progress": "{done} / {goal}",
+	"goal_reached": "Objectif atteint",
+	"goal_today_aria": "{name} : {done} points sur {goal} aujourd'hui",
+	"goal_cycle_aria": "{name} : {done} points sur {goal} ces {days} derniers jours"
 }

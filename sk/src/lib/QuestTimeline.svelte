@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { CalendarDays, X } from '@lucide/svelte';
+	import { slide } from 'svelte/transition';
+	import { saveFold } from '$lib/boardFolds';
+	import FoldHeader from '$lib/ui/FoldHeader.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { CATEGORY_COLORS, TASK_CATEGORIES, type TaskCategory } from '$lib/questCategories';
@@ -8,7 +11,22 @@
 	import { formatPoints } from '$lib/game';
 	import Coin from '$lib/ui/Coin.svelte';
 
-	let { events, days: dayCount }: { events: TimelineEvent[]; days: number } = $props();
+	let {
+		events,
+		days: dayCount,
+		folded: initiallyFolded = false
+	}: {
+		events: TimelineEvent[];
+		days: number;
+		/** folded down to the title row (remembered per device, see boardFolds.ts) */
+		folded?: boolean;
+	} = $props();
+
+	let folded = $derived(initiallyFolded);
+	function toggle() {
+		folded = !folded;
+		saveFold('timeline', folded);
+	}
 
 	/** Bubbles drawn per day before collapsing the rest into "+N". */
 	const MAX_PER_DAY = 3;
@@ -82,130 +100,141 @@
 	const showMonth = (day: Day, i: number) => i === 0 || day.date.getDate() === 1;
 </script>
 
-<section class="panel p-3 sm:p-4">
-	<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-		<h2 class="panel-heading"><CalendarDays class="size-5" strokeWidth={3} />{m.timeline_title({ days: dayCount })}</h2>
-		{#if events.length > 0}
-			<span class="flex items-center gap-1 text-xs font-extrabold text-night-200">
-				{m.timeline_summary({ count: events.length })} · <Coin class="size-4" />{totalPoints}
-			</span>
-		{/if}
-	</div>
+<section class="panel p-3 sm:p-4" aria-label={m.timeline_title({ days: dayCount })}>
+	<FoldHeader
+		icon={CalendarDays}
+		title={m.timeline_title({ days: dayCount })}
+		{folded}
+		controls="timeline-body"
+		ontoggle={toggle}
+	>
+		{#snippet summary()}
+			{#if events.length > 0}
+				<span class="flex items-center gap-1 text-xs font-extrabold text-night-200">
+					{m.timeline_summary({ count: events.length })} · <Coin class="size-4" />{totalPoints}
+				</span>
+			{/if}
+		{/snippet}
+	</FoldHeader>
 
-	{#if !mounted}
-		<div class="track-placeholder" aria-hidden="true"></div>
-	{:else}
-		<div class="scroller" bind:this={scroller}>
-			<ol class="track" aria-label={m.timeline_title({ days: dayCount })}>
-				{#each days as day, i (day.key)}
-					{@const hidden = day.events.length - MAX_PER_DAY}
-					<li class="day" data-today={day.isToday} data-weekend={day.isWeekend} data-selected={selectedDay === day.key}>
-						<span class="day-month" aria-hidden="true">{showMonth(day, i) ? fmtMonth.format(day.date) : ''}</span>
-						<div class="day-events">
-							{#if day.events.length === 0}
-								<span class="tick" aria-hidden="true"></span>
-							{:else}
-								{#each day.events.slice(0, hidden > 0 ? MAX_PER_DAY - 1 : MAX_PER_DAY) as event (event.id)}
-									{@const Icon = ICONS[event.category]}
-									<button
-										type="button"
-										class="bubble"
-										style="--c: {CATEGORY_COLORS[event.category]}"
-										data-dim={focus !== null && focus !== event.category}
-										data-active={selectedEvent === event.id}
-										onclick={() => select(day, event.id)}
-										aria-label={m.timeline_event_aria({
-											name: eventName(event),
-											users: event.users.join(', '),
-											date: fmtLong.format(new Date(event.at))
-										})}
-										title={eventName(event)}
-									>
-										<Icon class="size-4" strokeWidth={2.75} />
-										{#if event.users.length > 1}
-											<span class="bubble-count" aria-hidden="true">{event.users.length}</span>
+	{#if !folded}
+		<div id="timeline-body" transition:slide={{ duration: 200 }}>
+			{#if !mounted}
+				<div class="track-placeholder" aria-hidden="true"></div>
+			{:else}
+				<div class="scroller" bind:this={scroller}>
+					<ol class="track" aria-label={m.timeline_title({ days: dayCount })}>
+						{#each days as day, i (day.key)}
+							{@const hidden = day.events.length - MAX_PER_DAY}
+							<li class="day" data-today={day.isToday} data-weekend={day.isWeekend} data-selected={selectedDay === day.key}>
+								<span class="day-month" aria-hidden="true">{showMonth(day, i) ? fmtMonth.format(day.date) : ''}</span>
+								<div class="day-events">
+									{#if day.events.length === 0}
+										<span class="tick" aria-hidden="true"></span>
+									{:else}
+										{#each day.events.slice(0, hidden > 0 ? MAX_PER_DAY - 1 : MAX_PER_DAY) as event (event.id)}
+											{@const Icon = ICONS[event.category]}
+											<button
+												type="button"
+												class="bubble"
+												style="--c: {CATEGORY_COLORS[event.category]}"
+												data-dim={focus !== null && focus !== event.category}
+												data-active={selectedEvent === event.id}
+												onclick={() => select(day, event.id)}
+												aria-label={m.timeline_event_aria({
+													name: eventName(event),
+													users: event.users.join(', '),
+													date: fmtLong.format(new Date(event.at))
+												})}
+												title={eventName(event)}
+											>
+												<Icon class="size-4" strokeWidth={2.75} />
+												{#if event.users.length > 1}
+													<span class="bubble-count" aria-hidden="true">{event.users.length}</span>
+												{/if}
+											</button>
+										{/each}
+										{#if hidden > 0}
+											<button
+												type="button"
+												class="bubble bubble-more"
+												onclick={() => select(day, null)}
+												aria-label={m.timeline_more({ count: hidden + 1 })}
+											>
+												+{hidden + 1}
+											</button>
 										{/if}
-									</button>
-								{/each}
-								{#if hidden > 0}
-									<button
-										type="button"
-										class="bubble bubble-more"
-										onclick={() => select(day, null)}
-										aria-label={m.timeline_more({ count: hidden + 1 })}
-									>
-										+{hidden + 1}
-									</button>
-								{/if}
-							{/if}
-						</div>
-						<span class="day-label">
-							<span class="day-weekday">{fmtWeekday.format(day.date)}</span>
-							<span class="day-number">{day.date.getDate()}</span>
-						</span>
-					</li>
-				{/each}
-			</ol>
-		</div>
-
-		{#if events.length === 0}
-			<p class="mt-2 text-center text-sm font-bold text-night-300">{m.timeline_empty({ days: dayCount })}</p>
-		{:else if selected}
-			<div class="panel-inset mt-2 flex flex-col gap-2 p-3">
-				<div class="flex items-center justify-between gap-2">
-					<span class="font-display text-ink first-letter:uppercase">{fmtLong.format(selected.date)}</span>
-					<button
-						type="button"
-						class="grid size-7 place-items-center rounded-full text-night-300 hover:text-ink"
-						onclick={() => (selectedDay = selectedEvent = null)}
-						aria-label={m.timeline_close()}
-					>
-						<X class="size-4" strokeWidth={3.5} />
-					</button>
-				</div>
-				<ul class="flex flex-col gap-1.5">
-					{#each selected.events as event (event.id)}
-						{@const Icon = ICONS[event.category]}
-						<li class="detail" data-active={selectedEvent === event.id}>
-							<span class="bubble bubble-static" style="--c: {CATEGORY_COLORS[event.category]}" aria-hidden="true">
-								<Icon class="size-4" strokeWidth={2.75} />
-							</span>
-							<span class="flex min-w-0 flex-1 flex-col">
-								<span class="truncate font-extrabold text-ink {event.taskName ? '' : 'italic'}">{eventName(event)}</span>
-								<span class="truncate text-xs font-bold text-night-300">
-									{fmtTime.format(new Date(event.at))} · {event.users.join(', ')}
+									{/if}
+								</div>
+								<span class="day-label">
+									<span class="day-weekday">{fmtWeekday.format(day.date)}</span>
+									<span class="day-number">{day.date.getDate()}</span>
 								</span>
-							</span>
-							<span class="flex shrink-0 items-center gap-1 font-display text-gold-200">
-								<Coin class="size-5" />{formatPoints(event.points)}
-							</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{:else}
-			<p class="mt-1 text-center text-xs font-bold text-night-300">{m.timeline_hint()}</p>
-		{/if}
+							</li>
+						{/each}
+					</ol>
+				</div>
 
-		{#if legend.length > 0}
-			<div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={m.timeline_legend()}>
-				{#each legend as { category, count } (category)}
-					{@const Icon = ICONS[category]}
-					<button
-						type="button"
-						class="legend"
-						style="--c: {CATEGORY_COLORS[category]}"
-						aria-pressed={focus === category}
-						data-dim={focus !== null && focus !== category}
-						onclick={() => (focus = focus === category ? null : category)}
-					>
-						<span class="legend-icon" aria-hidden="true"><Icon class="size-3" strokeWidth={3} /></span>
-						{LABELS[category]()}
-						<span class="opacity-70">{count}</span>
-					</button>
-				{/each}
-			</div>
-		{/if}
+				{#if events.length === 0}
+					<p class="mt-2 text-center text-sm font-bold text-night-300">{m.timeline_empty({ days: dayCount })}</p>
+				{:else if selected}
+					<div class="panel-inset mt-2 flex flex-col gap-2 p-3">
+						<div class="flex items-center justify-between gap-2">
+							<span class="font-display text-ink first-letter:uppercase">{fmtLong.format(selected.date)}</span>
+							<button
+								type="button"
+								class="grid size-7 place-items-center rounded-full text-night-300 hover:text-ink"
+								onclick={() => (selectedDay = selectedEvent = null)}
+								aria-label={m.timeline_close()}
+							>
+								<X class="size-4" strokeWidth={3.5} />
+							</button>
+						</div>
+						<ul class="flex flex-col gap-1.5">
+							{#each selected.events as event (event.id)}
+								{@const Icon = ICONS[event.category]}
+								<li class="detail" data-active={selectedEvent === event.id}>
+									<span class="bubble bubble-static" style="--c: {CATEGORY_COLORS[event.category]}" aria-hidden="true">
+										<Icon class="size-4" strokeWidth={2.75} />
+									</span>
+									<span class="flex min-w-0 flex-1 flex-col">
+										<span class="truncate font-extrabold text-ink {event.taskName ? '' : 'italic'}">{eventName(event)}</span>
+										<span class="truncate text-xs font-bold text-night-300">
+											{fmtTime.format(new Date(event.at))} · {event.users.join(', ')}
+										</span>
+									</span>
+									<span class="flex shrink-0 items-center gap-1 font-display text-gold-200">
+										<Coin class="size-5" />{formatPoints(event.points)}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{:else}
+					<p class="mt-1 text-center text-xs font-bold text-night-300">{m.timeline_hint()}</p>
+				{/if}
+
+				{#if legend.length > 0}
+					<div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={m.timeline_legend()}>
+						{#each legend as { category, count } (category)}
+							{@const Icon = ICONS[category]}
+							<button
+								type="button"
+								class="legend"
+								style="--c: {CATEGORY_COLORS[category]}"
+								aria-pressed={focus === category}
+								data-dim={focus !== null && focus !== category}
+								onclick={() => (focus = focus === category ? null : category)}
+							>
+								<span class="legend-icon" aria-hidden="true"><Icon class="size-3" strokeWidth={3} /></span>
+								{LABELS[category]()}
+								<span class="opacity-70">{count}</span>
+							</button>
+						{/each}
+					</div>
+				{/if}
+			{/if}
+		</div>
 	{/if}
 </section>
 
