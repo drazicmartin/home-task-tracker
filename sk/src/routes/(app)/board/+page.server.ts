@@ -4,12 +4,14 @@ import * as m from '$lib/paraglide/messages.js';
 import { getOrderedTasksWithScores } from '$lib/scoring';
 import { equalSplit, fromCents, parseSplit, toCents } from '$lib/split';
 import { householdKind } from '$lib/householdKinds';
+import { BOARD_FOLDS_COOKIE, parseFolds } from '$lib/boardFolds';
 import { cycleStartDay, dailyGoal } from '$lib/dailyGoal';
 import { buildTimelineEvents, getTimelineRecords, householdTimelineDays, type TimelineRecord } from '$lib/timeline';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, parent }) => {
+export const load: PageServerLoad = async ({ locals, parent, cookies }) => {
 	const { activeHousehold } = await parent();
+	const folded = parseFolds(cookies.get(BOARD_FOLDS_COOKIE));
 	if (!activeHousehold) {
 		return {
 			tasks: [],
@@ -18,7 +20,8 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 			timelineDays: householdTimelineDays(null),
 			goal: null,
 			cyclePoints: {},
-			recentPoints: []
+			recentPoints: [],
+			folded
 		};
 	}
 
@@ -70,7 +73,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		.filter((r) => Date.parse(r.created) >= recentSince)
 		.map((r) => ({ user: r.user, score: r.score, at: r.created }));
 
-	return { tasks, members, timeline, timelineDays, goal, cyclePoints, recentPoints };
+	return { tasks, members, timeline, timelineDays, goal, cyclePoints, recentPoints, folded };
 };
 
 export const actions: Actions = {

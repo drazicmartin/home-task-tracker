@@ -29,6 +29,10 @@ Stack:
   what "everything planned, done" adds up to. Each member's points today and
   over the last cycle are shown against it; on-demand quests aren't part of
   the plan (`sk/src/lib/dailyGoal.ts`)
+- The daily goal and the timeline at the top of the board fold down to their
+  title row with a tap (the folded goal still shows your own points today);
+  the choice is remembered per device in a cookie, so the page is rendered
+  already folded (`sk/src/lib/boardFolds.ts`)
 - "Skip this round" in the completion dialog for a recurring quest that
   isn't needed this time (everyone ate out, nothing to take out...): no
   points and no history entry, it just restarts the quest's timer

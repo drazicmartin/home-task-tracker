@@ -278,11 +278,12 @@
 			cyclePoints={data.cyclePoints}
 			recentPoints={data.recentPoints}
 			userId={data.user?.id}
+			folded={data.folded.includes('goal')}
 		/>
 	{/if}
 
 	{#if data.tasks.length > 0 || data.timeline.length > 0}
-		<QuestTimeline events={data.timeline} days={data.timelineDays} />
+		<QuestTimeline events={data.timeline} days={data.timelineDays} folded={data.folded.includes('timeline')} />
 	{/if}
 
 	{#if data.tasks.length === 0}
