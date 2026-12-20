@@ -67,7 +67,9 @@ export function buildTimelineEvents(
 	for (const record of records) {
 		const task = tasksById.get(record.task);
 		const userName = userNames.get(record.user) ?? '?';
-		const previous = lastByTask.get(record.task);
+		// a deleted quest leaves task empty: never merge those together
+		const mergeKey = record.task || `deleted:${record.id}`;
+		const previous = lastByTask.get(mergeKey);
 		if (previous && new Date(record.created).getTime() - new Date(previous.at).getTime() < MERGE_WINDOW_MS) {
 			previous.users.push(userName);
 			previous.points = Math.round((previous.points + record.score) * 100) / 100;
@@ -83,7 +85,7 @@ export function buildTimelineEvents(
 			points: record.score
 		};
 		events.push(event);
-		lastByTask.set(record.task, event);
+		lastByTask.set(mergeKey, event);
 	}
 	return events;
 }
